@@ -16,6 +16,9 @@ export const auditActionLabels: Record<AuditAction, string> = {
   'billing.invoice_voided': 'Invoice voided',
   'billing.suspended_for_nonpayment': 'Moved to Free for non-payment',
   'billing.plan_restored': 'Plan restored',
+  'billing.payment_reported': 'Payment reported',
+  'billing.payment_report_cancelled': 'Payment report withdrawn',
+  'billing.payment_report_rejected': 'Payment report rejected',
   'billing.profile_updated': 'Billing details updated',
   'billing.email_added': 'Billing email added',
   'billing.email_confirmed': 'Billing email confirmed',
@@ -114,6 +117,24 @@ export function describeAuditEvent(event: AuditEvent): string {
       return `${who} moved the workspace from ${text(meta.plan, 'its plan')} to Free because invoice ${text(meta.number)} is overdue.`;
     case 'billing.plan_restored':
       return `${who} restored the ${text(meta.plan, 'previous')} plan after invoice ${text(meta.number)} was paid.`;
+    case 'billing.payment_reported': {
+      const wallets: Record<string, string> = {
+        kbzpay: 'KBZPay',
+        wavepay: 'WavePay',
+        ayapay: 'AYA Pay',
+        cbpay: 'CB Pay',
+        other: 'a wallet',
+      };
+      const how =
+        meta.method === 'wallet'
+          ? (wallets[text(meta.wallet, 'other')] ?? 'a wallet')
+          : 'bank transfer';
+      return `${who} reported paying invoice ${text(meta.number)} by ${how}.`;
+    }
+    case 'billing.payment_report_cancelled':
+      return `${who} withdrew the payment report for invoice ${text(meta.number)}.`;
+    case 'billing.payment_report_rejected':
+      return `${who} couldn't confirm the payment reported for invoice ${text(meta.number)}.`;
     case 'billing.profile_updated': {
       const labels: Record<string, string> = {
         legalName: 'legal name',

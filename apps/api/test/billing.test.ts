@@ -30,6 +30,10 @@ import {
   BillingProfileError,
   type BillingProfileRecord,
 } from '../src/modules/platform/billing-profile.js';
+import {
+  PaymentReportError,
+  type PaymentReportRecord,
+} from '../src/modules/platform/payment-report.js';
 
 const userId = randomUUID();
 const organizationId = randomUUID();
@@ -108,6 +112,7 @@ const overview: BillingOverview = {
       invoices: 1,
       oldestDueAt: new Date('2026-11-08T00:00:00.000Z'),
       overdue: true,
+      reported: 0,
     },
   ],
   suspended: { invoiceNumber: 'MLX-2026-000007', plan: 'pro' },
@@ -144,6 +149,7 @@ const invoice: InvoiceRecord = {
     note: 'PO 42',
   },
   suspended: true,
+  paymentReported: false,
   lines: [
     {
       kind: 'base_fee',
@@ -196,6 +202,34 @@ const profiles = {
   removeEmail: vi.fn(),
   confirmEmail: vi.fn(),
 };
+const reports = {
+  forInvoice: vi.fn(),
+  create: vi.fn(),
+  cancel: vi.fn(),
+  receipt: vi.fn(),
+};
+const reportId = randomUUID();
+const report: PaymentReportRecord = {
+  id: reportId,
+  invoiceNumber: 'MLX-2026-000007',
+  method: 'wallet',
+  wallet: 'kbzpay',
+  reference: 'TXN-0091',
+  paidOn: '2026-11-18',
+  note: null,
+  receipt: { type: 'image/png', size: 12 },
+  status: 'pending',
+  reporterEmail: 'o@example.com',
+  reportedAt: now,
+  decidedAt: null,
+  rejectReason: null,
+};
+/** A PNG signature followed by filler bytes. */
+const png = (size = 12) =>
+  Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    Buffer.alloc(Math.max(0, size - 8), 1),
+  ]);
 const emailId = randomUUID();
 const profile: BillingProfileRecord = {
   details: {
@@ -243,6 +277,7 @@ describe('billing HTTP contract', () => {
       workspace: { value: workspace as unknown as WorkspaceRepository },
       ledger: { value: ledger },
       profiles: { value: profiles },
+      reports: { value: reports },
       notifyEmail: { value: 'billing@myanlex.test', writable: true },
       paymentInstructions: { value: 'KBZ Bank 123-456, MyanLex Co.' },
     });
@@ -277,6 +312,7 @@ describe('billing HTTP contract', () => {
     ledger.invoice.mockImplementation(async (_org: string, number: string) =>
       number === invoice.number ? invoice : null,
     );
+    reports.forInvoice.mockResolvedValue([report]);
     app.get(BillingService)['notifyEmail' as never] =
       'billing@myanlex.test' as never;
   });
@@ -396,6 +432,12 @@ describe('billing HTTP contract', () => {
     expect(one.json().paymentInstructions).toBe(
       'KBZ Bank 123-456, MyanLex Co.',
     );
+    expect(one.json().paymentReports).toEqual([
+      {
+        ...report,
+        reportedAt: now.toISOString(),
+      },
+    ]);
     expect((await list('/MLX-2026-000099')).statusCode).toBe(404);
     expect((await list('/not-a-number')).statusCode).toBe(400);
     const overview = (await get()).json();
@@ -738,6 +780,171 @@ describe('billing HTTP contract', () => {
         })
       ).json();
       expect(body.billTo).toEqual(invoice.billTo);
+    });
+  });
+  describe('payment reports', () => {
+    const base = `invoices/${invoice.number}/payment-reports`;
+    const body = {
+      method: 'wallet',
+      wallet: 'kbzpay',
+      reference: 'TXN-0091',
+      paidOn: '2026-11-18',
+    };
+    const created = {
+      report,
+      organizationName: 'Acme',
+      invoice: { number: invoice.number, currency: 'MMK', totalMinor: 55_000n },
+    };
+    beforeEach(() => {
+      reports.create.mockResolvedValue(created);
+    });
+
+    it('reports a payment with billing.manage, with a receipt, and notifies the operator', async () => {
+      expect((await post(base, body)).statusCode).toBe(403);
+      expect(reports.create).not.toHaveBeenCalled();
+      actsWith(['billing.read', 'billing.manage']);
+      const receipt = png(1_500_000);
+      const response = await post(base, {
+        ...body,
+        note: 'Paid from the company wallet',
+        receipt: { contentType: 'image/png', data: receipt.toString('base64') },
+      });
+      expect(response.statusCode).toBe(201);
+      expect(response.json()).toMatchObject({
+        id: reportId,
+        status: 'pending',
+        notification: 'sent',
+      });
+      const [org, number, actor, input] = reports.create.mock.calls[0]!;
+      expect([org, number, actor.email]).toEqual([
+        organizationId,
+        invoice.number,
+        'o@example.com',
+      ]);
+      expect(input).toMatchObject({
+        method: 'wallet',
+        wallet: 'kbzpay',
+        reference: 'TXN-0091',
+        paidOn: '2026-11-18',
+        note: 'Paid from the company wallet',
+        receipt: { type: 'image/png' },
+      });
+      expect(Buffer.compare(input.receipt.data, receipt)).toBe(0);
+      expect(sendMail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: 'billing@myanlex.test',
+          subject: `Payment reported: Acme, ${invoice.number}`,
+          text: expect.stringContaining('Method: KBZPay'),
+        }),
+      );
+      // The larger body limit applies to this route only.
+      const big = await post('plan-changes', {
+        planSlug: 'team',
+        timing: 'now',
+        note: 'x'.repeat(1_100_000),
+      });
+      expect(big.statusCode).toBe(413);
+    });
+
+    it('refuses receipts that are not what they claim, too large, or malformed reports', async () => {
+      actsWith(['billing.read', 'billing.manage']);
+      const text = Buffer.from('not really an image').toString('base64');
+      const spoofed = await post(base, {
+        ...body,
+        receipt: { contentType: 'image/png', data: text },
+      });
+      expect(spoofed.statusCode).toBe(400);
+      const tooBig = await post(base, {
+        ...body,
+        receipt: {
+          contentType: 'image/png',
+          data: png(2 * 1024 * 1024 + 1).toString('base64'),
+        },
+      });
+      expect(tooBig.statusCode).toBe(400);
+      for (const bad of [
+        { ...body, wallet: undefined },
+        { ...body, method: 'bank_transfer' },
+        { ...body, reference: '  ' },
+        { ...body, paidOn: '18/11/2026' },
+        { ...body, receipt: { contentType: 'image/gif', data: 'R0lGOD' } },
+        { ...body, extra: true },
+      ])
+        expect((await post(base, bad)).statusCode).toBe(400);
+      expect(reports.create).not.toHaveBeenCalled();
+      expect(
+        (await post('invoices/bad/payment-reports', body)).statusCode,
+      ).toBe(400);
+    });
+
+    it('maps report errors and keeps the report when mail fails', async () => {
+      actsWith(['billing.read', 'billing.manage']);
+      for (const [code, status] of [
+        ['pending_exists', 409],
+        ['not_open', 409],
+        ['invalid_date', 400],
+        ['not_found', 404],
+      ] as const) {
+        reports.create.mockRejectedValueOnce(
+          new PaymentReportError(code, `${code} detail`),
+        );
+        const response = await post(base, body);
+        expect(response.statusCode).toBe(status);
+        expect(response.json().detail).toBe(`${code} detail`);
+      }
+      // AccountAuthService.sendMail reports failures; it doesn't throw.
+      sendMail.mockResolvedValueOnce('failed');
+      const kept = await post(base, body);
+      expect(kept.statusCode).toBe(201);
+      expect(kept.json().notification).toBe('failed');
+    });
+
+    it('withdraws a pending report with billing.manage', async () => {
+      const url = `payment-reports/${reportId}/cancel`;
+      expect((await post(url)).statusCode).toBe(403);
+      actsWith(['billing.read', 'billing.manage']);
+      reports.cancel.mockResolvedValueOnce({
+        ...report,
+        status: 'cancelled',
+        decidedAt: now,
+      });
+      const response = await post(url);
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toMatchObject({ status: 'cancelled' });
+      reports.cancel.mockRejectedValueOnce(
+        new PaymentReportError('not_open', 'This report is already confirmed.'),
+      );
+      expect((await post(url)).statusCode).toBe(409);
+      expect((await post('payment-reports/nope/cancel')).statusCode).toBe(400);
+    });
+
+    it('downloads a receipt with billing.read, never inline', async () => {
+      const url = `/v1/platform/organizations/${organizationId}/billing/payment-reports/${reportId}/receipt`;
+      const download = () =>
+        app.inject({
+          method: 'GET',
+          url,
+          headers: { cookie: 'session=valid', origin },
+        });
+      reports.receipt.mockResolvedValueOnce({
+        type: 'image/png',
+        data: png(),
+        invoiceNumber: invoice.number,
+      });
+      const response = await download();
+      expect(response.statusCode).toBe(200);
+      expect(response.headers['content-type']).toBe('image/png');
+      expect(response.headers['content-disposition']).toBe(
+        `attachment; filename="${invoice.number}-receipt.png"`,
+      );
+      expect(response.headers['x-content-type-options']).toBe('nosniff');
+      expect(response.headers['cache-control']).toBe('private, no-store');
+      expect(Buffer.compare(response.rawPayload, png())).toBe(0);
+      expect(reports.receipt).toHaveBeenCalledWith(organizationId, reportId);
+      reports.receipt.mockResolvedValueOnce(null);
+      expect((await download()).statusCode).toBe(404);
+      actsWith(['usage.read']);
+      expect((await download()).statusCode).toBe(403);
     });
   });
 });

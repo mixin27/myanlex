@@ -28,10 +28,30 @@ import {
   type BillingProfileRepository,
 } from '../../modules/platform/billing-profile.js';
 import { PrismaBillingProfileRepository } from './prisma-billing-profile.repository.js';
+import {
+  PAYMENT_REPORT_REPOSITORY,
+  type PaymentReportRepository,
+} from '../../modules/platform/payment-report.js';
+import { PrismaPaymentReportRepository } from './prisma-payment-report.repository.js';
 
 @Global()
 @Module({
   providers: [
+    {
+      provide: PAYMENT_REPORT_REPOSITORY,
+      inject: [DATABASE_URL],
+      useFactory: (url: string | undefined): PaymentReportRepository => {
+        if (url) return new PrismaPaymentReportRepository(url);
+        const unavailable = () =>
+          Promise.reject(new Error('Database unavailable.'));
+        return {
+          forInvoice: unavailable,
+          create: unavailable,
+          cancel: unavailable,
+          receipt: unavailable,
+        };
+      },
+    },
     {
       provide: BILLING_PROFILE_REPOSITORY,
       inject: [DATABASE_URL],
@@ -111,6 +131,7 @@ import { PrismaBillingProfileRepository } from './prisma-billing-profile.reposit
     },
   ],
   exports: [
+    PAYMENT_REPORT_REPOSITORY,
     BILLING_PROFILE_REPOSITORY,
     PLATFORM_REPOSITORY,
     WORKSPACE_REPOSITORY,

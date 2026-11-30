@@ -1,5 +1,6 @@
 import { PrismaUsageLedgerRepository } from '../apps/api/src/infrastructure/database/prisma-usage-ledger.repository.js';
 import { UsageAlerts } from '../apps/api/src/infrastructure/database/usage-alerts.js';
+import { InvoiceAdmin } from '../apps/api/src/infrastructure/database/billing-invoices.js';
 import {
   retainedSince,
   usageRetention,
@@ -35,8 +36,13 @@ async function main() {
     const removedAlerts = await alerts
       .cleanup(before)
       .finally(() => alerts.close());
+    // Payment receipt files go with the usage: kept for `months` after the decision.
+    const invoices = new InvoiceAdmin(url);
+    const clearedReceipts = await invoices
+      .clearReceipts(before)
+      .finally(() => invoices.close());
     console.log(
-      `Removed ${deleted} usage ledger rows and ${removedAlerts.count} usage alerts from months before ${before.toISOString().slice(0, 7)} (retention ${months} months).`,
+      `Removed ${deleted} usage ledger rows and ${removedAlerts.count} usage alerts from months before ${before.toISOString().slice(0, 7)}, and ${clearedReceipts} payment receipt files decided before then (retention ${months} months).`,
     );
   } finally {
     await repository.onApplicationShutdown();

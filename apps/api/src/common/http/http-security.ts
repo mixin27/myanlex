@@ -36,3 +36,30 @@ export async function configureHttpSecurity(
     done();
   });
 }
+
+/** 1 MiB: the default for every route without an override below. */
+export const DEFAULT_BODY_LIMIT = 1_048_576;
+
+/**
+ * Routes that accept more than the default body. A payment report carries a
+ * base64 receipt of up to 2 MiB (about 2.7 MiB encoded).
+ */
+export const BODY_LIMITS: Readonly<Record<string, number>> = {
+  'POST /v1/platform/organizations/:organizationId/billing/invoices/:number/payment-reports': 3_145_728,
+};
+
+/** Must run before routes are registered (before `init`). */
+export function configureBodyLimits(application: NestFastifyApplication) {
+  application
+    .getHttpAdapter()
+    .getInstance()
+    .addHook('onRoute', (route) => {
+      const methods = Array.isArray(route.method)
+        ? route.method
+        : [route.method];
+      for (const method of methods) {
+        const limit = BODY_LIMITS[`${method} ${route.url}`];
+        if (limit) route.bodyLimit = limit;
+      }
+    });
+}

@@ -1264,9 +1264,175 @@ paths:
                 allOf:
                   - $ref: '#/components/schemas/Invoice'
                 type: object
-                required: [paymentInstructions]
+                required: [paymentInstructions, paymentReports]
                 properties:
                   paymentInstructions: { type: [string, 'null'] }
+                  paymentReports:
+                    type: array
+                    description: Payment reports for this invoice, newest first.
+                    items: { $ref: '#/components/schemas/PaymentReport' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/WorkspaceNotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/PlatformUnavailable'
+  /platform/organizations/{organizationId}/billing/invoices/{number}/payment-reports:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        description: Tenant-scoped resource identifier.
+        schema:
+          type: string
+          format: uuid
+      - name: number
+        in: path
+        required: true
+        description: Invoice number.
+        schema: { type: string, pattern: '^MLX-[0-9]{4}-[0-9]{6}$' }
+    post:
+      operationId: reportPayment
+      summary: Report paying an open invoice by transfer (billing.manage)
+      tags: [Platform]
+      security:
+        - accountSession: []
+      description: |
+        Tells MyanLex that the workspace paid this invoice by bank or wallet
+        transfer. An operator checks the transfer, then records the payment
+        (the invoice becomes paid and a receipt is emailed) or rejects the
+        report with a reason. One report per invoice waits at a time. While
+        it waits, reminders pause and moving the workspace to Free waits up
+        to 3 days after the report. The optional receipt is a JPEG, PNG or PDF
+        of at most 2 MiB, base64-encoded; its content must match its type.
+        This route accepts bodies up to 3 MiB. Recorded as
+        billing.payment_reported.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PaymentReportInput' }
+      responses:
+        '201':
+          description: The report, and whether the operator was emailed.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaymentReport'
+                type: object
+                required: [notification]
+                properties:
+                  notification:
+                    type: string
+                    enum: [sent, failed, disabled]
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/WorkspaceNotFound'
+        '409':
+          description: The invoice isn't open, or a report is already waiting.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '413':
+          description: The body is larger than 3 MiB.
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/PlatformUnavailable'
+  /platform/organizations/{organizationId}/billing/payment-reports/{reportId}/cancel:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        description: Tenant-scoped resource identifier.
+        schema:
+          type: string
+          format: uuid
+      - name: reportId
+        in: path
+        required: true
+        description: Payment report identifier.
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: cancelPaymentReport
+      summary: Withdraw a payment report waiting for review (billing.manage)
+      tags: [Platform]
+      security:
+        - accountSession: []
+      description: Recorded as billing.payment_report_cancelled.
+      responses:
+        '200':
+          description: The withdrawn report.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaymentReport' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/WorkspaceNotFound'
+        '409':
+          description: The report was already confirmed, rejected or withdrawn.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/PlatformUnavailable'
+  /platform/organizations/{organizationId}/billing/payment-reports/{reportId}/receipt:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        description: Tenant-scoped resource identifier.
+        schema:
+          type: string
+          format: uuid
+      - name: reportId
+        in: path
+        required: true
+        description: Payment report identifier.
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: downloadPaymentReceipt
+      summary: Download a payment report's receipt file (billing.read)
+      tags: [Platform]
+      security:
+        - accountSession: []
+      description: |
+        Always sent as an attachment with `X-Content-Type-Options: nosniff`
+        and `Cache-Control: private, no-store`. Receipt files are cleared
+        once the retention period after the decision has passed.
+      responses:
+        '200':
+          description: The receipt file.
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+            image/png:
+              schema: { type: string, format: binary }
+            application/pdf:
+              schema: { type: string, format: binary }
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -2854,6 +3020,9 @@ components:
         - billing.invoice_voided
         - billing.suspended_for_nonpayment
         - billing.plan_restored
+        - billing.payment_reported
+        - billing.payment_report_cancelled
+        - billing.payment_report_rejected
         - billing.profile_updated
         - billing.email_added
         - billing.email_confirmed
@@ -3304,6 +3473,93 @@ components:
           pattern: '^[1-9][0-9]*$'
           description: The allowance or ceiling the percentage refers to.
         createdAt: { type: string, format: date-time }
+    PaymentReportInput:
+      type: object
+      additionalProperties: false
+      required: [method, reference, paidOn]
+      properties:
+        method: { type: string, enum: [bank_transfer, wallet] }
+        wallet:
+          type: string
+          enum: [kbzpay, wavepay, ayapay, cbpay, other]
+          description: Required for, and only allowed with, method wallet.
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: The transaction ID from the bank or wallet.
+        paidOn:
+          type: string
+          format: date
+          description:
+            The day the transfer was made; not in the future, and at most 31
+            days before the invoice was issued.
+        note: { type: [string, 'null'], maxLength: 500 }
+        receipt:
+          type: object
+          additionalProperties: false
+          required: [contentType, data]
+          properties:
+            contentType:
+              type: string
+              enum: [image/jpeg, image/png, application/pdf]
+            data:
+              type: string
+              contentEncoding: base64
+              description: The file, base64-encoded; at most 2 MiB decoded.
+    PaymentReport:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          id,
+          invoiceNumber,
+          method,
+          wallet,
+          reference,
+          paidOn,
+          note,
+          receipt,
+          status,
+          reporterEmail,
+          reportedAt,
+          decidedAt,
+          rejectReason,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        invoiceNumber: { type: string, pattern: '^MLX-[0-9]{4}-[0-9]{6}$' }
+        method: { type: string, enum: [bank_transfer, wallet] }
+        wallet:
+          type: [string, 'null']
+          enum: [kbzpay, wavepay, ayapay, cbpay, other, null]
+        reference: { type: string }
+        paidOn: { type: string, format: date }
+        note: { type: [string, 'null'] }
+        receipt:
+          description:
+            The attached file, or null (none, or cleared after retention).
+          oneOf:
+            - type: object
+              additionalProperties: false
+              required: [type, size]
+              properties:
+                type:
+                  type: string
+                  enum: [image/jpeg, image/png, application/pdf]
+                size: { type: integer, minimum: 1, maximum: 2097152 }
+            - type: 'null'
+        status:
+          type: string
+          enum: [pending, confirmed, rejected, cancelled]
+          description:
+            pending waits for an operator; confirmed recorded the payment;
+            rejected carries rejectReason; cancelled was withdrawn or its
+            invoice voided.
+        reporterEmail: { type: [string, 'null'], format: email }
+        reportedAt: { type: string, format: date-time }
+        decidedAt: { type: [string, 'null'], format: date-time }
+        rejectReason: { type: [string, 'null'] }
     BillTo:
       type: object
       additionalProperties: false
@@ -3340,6 +3596,7 @@ components:
           voidReason,
           overdue,
           suspended,
+          paymentReported,
           lines,
           payments,
         ]
@@ -3369,6 +3626,9 @@ components:
         suspended:
           type: boolean
           description: Whether this overdue invoice moved the workspace to Free.
+        paymentReported:
+          type: boolean
+          description: Whether a payment report for it is waiting for review.
         lines:
           type: array
           items:
@@ -3390,7 +3650,9 @@ components:
             additionalProperties: false
             required: [method, provider, amountMinor, receivedAt]
             properties:
-              method: { type: string, enum: [bank_transfer, cash, provider] }
+              method:
+                type: string
+                enum: [bank_transfer, cash, wallet, provider]
               provider: { type: [string, 'null'] }
               amountMinor: { $ref: '#/components/schemas/MinorAmount' }
               receivedAt: { type: string, format: date-time }
@@ -3620,13 +3882,19 @@ components:
           items:
             type: object
             additionalProperties: false
-            required: [currency, totalMinor, invoices, oldestDueAt, overdue]
+            required:
+              [currency, totalMinor, invoices, oldestDueAt, overdue, reported]
             properties:
               currency: { type: string, pattern: '^[A-Z]{3}$' }
               totalMinor: { $ref: '#/components/schemas/MinorAmount' }
               invoices: { type: integer, minimum: 1 }
               oldestDueAt: { type: string, format: date-time }
               overdue: { type: boolean }
+              reported:
+                type: integer
+                minimum: 0
+                description:
+                  Open invoices with a payment report waiting for review.
         suspended:
           description:
             Set when an overdue invoice moved the workspace to Free; paying it

@@ -188,6 +188,27 @@ export function paymentReceived(
   };
 }
 
+/** An operator couldn't match a reported payment; the workspace can report again. */
+export function paymentReportRejected(
+  invoice: InvoiceForMail,
+  report: { readonly reference: string; readonly paidOn: string },
+  reason: string,
+  context: MailContext,
+): Omit<MailMessage, 'to'> {
+  return {
+    subject: `We couldn't confirm your payment for invoice ${invoice.number}`,
+    text: [
+      `You reported paying invoice ${invoice.number} for "${invoice.organization.name}" (${money(invoice.totalMinor, invoice.currency)}) on ${report.paidOn}, reference ${report.reference}. We couldn't confirm it:`,
+      '',
+      reason,
+      '',
+      `The invoice is still open and due ${day(invoice.dueAt)} (UTC). Once you've checked the transfer, report the payment again from the invoice page.`,
+      ...howToPay(context),
+      ...link(invoice, context),
+    ].join('\n'),
+  };
+}
+
 export type MailOutcome = 'sent' | 'failed' | 'skipped';
 
 /** Sends to each recipient; best-effort, never throws. */

@@ -1,4 +1,9 @@
 import { z } from 'zod';
+import {
+  MAX_RECEIPT_BYTES,
+  RECEIPT_TYPES,
+} from '../../common/billing/receipt-file.js';
+import { PAYMENT_REPORT_METHODS, WALLETS } from './payment-report.js';
 
 export const planChangeInput = z
   .object({
@@ -61,3 +66,39 @@ export const billingEmailConfirmInput = z
   .object({ token: z.string().regex(/^[A-Za-z0-9_-]{43}$/) })
   .strict();
 export type BillingEmailConfirmBody = z.infer<typeof billingEmailConfirmInput>;
+
+/** Base64 length of MAX_RECEIPT_BYTES (padded). */
+const MAX_RECEIPT_BASE64 = Math.ceil(MAX_RECEIPT_BYTES / 3) * 4;
+
+const requiredText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .min(1)
+    .max(max)
+    .refine((value) => !hasControl(value, false), 'Remove control characters.');
+
+export const paymentReportInput = z
+  .object({
+    method: z.enum(PAYMENT_REPORT_METHODS),
+    wallet: z.enum(WALLETS).optional(),
+    reference: requiredText(200),
+    paidOn: z.iso.date(),
+    note: printable(500).optional(),
+    receipt: z
+      .object({
+        contentType: z.enum(RECEIPT_TYPES),
+        data: z.base64().min(4).max(MAX_RECEIPT_BASE64),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict()
+  .refine(
+    (body) => (body.method === 'wallet') === (body.wallet !== undefined),
+    {
+      message: 'Choose a wallet for wallet transfers, and only for them.',
+      path: ['wallet'],
+    },
+  );
+export type PaymentReportBody = z.infer<typeof paymentReportInput>;

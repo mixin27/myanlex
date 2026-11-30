@@ -46,6 +46,7 @@
     "billing:changes": "tsx scripts/billing-changes.ts",
     "billing:invoices": "tsx scripts/billing-invoices.ts",
     "billing:dunning": "tsx scripts/billing-dunning.ts",
+    "billing:payments": "tsx scripts/billing-payments.ts",
     "ops:daily": "tsx scripts/ops-daily.ts",
     "ops:backup": "tsx scripts/ops-backup.ts",
     "config:check": "tsx scripts/config-check.ts",

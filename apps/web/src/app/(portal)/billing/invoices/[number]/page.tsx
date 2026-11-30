@@ -2,16 +2,22 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { readPlatform } from '@/lib/platform-server';
-import type { Invoice, OrganizationAccess } from '@/lib/platform-types';
+import type { InvoiceDetail, OrganizationAccess } from '@/lib/platform-types';
 import { formatMoney } from '@/lib/money';
 import { invoiceStatus } from '@/components/billing/invoices';
 import { PrintButton } from '@/components/billing/print-button';
 import { BillToBlock } from '@/components/billing/billing-details';
+import {
+  PaymentReportList,
+  ReportPaymentButton,
+} from '@/components/billing/payment-reports';
+import { reportMethod } from '@/lib/payment-reports';
 
 const day = (iso: string) => iso.slice(0, 10);
 const methodLabel: Record<string, string> = {
   bank_transfer: 'Bank transfer',
   cash: 'Cash',
+  wallet: 'Mobile wallet',
   provider: 'Online payment',
 };
 
@@ -34,9 +40,13 @@ export default async function InvoicePage({
   const organization = await readPlatform<OrganizationAccess>(
     `organizations/${organizationId}`,
   );
-  const invoice = await readPlatform<
-    Invoice & { paymentInstructions: string | null }
-  >(`organizations/${organizationId}/billing/invoices/${number}`);
+  const invoice = await readPlatform<InvoiceDetail>(
+    `organizations/${organizationId}/billing/invoices/${number}`,
+  );
+  const canManage = organization.permissions.includes('billing.manage');
+  const pending = invoice.paymentReports.find(
+    (report) => report.status === 'pending',
+  );
   const money = (minor: string) => formatMoney(minor, invoice.currency);
   const status = invoiceStatus(invoice);
   return (
@@ -48,8 +58,26 @@ export default async function InvoicePage({
         >
           Back to Billing
         </Link>
-        <PrintButton />
+        <div className="flex flex-wrap gap-2">
+          {invoice.status === 'open' && canManage && !pending && (
+            <ReportPaymentButton
+              organizationId={organizationId}
+              invoiceNumber={invoice.number}
+            />
+          )}
+          <PrintButton />
+        </div>
       </div>
+      {invoice.status === 'open' && pending && (
+        <p
+          role="status"
+          className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950 print:hidden"
+        >
+          You reported paying this invoice by {reportMethod(pending)} on{' '}
+          {pending.paidOn} (reference {pending.reference}). We’ll mark it paid
+          and email a receipt once we’ve confirmed the transfer.
+        </p>
+      )}
       <article className="space-y-6 rounded-xl border bg-white p-8 print:border-0 print:p-0">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -126,6 +154,11 @@ export default async function InvoicePage({
             ))}
           </section>
         )}
+        <PaymentReportList
+          organizationId={organizationId}
+          reports={invoice.paymentReports}
+          canManage={canManage}
+        />
         {invoice.status === 'void' && (
           <p className="text-sm text-muted-foreground">
             Voided {invoice.voidedAt && day(invoice.voidedAt)}:{' '}

@@ -104,6 +104,31 @@ Added after the first release of invoicing:
   silently swallow invoices, and MyanLex can't be used to mail arbitrary
   addresses.
 
+## Payment reports (addendum)
+
+Added so customers paying by transfer don't need to email ops:
+
+- **A workspace reports, an operator decides.** A `billing.manage` member
+  reports a transfer for an open invoice (method, wallet, reference, date paid,
+  optional note and receipt). `pnpm billing:payments confirm` records the
+  payment through `recordPayment`, so the invoice, plan restore, audit and
+  receipt behave as for `mark-paid`; `reject` needs a reason that the workspace
+  sees and receives by email. Reports never mark an invoice paid by themselves.
+- **One waiting report per invoice**, enforced by a partial unique index. Any
+  payment recorded for the invoice closes its waiting report as confirmed;
+  voiding withdraws it.
+- **Grace:** while a report waits, dunning sends no reminders and suspends no
+  earlier than 3 days after the report. A customer can't hold off suspension
+  indefinitely: one waiting report at a time, and the grace runs from when it
+  was made.
+- **Wallets are a method:** `payments.method` gains `wallet` (KBZPay, WavePay,
+  AYA Pay, CB Pay or another wallet, named in the note) for person-to-merchant
+  wallet transfers. Provider payments stay `provider`.
+- **Receipts are stored in Postgres** (bytea, at most 2 MiB; JPEG, PNG or PDF
+  identified by their signatures), so backups include them and no object storage
+  is needed. They're served only as attachments with `nosniff`, and
+  `usage:cleanup` clears them after the usage retention period.
+
 ## Adapters
 
 `PaymentProvider` (`common/billing/payment-provider.ts`) is the contract for a

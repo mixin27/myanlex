@@ -27,6 +27,7 @@ model User {
   invitationsUsed        OrganizationInvitation[] @relation("InvitationAcceptor")
   billingProfilesUpdated BillingProfile[]         @relation("BillingProfileUpdater")
   billingEmailsAdded     BillingEmail[]           @relation("BillingEmailCreator")
+  paymentReports         PaymentReport[]
   auditEvents            AuditEvent[]
   planChanges            PlanChange[]
 
@@ -110,6 +111,7 @@ model Organization {
   billingProfile BillingProfile?
   billingEmails  BillingEmail[]
   usageAlerts    UsageAlert[]
+  paymentReports PaymentReport[]
 
   @@map("organizations")
 }
@@ -499,6 +501,7 @@ model Invoice {
   planChange       PlanChange?   @relation(fields: [planChangeId], references: [id], onDelete: SetNull)
   lines            InvoiceLine[]
   payments         Payment[]
+  paymentReports   PaymentReport[]
 
   @@index([organizationId, issuedAt(sort: Desc)])
   @@index([status, dueAt])
@@ -527,7 +530,7 @@ model InvoiceLine {
 model Payment {
   id          String   @id @default(uuid()) @db.Uuid
   invoiceId   String   @map("invoice_id") @db.Uuid
-  /// bank_transfer | cash | provider
+  /// bank_transfer | cash | wallet | provider
   method      String   @db.VarChar(16)
   provider    String?  @db.VarChar(32)
   externalRef String?  @map("external_ref") @db.VarChar(200)
@@ -537,10 +540,48 @@ model Payment {
   recordedBy  String   @map("recorded_by") @db.VarChar(320)
   note        String?  @db.VarChar(500)
   invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  report      PaymentReport?
 
   @@unique([provider, externalRef])
   @@index([invoiceId])
   @@map("payments")
+}
+
+/// A workspace's report that it paid an invoice by transfer, reviewed by an operator (ADR 0026).
+/// One pending report per invoice (partial unique index in the migration).
+model PaymentReport {
+  id               String       @id @default(uuid()) @db.Uuid
+  invoiceId        String       @map("invoice_id") @db.Uuid
+  organizationId   String       @map("organization_id") @db.Uuid
+  /// bank_transfer | wallet
+  method           String       @db.VarChar(16)
+  /// kbzpay | wavepay | ayapay | cbpay | other (wallet only)
+  wallet           String?      @db.VarChar(16)
+  reference        String       @db.VarChar(200)
+  paidOn           DateTime     @map("paid_on") @db.Date
+  note             String?      @db.VarChar(500)
+  /// JPEG, PNG or PDF, at most 2 MB; cleared 13 months after the decision.
+  receiptData      Bytes?       @map("receipt_data")
+  receiptType      String?      @map("receipt_type") @db.VarChar(32)
+  receiptSize      Int?         @map("receipt_size")
+  /// pending | confirmed | rejected | cancelled
+  status           String       @default("pending") @db.VarChar(16)
+  reportedByUserId String?      @map("reported_by_user_id") @db.Uuid
+  reportedAt       DateTime     @default(now()) @map("reported_at") @db.Timestamptz(3)
+  decidedAt        DateTime?    @map("decided_at") @db.Timestamptz(3)
+  decidedBy        String?      @map("decided_by") @db.VarChar(320)
+  rejectReason     String?      @map("reject_reason") @db.VarChar(500)
+  paymentId        String?      @unique @map("payment_id") @db.Uuid
+  invoice          Invoice      @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  reportedBy       User?        @relation(fields: [reportedByUserId], references: [id], onDelete: SetNull)
+  payment          Payment?     @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  @@index([invoiceId, reportedAt(sort: Desc)])
+  @@index([status, reportedAt])
+  @@index([organizationId])
+  @@index([reportedByUserId])
+  @@map("payment_reports")
 }
 
 /// Bill-to details printed on invoices issued after a change (ADR 0026).
