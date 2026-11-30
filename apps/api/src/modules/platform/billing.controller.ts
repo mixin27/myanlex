@@ -11,6 +11,7 @@ import {
   Put,
   Query,
   Req,
+  Res,
 } from '@nestjs/common';
 import { Public } from '../../common/auth/public.decorator.js';
 import { SessionRoute } from '../../common/auth/session-route.decorator.js';
@@ -27,10 +28,16 @@ import {
   type BillingEmailConfirmBody,
   invoiceListQuery,
   invoiceNumber,
+  paymentReportInput,
+  type PaymentReportBody,
   planChangeInput,
   type InvoiceListQuery,
   type PlanChangeBody,
 } from './billing.schemas.js';
+
+interface FileReply {
+  header(name: string, value: string): FileReply;
+}
 
 @Controller('platform/organizations/:organizationId/billing')
 @SessionRoute()
@@ -74,6 +81,56 @@ export class BillingController {
       organizationId,
       number,
     );
+  }
+
+  @Post('invoices/:number/payment-reports')
+  reportPayment(
+    @Req() request: AuthenticatedRequest,
+    @Param('organizationId', new ParseUUIDPipe()) organizationId: string,
+    @Param('number', new ZodBodyPipe(invoiceNumber)) number: string,
+    @Body(new ZodBodyPipe(paymentReportInput)) body: PaymentReportBody,
+  ) {
+    return this.billing.reportPayment(
+      auditActor(request),
+      organizationId,
+      number,
+      body,
+    );
+  }
+
+  @Post('payment-reports/:reportId/cancel')
+  @HttpCode(200)
+  cancelReport(
+    @Req() request: AuthenticatedRequest,
+    @Param('organizationId', new ParseUUIDPipe()) organizationId: string,
+    @Param('reportId', new ParseUUIDPipe()) reportId: string,
+  ) {
+    return this.billing.cancelReport(
+      auditActor(request),
+      organizationId,
+      reportId,
+    );
+  }
+
+  /** The uploaded receipt, as a download (never rendered inline). */
+  @Get('payment-reports/:reportId/receipt')
+  async receipt(
+    @Req() request: AuthenticatedRequest,
+    @Param('organizationId', new ParseUUIDPipe()) organizationId: string,
+    @Param('reportId', new ParseUUIDPipe()) reportId: string,
+    @Res({ passthrough: true }) reply: FileReply,
+  ) {
+    const file = await this.billing.receipt(
+      request.accountPrincipal!.userId,
+      organizationId,
+      reportId,
+    );
+    reply
+      .header('Content-Type', file.type)
+      .header('Content-Disposition', `attachment; filename="${file.filename}"`)
+      .header('X-Content-Type-Options', 'nosniff')
+      .header('Cache-Control', 'private, no-store');
+    return file.data;
   }
 
   @Put('profile')

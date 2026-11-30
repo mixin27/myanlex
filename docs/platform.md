@@ -228,6 +228,50 @@ See [0024](decisions/0024-plans-and-pricing.md),
 [0025](decisions/0025-plan-changes.md) and
 [0026](decisions/0026-invoices-and-payments.md).
 
+### Payment reports
+
+After paying an invoice by bank or wallet transfer, members with
+`billing.manage` press **Report a payment** on the invoice page and give:
+
+- the method: bank transfer, or a mobile wallet (KBZPay, WavePay, AYA Pay, CB
+  Pay or another wallet);
+- the transaction reference and the date paid (not in the future, and at most 31
+  days before the invoice was issued);
+- optionally a note and a receipt: a JPEG, PNG or PDF of at most 2 MB. The file
+  must really be the type it claims.
+
+MyanLex checks the transfer and marks the invoice paid, which emails a receipt.
+If the transfer can't be matched, the report is marked **Not confirmed** with
+the reason, the billing contacts are emailed, and the workspace can report
+again.
+
+- **One report waits at a time** per invoice. **Withdraw** takes back a report
+  that hasn't been reviewed.
+- **While a report waits,** reminders pause, and an overdue invoice moves the
+  workspace to Free only 3 days after the report. A rejected or withdrawn report
+  resumes reminders and suspension on the next daily run.
+- Invoices with a waiting report show **Payment reported**, and the Billing
+  page's overdue banner says it's being checked.
+- Members with `billing.read` see the reports and can download receipts. Receipt
+  files are deleted with the usage ledger (13 months after the decision by
+  default); the report stays.
+
+Routes, under `/v1/platform/organizations`:
+
+- POST `/:organizationId/billing/invoices/:number/payment-reports`
+  `{ method, wallet?, reference, paidOn, note?, receipt?: { contentType, data } }`
+  (the receipt base64-encoded; bodies up to 3 MiB) creates a report; 409 if the
+  invoice isn't open or a report is already waiting.
+- POST `/:organizationId/billing/payment-reports/:id/cancel` withdraws one.
+- GET `/:organizationId/billing/payment-reports/:id/receipt` downloads the file,
+  always as an attachment.
+- Invoice details include `paymentReports`; invoices include `paymentReported`,
+  and each outstanding balance counts `reported` invoices.
+
+Reports are audited as `billing.payment_reported`,
+`billing.payment_report_cancelled` and `billing.payment_report_rejected`;
+confirming one records `billing.invoice_paid`.
+
 ### Billing details
 
 **Billing details** on the Billing page holds what appears in an invoice's

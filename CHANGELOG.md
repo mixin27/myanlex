@@ -15,6 +15,11 @@
 - Unpublished TypeScript and Dart HTTP SDKs with cancellation and typed errors.
 - Dedicated public MDX site with search, code highlighting, language tabs,
   generated OpenAPI reference, and executable request examples.
+- Payment reports: report a bank or wallet transfer for an open invoice from the
+  portal, with an optional JPEG, PNG or PDF receipt; operators confirm (the
+  invoice is paid and a receipt emailed) or reject with a reason using
+  `pnpm billing:payments`, and dunning waits up to 3 days while a report is
+  reviewed.
 - Usage alerts: 80% and 100% of the allowance and 90% of the overage ceiling,
   scanned every 15 minutes, emailed once a month to billing contacts with
   retries, and shown on the Billing page.

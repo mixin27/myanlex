@@ -6,6 +6,7 @@ import {
   invoiceIssued,
   money,
   paymentReceived,
+  paymentReportRejected,
   sendToAll,
   usageAlert,
   workspaceSuspended,
@@ -111,6 +112,29 @@ describe('invoice email', () => {
       'Reminder: invoice MLX-2026-000007 is due 2026-11-08',
       'Lotus Media moved to the Free plan: invoice MLX-2026-000007 is overdue',
     ]);
+  });
+});
+
+describe('payment report email', () => {
+  it('says why a report was not confirmed and how to report again', () => {
+    const mail = paymentReportRejected(
+      invoice,
+      { reference: 'TXN-0091', paidOn: '2026-11-18' },
+      'No transfer with this reference arrived.',
+      context,
+    );
+    expect(mail.subject).toBe(
+      "We couldn't confirm your payment for invoice MLX-2026-000007",
+    );
+    for (const text of [
+      'on 2026-11-18, reference TXN-0091',
+      'No transfer with this reference arrived.',
+      'still open and due 2026-11-08 (UTC)',
+      'report the payment again from the invoice page',
+      'KBZ Bank 123-456',
+      '/billing/invoices/MLX-2026-000007?organization=',
+    ])
+      expect(mail.text).toContain(text);
   });
 });
 

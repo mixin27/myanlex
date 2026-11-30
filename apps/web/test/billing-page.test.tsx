@@ -15,6 +15,7 @@ import InvoicePage from '../src/app/(portal)/billing/invoices/[number]/page';
 import type {
   BillingOverview,
   Invoice,
+  PaymentReport,
   PlanChange,
   PlanTerms,
 } from '../src/lib/platform-types';
@@ -176,6 +177,7 @@ const invoice: Invoice = {
   billTo: null,
   overdue: true,
   suspended: true,
+  paymentReported: false,
   lines: [
     {
       kind: 'base_fee',
@@ -196,6 +198,7 @@ const invoice: Invoice = {
 };
 let invoices: Invoice[] = [];
 let invoiceOverride: Invoice | null = null;
+let invoiceReports: PaymentReport[] = [];
 
 function serve(permissions: string[]) {
   readPlatform.mockImplementation(async (path: string) => {
@@ -212,6 +215,7 @@ function serve(permissions: string[]) {
       return {
         ...(invoiceOverride ?? invoice),
         paymentInstructions: 'KBZ Bank 123-456',
+        paymentReports: invoiceReports,
       };
     throw new Error(`unexpected ${path}`);
   });
@@ -324,6 +328,7 @@ describe('billing page', () => {
           invoices: 1,
           oldestDueAt: invoice.dueAt,
           overdue: true,
+          reported: 0,
         },
       ],
       suspended: { invoiceNumber: invoice.number, plan: 'pro' },
@@ -403,6 +408,71 @@ describe('billing page', () => {
         searchParams: Promise.resolve({ organization }),
       }),
     ).rejects.toThrow('not-found');
+  });
+
+  it('offers Report a payment to billing managers, and shows a pending report', async () => {
+    const page = async () =>
+      renderToStaticMarkup(
+        (await InvoicePage({
+          params: Promise.resolve({ number: invoice.number }),
+          searchParams: Promise.resolve({ organization }),
+        })) as ReactElement,
+      ).replace(/\u00a0/g, ' ');
+    serve(['billing.read']);
+    expect(await page()).not.toContain('Report a payment');
+    serve(['billing.read', 'billing.manage']);
+    expect(await page()).toContain('Report a payment');
+    invoiceReports = [
+      {
+        id: 'r1',
+        invoiceNumber: invoice.number,
+        method: 'wallet',
+        wallet: 'wavepay',
+        reference: 'WP-77',
+        paidOn: '2026-11-18',
+        note: null,
+        receipt: null,
+        status: 'pending',
+        reporterEmail: 'o@example.com',
+        reportedAt: '2026-11-18T09:00:00.000Z',
+        decidedAt: null,
+        rejectReason: null,
+      },
+    ];
+    invoiceOverride = { ...invoice, paymentReported: true };
+    const pending = await page();
+    invoiceReports = [];
+    invoiceOverride = null;
+    expect(pending).not.toContain('>Report a payment<');
+    for (const text of [
+      'You reported paying this invoice by WavePay on 2026-11-18 (reference WP-77)',
+      'Payment reported',
+      'Payment reports',
+      'Withdraw',
+    ])
+      expect(pending).toContain(text);
+  });
+
+  it('tells overdue workspaces a reported payment is being checked', async () => {
+    serve(['billing.read']);
+    current = {
+      ...overview,
+      outstanding: [
+        {
+          currency: 'MMK',
+          totalMinor: '55000',
+          invoices: 1,
+          oldestDueAt: invoice.dueAt,
+          overdue: true,
+          reported: 1,
+        },
+      ],
+    };
+    const html = await render();
+    current = overview;
+    expect(html).toContain(
+      'A payment you reported is waiting for confirmation. The workspace keeps its plan for up to 3 days',
+    );
   });
 
   it('shows the most severe usage alert of the month', async () => {

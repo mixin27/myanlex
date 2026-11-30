@@ -139,6 +139,8 @@ export interface BillingOverview {
     invoices: number;
     oldestDueAt: string;
     overdue: boolean;
+    /** Open invoices with a payment report waiting for review. */
+    reported: number;
   }[];
   /** Set when an overdue invoice moved the workspace to Free. */
   suspended: { invoiceNumber: string; plan: string } | null;
@@ -321,6 +323,9 @@ export type AuditAction =
   | 'billing.invoice_voided'
   | 'billing.suspended_for_nonpayment'
   | 'billing.plan_restored'
+  | 'billing.payment_reported'
+  | 'billing.payment_report_cancelled'
+  | 'billing.payment_report_rejected'
   | 'billing.profile_updated'
   | 'billing.email_added'
   | 'billing.email_confirmed'
@@ -369,6 +374,8 @@ export interface Invoice {
   voidReason: string | null;
   overdue: boolean;
   suspended: boolean;
+  /** A payment report is waiting for review. */
+  paymentReported: boolean;
   lines: {
     kind: string;
     description: string;
@@ -383,6 +390,34 @@ export interface Invoice {
     receivedAt: string;
   }[];
 }
+export type Wallet = 'kbzpay' | 'wavepay' | 'ayapay' | 'cbpay' | 'other';
+
+/** A workspace's report that it paid an invoice (ADR 0026, "Payment reports"). */
+export interface PaymentReport {
+  id: string;
+  invoiceNumber: string;
+  method: 'bank_transfer' | 'wallet';
+  wallet: Wallet | null;
+  reference: string;
+  /** YYYY-MM-DD */
+  paidOn: string;
+  note: string | null;
+  receipt: {
+    type: 'image/jpeg' | 'image/png' | 'application/pdf';
+    size: number;
+  } | null;
+  status: 'pending' | 'confirmed' | 'rejected' | 'cancelled';
+  reporterEmail: string | null;
+  reportedAt: string;
+  decidedAt: string | null;
+  rejectReason: string | null;
+}
+
+export interface InvoiceDetail extends Invoice {
+  paymentInstructions: string | null;
+  paymentReports: PaymentReport[];
+}
+
 export interface InvoicePage {
   items: Invoice[];
   nextCursor: string | null;

@@ -11,6 +11,8 @@ export function invoiceStatus(invoice: Invoice) {
     return { label: 'Paid', tone: 'text-emerald-800' };
   if (invoice.status === 'void')
     return { label: 'Void', tone: 'text-muted-foreground' };
+  if (invoice.paymentReported)
+    return { label: 'Payment reported', tone: 'text-sky-800' };
   if (invoice.overdue)
     return { label: 'Overdue', tone: 'text-red-700 font-medium' };
   return { label: 'Open', tone: 'text-amber-800' };
@@ -57,6 +59,13 @@ export function BillingAlerts({
             .map((balance) => formatMoney(balance.totalMinor, balance.currency))
             .join(' and ')}
           . Unless it’s paid, the workspace moves to the Free plan.
+        </p>
+      )}
+      {outstanding.some((balance) => balance.reported > 0) && (
+        <p>
+          {suspended
+            ? 'A payment you reported is waiting for confirmation. Confirming it restores the plan.'
+            : 'A payment you reported is waiting for confirmation. The workspace keeps its plan for up to 3 days after the report while we check it.'}
         </p>
       )}
       {paymentInstructions && (

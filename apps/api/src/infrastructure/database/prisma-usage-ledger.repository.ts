@@ -68,6 +68,7 @@ async function outstandingOf(
   const open = await tx.invoice.findMany({
     where: { organizationId, status: 'open' },
     orderBy: { dueAt: 'asc' },
+    include: pendingReports,
   });
   const byCurrency = new Map<string, OutstandingBalance>();
   for (const invoice of open) {
@@ -78,6 +79,8 @@ async function outstandingOf(
       invoices: (seen?.invoices ?? 0) + 1,
       oldestDueAt: seen?.oldestDueAt ?? invoice.dueAt,
       overdue: (seen?.overdue ?? false) || invoice.dueAt <= now,
+      reported:
+        (seen?.reported ?? 0) + (invoice.paymentReports.length > 0 ? 1 : 0),
     });
   }
   const suspendedBy = open.find((invoice) => invoice.restoresPlanSlug);
@@ -92,8 +95,18 @@ async function outstandingOf(
   };
 }
 
+const pendingReports = {
+  paymentReports: { where: { status: 'pending' }, select: { id: true } },
+} as const;
+
+const invoiceDetails = {
+  lines: true,
+  payments: true,
+  ...pendingReports,
+} as const;
+
 const toInvoiceRecord = (
-  row: Prisma.InvoiceGetPayload<{ include: { lines: true; payments: true } }>,
+  row: Prisma.InvoiceGetPayload<{ include: typeof invoiceDetails }>,
 ): InvoiceRecord => ({
   number: row.number,
   billTo: row.billTo === null ? null : readBillTo(row.billTo, ''),
@@ -110,6 +123,7 @@ const toInvoiceRecord = (
   voidedAt: row.voidedAt,
   voidReason: row.voidReason,
   suspended: row.status === 'open' && row.restoresPlanSlug !== null,
+  paymentReported: row.status === 'open' && row.paymentReports.length > 0,
   lines: [...row.lines]
     .sort((a, b) => a.position - b.position)
     .map((line) => ({
@@ -551,7 +565,7 @@ export class PrismaUsageLedgerRepository
       where: { organizationId, ...(before ? { number: { lt: before } } : {}) },
       orderBy: { number: 'desc' },
       take: limit,
-      include: { lines: true, payments: true },
+      include: invoiceDetails,
     });
     return rows.map(toInvoiceRecord);
   }
@@ -562,7 +576,7 @@ export class PrismaUsageLedgerRepository
   ): Promise<InvoiceRecord | null> {
     const row = await this.client.invoice.findFirst({
       where: { organizationId, number },
-      include: { lines: true, payments: true },
+      include: invoiceDetails,
     });
     return row ? toInvoiceRecord(row) : null;
   }

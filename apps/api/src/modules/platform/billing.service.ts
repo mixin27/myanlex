@@ -26,7 +26,25 @@ import {
   type PlanChangeRecord,
   type UsageLedgerRepository,
 } from './usage-ledger.js';
-import type { BillingDetailsBody, PlanChangeBody } from './billing.schemas.js';
+import type {
+  BillingDetailsBody,
+  PaymentReportBody,
+  PlanChangeBody,
+} from './billing.schemas.js';
+import {
+  PAYMENT_REPORT_REPOSITORY,
+  PaymentReportError,
+  walletNames,
+  type CreatedPaymentReport,
+  type PaymentReportRecord,
+  type PaymentReportRepository,
+} from './payment-report.js';
+import {
+  MAX_RECEIPT_BYTES,
+  receiptExtension,
+  sniffReceipt,
+} from '../../common/billing/receipt-file.js';
+import { money } from '../../infrastructure/database/billing-mail.js';
 import {
   BILLING_PROFILE_REPOSITORY,
   BillingProfileError,
@@ -44,6 +62,15 @@ function unavailable(cause: unknown): never {
       case 'not_found':
         throw new NotFoundException(cause.message);
       case 'invalid_or_expired':
+        throw new BadRequestException(cause.message);
+      default:
+        throw new ConflictException(cause.message);
+    }
+  if (cause instanceof PaymentReportError)
+    switch (cause.code) {
+      case 'not_found':
+        throw new NotFoundException(cause.message);
+      case 'invalid_date':
         throw new BadRequestException(cause.message);
       default:
         throw new ConflictException(cause.message);
@@ -79,6 +106,7 @@ const presentInvoice = (invoice: InvoiceRecord) => ({
   voidReason: invoice.voidReason,
   overdue: invoice.status === 'open' && invoice.dueAt.getTime() <= Date.now(),
   suspended: invoice.suspended,
+  paymentReported: invoice.paymentReported,
   lines: invoice.lines.map((line) => ({
     kind: line.kind,
     description: line.description,
@@ -92,6 +120,22 @@ const presentInvoice = (invoice: InvoiceRecord) => ({
     amountMinor: payment.amountMinor.toString(),
     receivedAt: payment.receivedAt.toISOString(),
   })),
+});
+
+const presentReport = (report: PaymentReportRecord) => ({
+  id: report.id,
+  invoiceNumber: report.invoiceNumber,
+  method: report.method,
+  wallet: report.wallet,
+  reference: report.reference,
+  paidOn: report.paidOn,
+  note: report.note,
+  receipt: report.receipt,
+  status: report.status,
+  reporterEmail: report.reporterEmail,
+  reportedAt: report.reportedAt.toISOString(),
+  decidedAt: report.decidedAt?.toISOString() ?? null,
+  rejectReason: report.rejectReason,
 });
 
 const presentProfile = (profile: BillingProfileRecord) => ({
@@ -139,6 +183,8 @@ export class BillingService {
     private readonly paymentInstructions: string | null,
     @Inject(BILLING_PROFILE_REPOSITORY)
     private readonly profiles: BillingProfileRepository,
+    @Inject(PAYMENT_REPORT_REPOSITORY)
+    private readonly reports: PaymentReportRepository,
   ) {}
 
   async overview(userId: string, organizationId: string) {
@@ -190,6 +236,7 @@ export class BillingService {
         invoices: balance.invoices,
         oldestDueAt: balance.oldestDueAt.toISOString(),
         overdue: balance.overdue,
+        reported: balance.reported,
       })),
       suspended: billing.suspended,
       usageAlerts: billing.usageAlerts.map((alert) => ({
@@ -319,10 +366,99 @@ export class BillingService {
       .invoice(organizationId, number)
       .catch(unavailable);
     if (!invoice) throw new NotFoundException('Invoice not found.');
+    const reports = await this.reports
+      .forInvoice(organizationId, number)
+      .catch(unavailable);
     return {
       ...presentInvoice(invoice),
       paymentInstructions: this.paymentInstructions,
+      paymentReports: (reports ?? []).map(presentReport),
     };
+  }
+
+  /** A workspace reports that it paid an open invoice; an operator reviews it. */
+  async reportPayment(
+    actor: AuditActor,
+    organizationId: string,
+    number: string,
+    body: PaymentReportBody,
+  ) {
+    await this.manage(actor, organizationId);
+    let receipt = null;
+    if (body.receipt) {
+      const data = Buffer.from(body.receipt.data, 'base64');
+      if (data.length > MAX_RECEIPT_BYTES)
+        throw new BadRequestException('The receipt must be 2 MB or smaller.');
+      if (sniffReceipt(data) !== body.receipt.contentType)
+        throw new BadRequestException(
+          'The receipt must be a JPEG, PNG or PDF file of the type it claims.',
+        );
+      receipt = { type: body.receipt.contentType, data };
+    }
+    const created = await this.reports
+      .create(organizationId, number, actor, {
+        method: body.method,
+        wallet: body.wallet ?? null,
+        reference: body.reference,
+        paidOn: body.paidOn,
+        note: body.note ?? null,
+        receipt,
+      })
+      .catch(unavailable);
+    const notification = await this.notifyReport(created);
+    return { ...presentReport(created.report), notification };
+  }
+
+  async cancelReport(actor: AuditActor, organizationId: string, id: string) {
+    await this.manage(actor, organizationId);
+    return presentReport(
+      await this.reports.cancel(organizationId, id, actor).catch(unavailable),
+    );
+  }
+
+  async receipt(userId: string, organizationId: string, id: string) {
+    await requireOrganizationPermission(
+      this.workspace,
+      userId,
+      organizationId,
+      'billing.read',
+    );
+    const file = await this.reports
+      .receipt(organizationId, id)
+      .catch(unavailable);
+    if (!file) throw new NotFoundException('Receipt not found.');
+    return {
+      ...file,
+      filename: `${file.invoiceNumber}-receipt.${receiptExtension[file.type]}`,
+    };
+  }
+
+  /** Best-effort email to the operator; never fails the report. */
+  private async notifyReport({
+    report,
+    organizationName,
+    invoice,
+  }: CreatedPaymentReport): Promise<MailDelivery> {
+    if (!this.notifyEmail) return 'disabled';
+    const how =
+      report.method === 'wallet' && report.wallet
+        ? walletNames[report.wallet]
+        : 'Bank transfer';
+    return this.accounts.sendMail({
+      to: this.notifyEmail,
+      subject: `Payment reported: ${organizationName}, ${invoice.number}`,
+      text: [
+        `${report.reporterEmail ?? 'A member'} reported paying ${invoice.number} (${money(invoice.totalMinor, invoice.currency)}) for "${organizationName}".`,
+        `Method: ${how}`,
+        `Reference: ${report.reference}`,
+        `Paid on: ${report.paidOn}`,
+        `Receipt: ${report.receipt ? 'attached to the report' : 'none'}`,
+        ...(report.note ? ['', `Note: ${report.note}`] : []),
+        '',
+        'Review it with: pnpm billing:payments list',
+        `Report id: ${report.id}`,
+      ].join('\n'),
+    });
   }
 
   async requestChange(

@@ -84,6 +84,9 @@ tests is not a measured linguistic accuracy score or release approval.
 - Invoices with prepaid, day-prorated base fees and overage in arrears, recorded
   payments, reminders and suspension for non-payment;
   [0026](docs/decisions/0026-invoices-and-payments.md)
+- Payment reports: workspaces report bank and wallet transfers (with an optional
+  receipt) from the invoice page, and operators confirm or reject them with
+  `pnpm billing:payments`; [payment reports](docs/platform.md#payment-reports)
 - Billing details: a bill-to block (legal name, address, tax ID, PO note) kept
   on each invoice as issued, and up to three confirmed billing emails that
   receive invoice mail; [billing details](docs/platform.md#billing-details)

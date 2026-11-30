@@ -15,6 +15,17 @@ import type { PlanTerms, StoredCharges } from '../../common/billing/pricing.js';
 import { databaseTime, readPlan } from './prisma-quota.repository.js';
 import { PlanAdminError, assignInTransaction } from './plan-admin.js';
 import type { BillTo } from '../../modules/platform/billing-profile.js';
+import {
+  REPORT_GRACE_DAYS,
+  walletNames,
+  type PaymentReportRecord,
+  type Wallet,
+} from '../../modules/platform/payment-report.js';
+import type { ReceiptType } from '../../common/billing/receipt-file.js';
+import {
+  reportColumns,
+  toReportRecord,
+} from './prisma-payment-report.repository.js';
 
 /**
  * Invoices and payments (ADR 0026). Used by the operator scripts and by
@@ -218,6 +229,169 @@ export interface DunningAction {
   readonly suspendedPlan?: string;
 }
 
+export interface PaymentInput {
+  invoiceNumber: string;
+  method: 'bank_transfer' | 'cash' | 'wallet' | 'provider';
+  provider?: string | undefined;
+  externalRef?: string | undefined;
+  amountMinor?: bigint | undefined;
+  currency?: string | undefined;
+  note?: string | undefined;
+  /** When the money arrived; defaults to now. */
+  receivedAt?: Date | undefined;
+  /** The payment report this payment confirms, if any. */
+  reportId?: string | undefined;
+  actorEmail: string;
+}
+
+export interface ReportForReview {
+  readonly report: PaymentReportRecord;
+  readonly invoice: {
+    readonly number: string;
+    readonly currency: string;
+    readonly totalMinor: bigint;
+    readonly status: string;
+  };
+  readonly organization: { readonly slug: string; readonly name: string };
+}
+
+async function lockPendingReport(
+  tx: Prisma.TransactionClient,
+  reportId: string,
+) {
+  const [locked] = await tx.$queryRaw<{ id: string }[]>`
+    SELECT id FROM payment_reports WHERE id = ${reportId}::uuid FOR UPDATE`;
+  if (!locked) throw new PlanAdminError(`No payment report ${reportId}.`);
+  const report = await tx.paymentReport.findUniqueOrThrow({
+    where: { id: reportId },
+  });
+  if (report.status !== 'pending')
+    throw new PlanAdminError(
+      `Payment report ${reportId} is already ${report.status}.`,
+    );
+  return report;
+}
+
+/**
+ * Records a full payment inside the caller's transaction (see
+ * InvoiceAdmin.recordPayment). A pending payment report on the invoice is
+ * closed as confirmed by this payment.
+ */
+export async function recordPaymentInTransaction(
+  tx: Prisma.TransactionClient,
+  input: PaymentInput,
+) {
+  const actorEmail = input.actorEmail;
+  const [locked] = await tx.$queryRaw<{ id: string }[]>`
+    SELECT id FROM invoices WHERE number = ${input.invoiceNumber} FOR UPDATE`;
+  if (!locked) throw new PlanAdminError(`No invoice ${input.invoiceNumber}.`);
+  const invoice = await tx.invoice.findUniqueOrThrow({
+    where: { id: locked.id },
+  });
+  if (invoice.status !== 'open')
+    throw new PlanAdminError(
+      `Invoice ${invoice.number} is already ${invoice.status}.`,
+    );
+  const amount = input.amountMinor ?? invoice.totalMinor;
+  if (amount !== invoice.totalMinor)
+    throw new PlanAdminError(
+      `The payment must be the full ${invoice.totalMinor} (${invoice.currency} minor units); partial payments aren't supported.`,
+    );
+  if (input.currency && input.currency !== invoice.currency)
+    throw new PlanAdminError(
+      `Invoice ${invoice.number} is in ${invoice.currency}, not ${input.currency}.`,
+    );
+  const now = await databaseTime(tx);
+  const payment = await tx.payment.create({
+    data: {
+      invoiceId: invoice.id,
+      method: input.method,
+      provider: input.provider ?? null,
+      externalRef: input.externalRef ?? null,
+      amountMinor: amount,
+      currency: invoice.currency,
+      receivedAt: input.receivedAt ?? now,
+      recordedBy: actorEmail,
+      note: input.note?.trim().slice(0, 500) || null,
+    },
+  });
+  await tx.invoice.update({
+    where: { id: invoice.id },
+    data: { status: 'paid', paidAt: now },
+  });
+  // Whatever paid it, a report still waiting is settled by this payment.
+  const pending = await tx.paymentReport.findFirst({
+    where: { invoiceId: invoice.id, status: 'pending' },
+    select: { id: true },
+  });
+  if (input.reportId && pending?.id !== input.reportId)
+    throw new PlanAdminError(
+      `Payment report ${input.reportId} is not pending.`,
+    );
+  if (pending)
+    await tx.paymentReport.update({
+      where: { id: pending.id },
+      data: {
+        status: 'confirmed',
+        decidedAt: now,
+        decidedBy: actorEmail,
+        paymentId: payment.id,
+      },
+    });
+  await tx.auditEvent.create({
+    data: {
+      organizationId: invoice.organizationId,
+      actorUserId: null,
+      actorEmail,
+      action: 'billing.invoice_paid',
+      targetType: 'organization',
+      targetId: invoice.organizationId,
+      metadata: {
+        number: invoice.number,
+        method: input.method,
+        ...(input.provider ? { provider: input.provider } : {}),
+        ...(pending ? { reportId: pending.id } : {}),
+        totalMinor: invoice.totalMinor.toString(),
+        currency: invoice.currency,
+      },
+    },
+  });
+  let restored: string | null = null;
+  if (invoice.restoresPlanSlug) {
+    const [organization] = await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM organizations WHERE id = ${invoice.organizationId}::uuid FOR UPDATE`;
+    const current = await readPlan(tx, organization!.id, now);
+    const plan = await tx.plan.findUnique({
+      where: { slug: invoice.restoresPlanSlug },
+    });
+    // Restore only while still on Free and the plan can be assigned.
+    if (current.slug === 'free' && plan && !plan.archivedAt) {
+      await assignInTransaction(tx, {
+        organizationId: invoice.organizationId,
+        planSlug: plan.slug,
+        actorEmail,
+        note: `Restored after payment of ${invoice.number}`,
+      });
+      await tx.auditEvent.create({
+        data: {
+          organizationId: invoice.organizationId,
+          actorUserId: null,
+          actorEmail,
+          action: 'billing.plan_restored',
+          targetType: 'organization',
+          targetId: invoice.organizationId,
+          metadata: { number: invoice.number, plan: plan.slug },
+        },
+      });
+      restored = plan.slug;
+    }
+  }
+  return {
+    invoice: await loadInvoice(tx, invoice.id),
+    restored,
+  };
+}
+
 export class InvoiceAdmin {
   private readonly client: PrismaClient;
 
@@ -366,106 +540,140 @@ export class InvoiceAdmin {
    * workspace to Free for it, restores the invoiced plan. The single entry
    * point for bank transfers now and provider callbacks later.
    */
-  async recordPayment(input: {
-    invoiceNumber: string;
-    method: 'bank_transfer' | 'cash' | 'provider';
-    provider?: string | undefined;
-    externalRef?: string | undefined;
-    amountMinor?: bigint | undefined;
-    currency?: string | undefined;
-    note?: string | undefined;
+  async recordPayment(input: PaymentInput) {
+    const actorEmail = z.email().max(320).parse(input.actorEmail);
+    return this.client.$transaction((tx) =>
+      recordPaymentInTransaction(tx, { ...input, actorEmail }),
+    );
+  }
+
+  /** Payment reports, oldest first: pending only, or the latest 100 of any status. */
+  async reports(options: { all?: boolean } = {}): Promise<ReportForReview[]> {
+    const where: Prisma.PaymentReportWhereInput = options.all
+      ? {}
+      : { status: 'pending' };
+    const order: Prisma.SortOrder = options.all ? 'desc' : 'asc';
+    const rows = await this.client.paymentReport.findMany({
+      where,
+      orderBy: [{ reportedAt: order }, { id: order }],
+      take: options.all ? 100 : 500,
+      select: {
+        ...reportColumns,
+        invoice: {
+          select: {
+            number: true,
+            currency: true,
+            totalMinor: true,
+            status: true,
+            organization: { select: { slug: true, name: true } },
+          },
+        },
+      },
+    });
+    return rows.map((row) => ({
+      report: toReportRecord(row),
+      invoice: {
+        number: row.invoice.number,
+        currency: row.invoice.currency.trim(),
+        totalMinor: row.invoice.totalMinor,
+        status: row.invoice.status,
+      },
+      organization: row.invoice.organization,
+    }));
+  }
+
+  /** Clears receipt files of reports decided before `before`; the reports stay. */
+  async clearReceipts(before: Date) {
+    const { count } = await this.client.paymentReport.updateMany({
+      where: { decidedAt: { lt: before }, receiptType: { not: null } },
+      data: { receiptData: null, receiptType: null, receiptSize: null },
+    });
+    return count;
+  }
+
+  /** The receipt file of a report, or null when it has none (or it was cleared). */
+  async reportReceipt(reportId: string) {
+    const row = await this.client.paymentReport.findUnique({
+      where: { id: reportId },
+      select: {
+        receiptData: true,
+        receiptType: true,
+        invoice: { select: { number: true } },
+      },
+    });
+    if (!row) throw new PlanAdminError(`No payment report ${reportId}.`);
+    if (!row.receiptData || !row.receiptType) return null;
+    return {
+      type: row.receiptType as ReceiptType,
+      data: Buffer.from(row.receiptData),
+      invoiceNumber: row.invoice.number,
+    };
+  }
+
+  /**
+   * Confirms a pending report: records the payment (received on the day the
+   * customer gave) and links it to the report, in one transaction.
+   */
+  async confirmReport(input: { reportId: string; actorEmail: string }) {
+    const actorEmail = z.email().max(320).parse(input.actorEmail);
+    return this.client.$transaction(async (tx) => {
+      const report = await lockPendingReport(tx, input.reportId);
+      const invoice = await tx.invoice.findUniqueOrThrow({
+        where: { id: report.invoiceId },
+        select: { number: true },
+      });
+      const how =
+        report.method === 'wallet' && report.wallet
+          ? walletNames[report.wallet as Wallet]
+          : 'Bank transfer';
+      const paid = await recordPaymentInTransaction(tx, {
+        invoiceNumber: invoice.number,
+        method: report.method as 'bank_transfer' | 'wallet',
+        note: `${how} ${report.reference}`,
+        receivedAt: report.paidOn,
+        reportId: report.id,
+        actorEmail,
+      });
+      return paid;
+    });
+  }
+
+  /** Rejects a pending report with a reason the workspace sees; dunning resumes. */
+  async rejectReport(input: {
+    reportId: string;
+    reason: string;
     actorEmail: string;
   }) {
     const actorEmail = z.email().max(320).parse(input.actorEmail);
+    const reason = input.reason.trim().slice(0, 500);
+    if (!reason) throw new PlanAdminError('Give a reason for rejecting.');
     return this.client.$transaction(async (tx) => {
-      const [locked] = await tx.$queryRaw<{ id: string }[]>`
-        SELECT id FROM invoices WHERE number = ${input.invoiceNumber} FOR UPDATE`;
-      if (!locked)
-        throw new PlanAdminError(`No invoice ${input.invoiceNumber}.`);
-      const invoice = await tx.invoice.findUniqueOrThrow({
-        where: { id: locked.id },
-      });
-      if (invoice.status !== 'open')
-        throw new PlanAdminError(
-          `Invoice ${invoice.number} is already ${invoice.status}.`,
-        );
-      const amount = input.amountMinor ?? invoice.totalMinor;
-      if (amount !== invoice.totalMinor)
-        throw new PlanAdminError(
-          `The payment must be the full ${invoice.totalMinor} (${invoice.currency} minor units); partial payments aren't supported.`,
-        );
-      if (input.currency && input.currency !== invoice.currency)
-        throw new PlanAdminError(
-          `Invoice ${invoice.number} is in ${invoice.currency}, not ${input.currency}.`,
-        );
+      const report = await lockPendingReport(tx, input.reportId);
       const now = await databaseTime(tx);
-      await tx.payment.create({
+      const row = await tx.paymentReport.update({
+        where: { id: report.id },
         data: {
-          invoiceId: invoice.id,
-          method: input.method,
-          provider: input.provider ?? null,
-          externalRef: input.externalRef ?? null,
-          amountMinor: amount,
-          currency: invoice.currency,
-          receivedAt: now,
-          recordedBy: actorEmail,
-          note: input.note?.trim().slice(0, 500) || null,
+          status: 'rejected',
+          decidedAt: now,
+          decidedBy: actorEmail,
+          rejectReason: reason,
         },
-      });
-      await tx.invoice.update({
-        where: { id: invoice.id },
-        data: { status: 'paid', paidAt: now },
+        select: reportColumns,
       });
       await tx.auditEvent.create({
         data: {
-          organizationId: invoice.organizationId,
+          organizationId: report.organizationId,
           actorUserId: null,
           actorEmail,
-          action: 'billing.invoice_paid',
+          action: 'billing.payment_report_rejected',
           targetType: 'organization',
-          targetId: invoice.organizationId,
-          metadata: {
-            number: invoice.number,
-            method: input.method,
-            ...(input.provider ? { provider: input.provider } : {}),
-            totalMinor: invoice.totalMinor.toString(),
-            currency: invoice.currency,
-          },
+          targetId: report.organizationId,
+          metadata: { number: row.invoice.number, reportId: report.id, reason },
         },
       });
-      let restored: string | null = null;
-      if (invoice.restoresPlanSlug) {
-        const [organization] = await tx.$queryRaw<{ id: string }[]>`
-          SELECT id FROM organizations WHERE id = ${invoice.organizationId}::uuid FOR UPDATE`;
-        const current = await readPlan(tx, organization!.id, now);
-        const plan = await tx.plan.findUnique({
-          where: { slug: invoice.restoresPlanSlug },
-        });
-        // Restore only while still on Free and the plan can be assigned.
-        if (current.slug === 'free' && plan && !plan.archivedAt) {
-          await assignInTransaction(tx, {
-            organizationId: invoice.organizationId,
-            planSlug: plan.slug,
-            actorEmail,
-            note: `Restored after payment of ${invoice.number}`,
-          });
-          await tx.auditEvent.create({
-            data: {
-              organizationId: invoice.organizationId,
-              actorUserId: null,
-              actorEmail,
-              action: 'billing.plan_restored',
-              targetType: 'organization',
-              targetId: invoice.organizationId,
-              metadata: { number: invoice.number, plan: plan.slug },
-            },
-          });
-          restored = plan.slug;
-        }
-      }
       return {
-        invoice: await loadInvoice(tx, invoice.id),
-        restored,
+        report: toReportRecord(row),
+        invoice: await loadInvoice(tx, report.invoiceId),
       };
     });
   }
@@ -492,6 +700,11 @@ export class InvoiceAdmin {
       await tx.invoice.update({
         where: { id: invoice.id },
         data: { status: 'void', voidedAt: now, voidReason: reason },
+      });
+      // A report can't settle a void invoice.
+      await tx.paymentReport.updateMany({
+        where: { invoiceId: invoice.id, status: 'pending' },
+        data: { status: 'cancelled', decidedAt: now, decidedBy: actorEmail },
       });
       const updated = await loadInvoice(tx, invoice.id);
       await tx.auditEvent.create({
@@ -529,6 +742,18 @@ export class InvoiceAdmin {
         const invoice = await tx.invoice.findUniqueOrThrow({ where: { id } });
         const now = await databaseTime(tx);
         const done: DunningAction[] = [];
+        // A payment report waiting for review: no reminders, and suspension
+        // waits up to REPORT_GRACE_DAYS after the report.
+        const report = await tx.paymentReport.findFirst({
+          where: { invoiceId: id, status: 'pending' },
+          select: { reportedAt: true },
+        });
+        if (report) {
+          const graceEnds = new Date(
+            report.reportedAt.getTime() + REPORT_GRACE_DAYS * DAY_MS,
+          );
+          if (now < invoice.dueAt || now < graceEnds) return done;
+        }
         // Overdue: suspend once; no more reminders.
         if (now >= invoice.dueAt) {
           if (invoice.restoresPlanSlug) return done;

@@ -280,6 +280,33 @@ DATABASE_URL='<database connection>' MYANLEX_USAGE_RETENTION_MONTHS=13 pnpm usag
   - Marking an invoice paid emails a receipt, and if dunning had moved the
     workspace to Free, restores the plan immediately.
 
+- **Payment reports:** workspaces report transfers from the invoice page (see
+  [payment reports](platform.md#payment-reports)). Each new report emails
+  `MYANLEX_BILLING_NOTIFY_EMAIL`, if set. Review them with:
+
+  ```sh
+  DATABASE_URL='<database connection>' pnpm billing:payments list
+  DATABASE_URL='<database connection>' pnpm billing:payments receipt <report-id> --out ./receipt.png
+  DATABASE_URL='<database connection>' pnpm billing:payments confirm <report-id> --actor ops@example.com
+  DATABASE_URL='<database connection>' pnpm billing:payments reject <report-id> --reason "No transfer with this reference arrived" --actor ops@example.com
+  ```
+
+  - `list` shows waiting reports, oldest first; `list --all` shows the latest
+    100 of any status.
+  - `receipt` saves the uploaded file; it never overwrites an existing file.
+    Open it only after checking the type `list` shows.
+  - `confirm` records a full payment received on the date the customer gave, as
+    `bank_transfer` or `wallet` with the wallet and reference as its note, and
+    emails the receipt, exactly like `mark-paid`.
+  - `reject` needs a reason; the billing contacts receive it by email and see it
+    on the invoice.
+  - `mark-paid` on an invoice with a waiting report also closes the report as
+    confirmed, and voiding an invoice withdraws its waiting report.
+  - While a report waits, dunning sends no reminders and suspends no earlier
+    than 3 days after the report, so review reports daily.
+  - `usage:cleanup` deletes receipt files of reports decided before the usage
+    retention cut-off; the reports stay.
+
 - **Wrong recipient or bill-to:** workspaces fix their own billing details on
   the Billing page. Details apply to invoices issued afterwards;
   `billing:invoices show <number>` shows what an issued invoice was billed to.

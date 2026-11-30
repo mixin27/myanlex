@@ -87,6 +87,49 @@ describe('audit event sentences', () => {
     ).toBe('olivia@example.com removed ap@lotus.test as a billing email.');
   });
 
+  it('describes payment reports', () => {
+    expect(
+      describeAuditEvent(
+        event('billing.payment_reported', {
+          number: 'MLX-2026-000007',
+          method: 'wallet',
+          wallet: 'kbzpay',
+        }),
+      ),
+    ).toBe(
+      'olivia@example.com reported paying invoice MLX-2026-000007 by KBZPay.',
+    );
+    expect(
+      describeAuditEvent(
+        event('billing.payment_reported', {
+          number: 'MLX-2026-000007',
+          method: 'bank_transfer',
+        }),
+      ),
+    ).toBe(
+      'olivia@example.com reported paying invoice MLX-2026-000007 by bank transfer.',
+    );
+    expect(
+      describeAuditEvent(
+        event('billing.payment_report_cancelled', {
+          number: 'MLX-2026-000007',
+        }),
+      ),
+    ).toBe(
+      'olivia@example.com withdrew the payment report for invoice MLX-2026-000007.',
+    );
+    expect(
+      describeAuditEvent(
+        event('billing.payment_report_rejected', {
+          number: 'MLX-2026-000007',
+          reason: 'secret-ish detail',
+        }),
+      ),
+    ).toBe(
+      "olivia@example.com couldn't confirm the payment reported for invoice MLX-2026-000007.",
+    );
+  });
+
   it('names the actor, target and change', () => {
     expect(
       describeAuditEvent(

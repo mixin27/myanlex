@@ -246,6 +246,8 @@ export interface OutstandingBalance {
   readonly invoices: number;
   readonly oldestDueAt: Date;
   readonly overdue: boolean;
+  /** Open invoices with a payment report waiting for review. */
+  readonly reported: number;
 }
 
 export interface InvoiceRecord {
@@ -265,6 +267,8 @@ export interface InvoiceRecord {
   readonly voidedAt: Date | null;
   readonly voidReason: string | null;
   readonly suspended: boolean;
+  /** A payment report is waiting for review. */
+  readonly paymentReported: boolean;
   readonly lines: readonly {
     readonly kind: string;
     readonly description: string;
