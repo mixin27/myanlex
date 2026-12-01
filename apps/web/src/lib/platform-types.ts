@@ -148,6 +148,8 @@ export interface BillingOverview {
   /** Latest plan changes, newest first. */
   changes: PlanChange[];
   openChange: PlanChange | null;
+  /** Online payment, when a payment provider is configured. */
+  checkout: { provider: string; label: string } | null;
   /** Whether the viewer holds billing.manage. */
   canRequestChange: boolean;
   profile: BillingProfile;
@@ -318,6 +320,7 @@ export type AuditAction =
   | 'billing.plan_change_cancelled'
   | 'billing.plan_change_applied'
   | 'billing.plan_change_rejected'
+  | 'billing.plan_change_expired'
   | 'billing.invoice_issued'
   | 'billing.invoice_paid'
   | 'billing.invoice_voided'
@@ -416,6 +419,20 @@ export interface PaymentReport {
 export interface InvoiceDetail extends Invoice {
   paymentInstructions: string | null;
   paymentReports: PaymentReport[];
+  /** The provider Pay now uses: set while open and a provider is configured. */
+  payOnline: { provider: string; label: string } | null;
+}
+
+/** A started online payment (POST …/invoices/:number/pay). */
+export interface PaymentAttempt {
+  provider: string;
+  invoiceNumber: string;
+  status: 'pending' | 'paid' | 'failed' | 'expired';
+  amountMinor: string;
+  currency: string;
+  redirectUrl: string | null;
+  qrPayload: string | null;
+  expiresAt: string;
 }
 
 export interface InvoicePage {

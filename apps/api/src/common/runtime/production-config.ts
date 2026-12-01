@@ -87,6 +87,11 @@ export function productionConfigProblems(env: Environment): ConfigProblem[] {
     require(variable, 'must be set so account and billing email is sent');
 
   require('MYANLEX_BILLING_PAYMENT_INSTRUCTIONS', 'must be set so invoices say how to pay');
+  if (text(env, 'MYANLEX_PAYMENT_PROVIDER') === 'test')
+    problems.push({
+      variable: 'MYANLEX_PAYMENT_PROVIDER',
+      problem: 'must not be test in production',
+    });
   return problems;
 }
 

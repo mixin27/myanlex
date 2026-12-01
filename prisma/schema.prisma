@@ -28,6 +28,7 @@ model User {
   billingProfilesUpdated BillingProfile[]         @relation("BillingProfileUpdater")
   billingEmailsAdded     BillingEmail[]           @relation("BillingEmailCreator")
   paymentReports         PaymentReport[]
+  paymentAttempts        PaymentAttempt[]
   auditEvents            AuditEvent[]
   planChanges            PlanChange[]
 
@@ -111,7 +112,8 @@ model Organization {
   billingProfile BillingProfile?
   billingEmails  BillingEmail[]
   usageAlerts    UsageAlert[]
-  paymentReports PaymentReport[]
+  paymentReports  PaymentReport[]
+  paymentAttempts PaymentAttempt[]
 
   @@map("organizations")
 }
@@ -502,6 +504,7 @@ model Invoice {
   lines            InvoiceLine[]
   payments         Payment[]
   paymentReports   PaymentReport[]
+  paymentAttempts  PaymentAttempt[]
 
   @@index([organizationId, issuedAt(sort: Desc)])
   @@index([status, dueAt])
@@ -545,6 +548,35 @@ model Payment {
   @@unique([provider, externalRef])
   @@index([invoiceId])
   @@map("payments")
+}
+
+/// An invoice sent to a payment provider (ADR 0026, "Checkout").
+model PaymentAttempt {
+  id              String       @id @default(uuid()) @db.Uuid
+  invoiceId       String       @map("invoice_id") @db.Uuid
+  organizationId  String       @map("organization_id") @db.Uuid
+  provider        String       @db.VarChar(32)
+  externalRef     String       @map("external_ref") @db.VarChar(200)
+  /// pending | paid | failed | expired
+  status          String       @default("pending") @db.VarChar(16)
+  amountMinor     BigInt       @map("amount_minor")
+  currency        String       @db.Char(3)
+  redirectUrl     String?      @map("redirect_url") @db.VarChar(2000)
+  qrPayload       String?      @map("qr_payload") @db.VarChar(4000)
+  expiresAt       DateTime     @map("expires_at") @db.Timestamptz(3)
+  createdByUserId String?      @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  completedAt     DateTime?    @map("completed_at") @db.Timestamptz(3)
+  failureReason   String?      @map("failure_reason") @db.VarChar(200)
+  invoice         Invoice      @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy       User?        @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, externalRef])
+  @@index([invoiceId, createdAt(sort: Desc)])
+  @@index([organizationId])
+  @@index([createdByUserId])
+  @@map("payment_attempts")
 }
 
 /// A workspace's report that it paid an invoice by transfer, reviewed by an operator (ADR 0026).

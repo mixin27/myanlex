@@ -20,6 +20,8 @@ import {
   BillingEmailConfirmationController,
 } from './billing.controller.js';
 import { BillingService } from './billing.service.js';
+import { CheckoutService } from './checkout.service.js';
+import { PaymentCallbackController } from './payment-callback.controller.js';
 import { UsageStatementService } from './usage-statement.service.js';
 import { MembersService } from './members.service.js';
 import { RolesController } from './roles.controller.js';
@@ -44,6 +46,7 @@ import { AccountAuthModule } from '../account-auth/account-auth.module.js';
     UsageStatementController,
     BillingController,
     BillingEmailConfirmationController,
+    PaymentCallbackController,
     RolesController,
     OrganizationInvitationsController,
     AccountInvitationsController,
@@ -58,6 +61,7 @@ import { AccountAuthModule } from '../account-auth/account-auth.module.js';
     AuditService,
     UsageStatementService,
     BillingService,
+    CheckoutService,
     RolesService,
     InvitationsService,
   ],

@@ -18,6 +18,7 @@ import { SessionRoute } from '../../common/auth/session-route.decorator.js';
 import type { AuthenticatedRequest } from '../../common/auth/authenticated-request.js';
 import { ZodBodyPipe } from '../../common/validation/zod-body.pipe.js';
 import { BillingService } from './billing.service.js';
+import { CheckoutService } from './checkout.service.js';
 import { auditActor } from './audit.js';
 import {
   billingDetailsInput,
@@ -29,6 +30,8 @@ import {
   invoiceListQuery,
   invoiceNumber,
   paymentReportInput,
+  testDecision,
+  testPaymentRef,
   type PaymentReportBody,
   planChangeInput,
   type InvoiceListQuery,
@@ -44,6 +47,7 @@ interface FileReply {
 export class BillingController {
   constructor(
     @Inject(BillingService) private readonly billing: BillingService,
+    @Inject(CheckoutService) private readonly checkout: CheckoutService,
   ) {}
 
   @Get()
@@ -102,6 +106,48 @@ export class BillingController {
       .header('X-Content-Type-Options', 'nosniff')
       .header('Cache-Control', 'private, no-store');
     return pdf;
+  }
+
+  /** Starts paying an open invoice with the configured provider. */
+  @Post('invoices/:number/pay')
+  @HttpCode(200)
+  pay(
+    @Req() request: AuthenticatedRequest,
+    @Param('organizationId', new ParseUUIDPipe()) organizationId: string,
+    @Param('number', new ZodBodyPipe(invoiceNumber)) number: string,
+  ) {
+    return this.checkout.pay(auditActor(request), organizationId, number);
+  }
+
+  /** The test provider's checkout page (development only). */
+  @Get('test-checkout/:ref')
+  testCheckout(
+    @Req() request: AuthenticatedRequest,
+    @Param('organizationId', new ParseUUIDPipe()) organizationId: string,
+    @Param('ref', new ZodBodyPipe(testPaymentRef)) ref: string,
+  ) {
+    return this.checkout.testAttempt(
+      request.accountPrincipal!.userId,
+      organizationId,
+      ref,
+    );
+  }
+
+  @Post('test-checkout/:ref/:decision')
+  @HttpCode(200)
+  testDecide(
+    @Req() request: AuthenticatedRequest,
+    @Param('organizationId', new ParseUUIDPipe()) organizationId: string,
+    @Param('ref', new ZodBodyPipe(testPaymentRef)) ref: string,
+    @Param('decision', new ZodBodyPipe(testDecision))
+    decision: 'approve' | 'decline',
+  ) {
+    return this.checkout.testDecide(
+      auditActor(request),
+      organizationId,
+      ref,
+      decision,
+    );
   }
 
   @Post('invoices/:number/payment-reports')

@@ -1264,9 +1264,16 @@ paths:
                 allOf:
                   - $ref: '#/components/schemas/Invoice'
                 type: object
-                required: [paymentInstructions, paymentReports]
+                required: [paymentInstructions, paymentReports, payOnline]
                 properties:
                   paymentInstructions: { type: [string, 'null'] }
+                  payOnline:
+                    description:
+                      The provider Pay now uses, while the invoice is open and a
+                      provider is configured; else null.
+                    oneOf:
+                      - $ref: '#/components/schemas/CheckoutProvider'
+                      - type: 'null'
                   paymentReports:
                     type: array
                     description: Payment reports for this invoice, newest first.
@@ -1326,6 +1333,204 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/PlatformUnavailable'
+  /platform/organizations/{organizationId}/billing/invoices/{number}/pay:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        description: Tenant-scoped resource identifier.
+        schema:
+          type: string
+          format: uuid
+      - name: number
+        in: path
+        required: true
+        description: Invoice number.
+        schema: { type: string, pattern: '^MLX-[0-9]{4}-[0-9]{6}$' }
+    post:
+      operationId: payInvoice
+      summary: Start paying an open invoice online (billing.manage)
+      tags: [Platform]
+      security:
+        - accountSession: []
+      description: |
+        Asks the configured payment provider for a payment page or QR code,
+        reusing a pending attempt that still has time left. The invoice is
+        paid when the provider's verified callback arrives; a receipt is then
+        emailed with the PDF.
+      responses:
+        '200':
+          description: Where to pay.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaymentAttempt' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/WorkspaceNotFound'
+        '409':
+          description:
+            No payment provider is configured, or the invoice isn't open.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/PlatformUnavailable'
+  /platform/organizations/{organizationId}/billing/test-checkout/{ref}:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        description: Tenant-scoped resource identifier.
+        schema:
+          type: string
+          format: uuid
+      - name: ref
+        in: path
+        required: true
+        description: The test provider's payment reference.
+        schema:
+          {
+            type: string,
+            pattern: '^test_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+          }
+    get:
+      operationId: getTestCheckout
+      summary: The test provider's payment, for its checkout page (billing.read)
+      tags: [Platform]
+      security:
+        - accountSession: []
+      description:
+        Only with MYANLEX_PAYMENT_PROVIDER=test (never in production); 404
+        otherwise.
+      responses:
+        '200':
+          description: The payment.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaymentAttempt' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/WorkspaceNotFound'
+        '409':
+          description: No payment provider is configured.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/PlatformUnavailable'
+  /platform/organizations/{organizationId}/billing/test-checkout/{ref}/{decision}:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        description: Tenant-scoped resource identifier.
+        schema:
+          type: string
+          format: uuid
+      - name: ref
+        in: path
+        required: true
+        description: The test provider's payment reference.
+        schema:
+          {
+            type: string,
+            pattern: '^test_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+          }
+      - name: decision
+        in: path
+        required: true
+        description: Approve or decline the test payment.
+        schema: { type: string, enum: [approve, decline] }
+    post:
+      operationId: decideTestCheckout
+      summary: Approve or decline a test payment (billing.manage)
+      tags: [Platform]
+      security:
+        - accountSession: []
+      description: |
+        Sends a signed callback for the test payment, handled exactly like one
+        arriving at /v1/payments/callback/test. Only with
+        MYANLEX_PAYMENT_PROVIDER=test.
+      responses:
+        '200':
+          description: How the callback was handled.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaymentCallbackResult' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/WorkspaceNotFound'
+        '409':
+          description: The payment was already decided.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/PlatformUnavailable'
+  /payments/callback/{provider}:
+    parameters:
+      - name: provider
+        in: path
+        required: true
+        description: The configured payment provider's name.
+        schema: { type: string }
+    post:
+      operationId: paymentCallback
+      summary: A payment provider's callback (public, signed)
+      tags: [Platform]
+      security: []
+      description: |
+        Called by the payment provider, not by clients. The provider's adapter
+        verifies its signature over the raw body (at most 64 KiB, JSON or plain
+        text) and its replay window. Unverifiable or irrelevant callbacks get
+        200 and change nothing; a paid callback pays the invoice once, however
+        often it is replayed. Rate-limited by address.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200':
+          description: Received.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaymentCallbackResult' }
+        '404':
+          description: No such provider is configured.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '413':
+          description: The body is larger than 64 KiB.
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          description: Couldn't be recorded now; the provider should retry.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
   /platform/organizations/{organizationId}/billing/invoices/{number}/payment-reports:
     parameters:
       - name: organizationId
@@ -1736,16 +1941,33 @@ paths:
             schema: { $ref: '#/components/schemas/PlanChangeInput' }
       responses:
         '201':
-          description: The pending change.
+          description:
+            The change. A self-service upgrade starting now (with a payment
+            provider) is a checkout change awaiting payment, with `checkout`
+            set; otherwise it waits for review and `checkout` is null.
           content:
             application/json:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/PlanChange'
                 type: object
-                required: [notification]
+                required: [notification, checkout]
                 properties:
                   notification: { type: string, enum: [sent, failed, disabled] }
+                  checkout:
+                    oneOf:
+                      - type: object
+                        additionalProperties: false
+                        required:
+                          [invoiceNumber, redirectUrl, qrPayload, expiresAt]
+                        properties:
+                          invoiceNumber: { type: string }
+                          redirectUrl: { type: [string, 'null'] }
+                          qrPayload: { type: [string, 'null'] }
+                          expiresAt:
+                            type: [string, 'null']
+                            format: date-time
+                      - type: 'null'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -3058,6 +3280,7 @@ components:
         - billing.plan_change_cancelled
         - billing.plan_change_applied
         - billing.plan_change_rejected
+        - billing.plan_change_expired
         - billing.invoice_issued
         - billing.invoice_paid
         - billing.invoice_voided
@@ -3831,6 +4054,7 @@ components:
           outstanding,
           suspended,
           paymentInstructions,
+          checkout,
           profile,
           usageAlerts,
         ]
@@ -3954,6 +4178,56 @@ components:
           type: [string, 'null']
           description:
             How to pay invoices (MYANLEX_BILLING_PAYMENT_INSTRUCTIONS).
+        checkout:
+          description:
+            The payment provider for Pay now and self-service checkout, or null
+            when none is configured.
+          oneOf:
+            - $ref: '#/components/schemas/CheckoutProvider'
+            - type: 'null'
+    PaymentCallbackResult:
+      type: object
+      required: [received, outcome]
+      properties:
+        received: { type: boolean, const: true }
+        outcome:
+          type: string
+          enum: [paid, duplicate, unknown, mismatch, late, failed, ignored]
+        invoiceNumber: { type: string }
+    CheckoutProvider:
+      type: object
+      additionalProperties: false
+      required: [provider, label]
+      properties:
+        provider: { type: string }
+        label: { type: string }
+    PaymentAttempt:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          provider,
+          invoiceNumber,
+          status,
+          amountMinor,
+          currency,
+          redirectUrl,
+          qrPayload,
+          expiresAt,
+        ]
+      properties:
+        provider: { type: string }
+        invoiceNumber: { type: string, pattern: '^MLX-[0-9]{4}-[0-9]{6}$' }
+        status: { type: string, enum: [pending, paid, failed, expired] }
+        amountMinor: { $ref: '#/components/schemas/MinorAmount' }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        redirectUrl:
+          type: [string, 'null']
+          description: The provider's payment page; send the customer here.
+        qrPayload:
+          type: [string, 'null']
+          description: A QR payload, for providers that pay by scanning.
+        expiresAt: { type: string, format: date-time }
     QuotaReport:
       type: object
       additionalProperties: false

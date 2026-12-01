@@ -146,16 +146,61 @@ Added so customers paying by transfer don't need to email ops:
   be searched and copied.
 - **Best effort in mail:** a PDF that fails to render never blocks the email.
 
+## Checkout (addendum)
+
+Built ahead of a real provider, so adding one is an adapter and configuration:
+
+- **Attempts:** `payment_attempts` records each invoice sent to a provider
+  (reference, amount, currency, redirect URL or QR payload, expiry). Pay now
+  reuses a pending attempt with time left, else asks the provider for a new one.
+  Provider calls happen outside database transactions.
+- **Callbacks:** `POST /v1/payments/callback/:provider` is public; the adapter
+  verifies the signature over the raw body (64 KiB limit, rate-limited by
+  address). Anything unverifiable or irrelevant gets 200 and changes nothing; a
+  database failure gets 503 so the provider retries.
+  - **Paid:** `recordPayment` with method `provider` (idempotent by attempt and
+    by the `(provider, external_ref)` keys), then a waiting checkout plan change
+    is applied in the same transaction, and the receipt is emailed with the PDF.
+  - **Mismatch** (amount, currency or invoice differ from the attempt): not
+    recorded, logged for reconciliation.
+  - **Late** (money for an invoice no longer open, for example voided after an
+    expired checkout): not recorded, logged as needing a refund by hand. Two
+    attempts paid for one invoice end the same way.
+  - **Failed:** the attempt fails; a checkout plan change is cancelled and its
+    invoice voided.
+- **Expiry:** `pnpm payments:expire` (every 15 minutes and in `ops:daily`)
+  expires attempts past their time and checkout plan changes unpaid for a day.
+- **Dunning** never mails or suspends for a checkout's invoice while it waits.
+- **The test provider** (`MYANLEX_PAYMENT_PROVIDER=test`, refused in production)
+  sends customers to the portal's test checkout page, whose Approve and Decline
+  buttons produce HMAC-SHA256-signed callbacks (5-minute window) handled exactly
+  like a real provider's.
+
+### Adding a provider
+
+1. Implement `PaymentProvider` (`common/billing/payment-provider.ts`):
+   `createPayment` returns a reference and a redirect URL or QR payload;
+   `parseCallback` verifies the provider's signature or hash over the raw body,
+   checks its replay window, and returns `paid`, `failed` or `ignored`. Never
+   throw at the provider.
+2. Register it in `common/billing/payment-providers.ts` with its settings, and
+   add those to the runtime configuration and `config:check`.
+3. Give the provider the callback URL
+   `https://<api>/v1/payments/callback/<name>`.
+4. Test it like `test/test-payment-provider.test.ts` (signatures, tampering,
+   replays) and `test/checkout.postgres.test.ts` (paid, failed, late, expiry).
+   Callbacks are JSON or plain text; a provider posting form data needs a body
+   parser for that route.
+
 ## Adapters
 
 `PaymentProvider` (`common/billing/payment-provider.ts`) is the contract for a
 provider: create a payment for an invoice (hosted page, deep link or QR), and
-verify its callback into `{ paid, externalRef, invoiceNumber, amount }`. The
-callback route then calls `recordPayment`. Planned adapters, once chosen:
+verify its callback into `paid`, `failed` or `ignored`. Planned adapters, once
+chosen:
 
 - **Myanmar:** an aggregator (Dinger) or KBZPay and WavePay directly. Each
-  invoice gets a pay link; enabling one also lets plans use the `self_service`
-  change policy (checkout) from 0025.
+  invoice gets Pay now, and `self_service` plans get checkout (0025).
 - **Stripe**, once a non-Myanmar entity exists: hosted payment for invoices, and
   a saved card to pay monthly invoices automatically.
 

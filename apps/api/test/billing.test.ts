@@ -368,6 +368,8 @@ describe('billing HTTP contract', () => {
       organizationId,
       expect.objectContaining({ userId, email: 'o@example.com' }),
       body,
+      // No payment provider is configured in this suite.
+      { checkout: false },
     );
     const mail = sendMail.mock.calls[0]![0] as {
       to: string;

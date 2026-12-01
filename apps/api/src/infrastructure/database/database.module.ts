@@ -1,6 +1,11 @@
 import { Global, Module } from '@nestjs/common';
 
-import { DATABASE_URL, PLATFORM_REPOSITORY } from '../../common/tokens.js';
+import {
+  CHECKOUTS,
+  DATABASE_URL,
+  PLATFORM_REPOSITORY,
+} from '../../common/tokens.js';
+import { Checkouts } from './checkouts.js';
 import { DisabledPlatformRepository } from './disabled-platform.repository.js';
 import type { PlatformRepository } from './platform-repository.js';
 import { PrismaPlatformRepository } from './prisma-platform.repository.js';
@@ -37,6 +42,12 @@ import { PrismaPaymentReportRepository } from './prisma-payment-report.repositor
 @Global()
 @Module({
   providers: [
+    {
+      provide: CHECKOUTS,
+      inject: [DATABASE_URL],
+      useFactory: (url: string | undefined) =>
+        url ? new Checkouts(url) : null,
+    },
     {
       provide: PAYMENT_REPORT_REPOSITORY,
       inject: [DATABASE_URL],
@@ -131,6 +142,7 @@ import { PrismaPaymentReportRepository } from './prisma-payment-report.repositor
     },
   ],
   exports: [
+    CHECKOUTS,
     PAYMENT_REPORT_REPOSITORY,
     BILLING_PROFILE_REPOSITORY,
     PLATFORM_REPOSITORY,

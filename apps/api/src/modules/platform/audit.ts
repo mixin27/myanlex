@@ -38,6 +38,7 @@ export const auditActions = [
   'billing.plan_change_cancelled',
   'billing.plan_change_applied',
   'billing.plan_change_rejected',
+  'billing.plan_change_expired',
   'billing.invoice_issued',
   'billing.invoice_paid',
   'billing.invoice_voided',

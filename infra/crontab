@@ -6,3 +6,6 @@
 # Every 15 minutes: usage alerts (80% and 100% of the allowance, 90% of the
 # overage ceiling), each sent once per workspace and month.
 */15 * * * * pnpm --silent usage:alerts
+# Every 15 minutes: expire payment attempts and unpaid checkouts (no-op
+# without a payment provider).
+*/15 * * * * pnpm --silent payments:expire

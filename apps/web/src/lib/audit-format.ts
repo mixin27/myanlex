@@ -11,6 +11,7 @@ export const auditActionLabels: Record<AuditAction, string> = {
   'billing.plan_change_cancelled': 'Plan change cancelled',
   'billing.plan_change_applied': 'Plan change approved',
   'billing.plan_change_rejected': 'Plan change rejected',
+  'billing.plan_change_expired': 'Checkout expired',
   'billing.invoice_issued': 'Invoice issued',
   'billing.invoice_paid': 'Invoice paid',
   'billing.invoice_voided': 'Invoice voided',
@@ -100,11 +101,17 @@ export function describeAuditEvent(event: AuditEvent): string {
     case 'ownership.transferred':
       return `${who} transferred ownership to ${email} and became ${named(meta.previousOwnerRole)}.`;
     case 'billing.plan_change_requested':
+      if (meta.channel === 'checkout')
+        return `${who} started checkout to move from ${text(meta.from, 'a plan')} to ${text(meta.to, 'a plan')}.`;
       return `${who} requested a move from ${text(meta.from, 'a plan')} to ${text(meta.to, 'a plan')}${meta.timing === 'next_month' ? ' from next month' : ''}.`;
     case 'billing.plan_change_cancelled':
       return `${who} cancelled the request to move to ${text(meta.to, 'a plan')}.`;
     case 'billing.plan_change_applied':
-      return `${who} approved the move from ${text(meta.from, 'a plan')} to ${text(meta.to, 'a plan')}.`;
+      return meta.channel === 'checkout'
+        ? `${who} applied the move from ${text(meta.from, 'a plan')} to ${text(meta.to, 'a plan')} after checkout payment.`
+        : `${who} approved the move from ${text(meta.from, 'a plan')} to ${text(meta.to, 'a plan')}.`;
+    case 'billing.plan_change_expired':
+      return `${who} ended the unpaid checkout to move to ${text(meta.to, 'a plan')}.`;
     case 'billing.plan_change_rejected':
       return `${who} rejected the move to ${text(meta.to, 'a plan')}.`;
     case 'billing.invoice_issued':

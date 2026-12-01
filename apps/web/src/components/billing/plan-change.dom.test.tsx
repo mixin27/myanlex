@@ -66,3 +66,53 @@ it('only offers the 1st of next month for downgrades and currency changes', asyn
     'A change of currency starts on the 1st of a month.',
   );
 });
+
+it('pays a self-service upgrade at checkout and follows the payment page', async () => {
+  const assign = vi.fn();
+  vi.stubGlobal('location', { ...window.location, assign });
+  const fetch = vi.fn().mockResolvedValue(
+    new Response(
+      JSON.stringify({
+        id: 'c1',
+        checkout: {
+          redirectUrl: 'http://localhost:3010/billing/test-checkout?ref=r',
+        },
+      }),
+      { status: 201 },
+    ),
+  );
+  vi.stubGlobal('fetch', fetch);
+  container = document.createElement('div');
+  document.body.append(container);
+  const root = createRoot(container);
+  await act(async () =>
+    root.render(
+      <RequestPlanButton
+        organizationId="org"
+        plan={{ slug: 'scale', name: 'Scale' }}
+        nextMonthStart="2026-12-01T00:00:00.000Z"
+        change={{
+          kind: 'upgrade',
+          nowAllowed: true,
+          prorationMinor: '35000',
+          currency: 'MMK',
+        }}
+        checkout={{ provider: 'test', label: 'Test provider' }}
+      />,
+    ),
+  );
+  await act(async () => container.querySelector('button')!.click());
+  const text = document.body.textContent!.replace(/\u00a0/g, ' ');
+  expect(text).toContain('Move to Scale');
+  expect(text).toContain('About MMK 35,000, paid now with Test provider.');
+  expect(text).toContain('Continue to payment');
+  await act(async () => document.body.querySelector('form')!.requestSubmit());
+  expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual({
+    planSlug: 'scale',
+    timing: 'now',
+  });
+  expect(assign).toHaveBeenCalledWith(
+    'http://localhost:3010/billing/test-checkout?ref=r',
+  );
+  vi.unstubAllGlobals();
+});

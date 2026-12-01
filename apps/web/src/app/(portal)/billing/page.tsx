@@ -70,7 +70,11 @@ export default async function BillingPage({
     Date.UTC(generated.getUTCFullYear(), generated.getUTCMonth() + 1, 1),
   ).toISOString();
   const requestButton = (
-    plan: { slug: string; name: string },
+    plan: {
+      slug: string;
+      name: string;
+      changePolicy?: 'approval' | 'self_service';
+    },
     change: ChangePreview,
     label?: string,
   ) =>
@@ -80,6 +84,12 @@ export default async function BillingPage({
         plan={plan}
         change={change}
         nextMonthStart={nextMonthStart}
+        // Self-service upgrades are paid at checkout when a provider is set.
+        checkout={
+          plan.changePolicy === 'self_service'
+            ? (billing?.checkout ?? null)
+            : null
+        }
         {...(label ? { label } : {})}
       />
     ) : null;

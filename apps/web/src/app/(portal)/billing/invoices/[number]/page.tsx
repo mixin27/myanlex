@@ -14,6 +14,7 @@ import {
   ReportPaymentButton,
 } from '@/components/billing/payment-reports';
 import { reportMethod } from '@/lib/payment-reports';
+import { PayNowButton } from '@/components/billing/pay-now';
 
 const day = (iso: string) => iso.slice(0, 10);
 const methodLabel: Record<string, string> = {
@@ -46,6 +47,7 @@ export default async function InvoicePage({
     `organizations/${organizationId}/billing/invoices/${number}`,
   );
   const canManage = organization.permissions.includes('billing.manage');
+  const checkout = canManage ? invoice.payOnline : null;
   const pending = invoice.paymentReports.find(
     (report) => report.status === 'pending',
   );
@@ -60,7 +62,14 @@ export default async function InvoicePage({
         >
           Back to Billing
         </Link>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-start gap-2">
+          {checkout && (
+            <PayNowButton
+              organizationId={organizationId}
+              invoiceNumber={invoice.number}
+              providerLabel={checkout.label}
+            />
+          )}
           {invoice.status === 'open' && canManage && !pending && (
             <ReportPaymentButton
               organizationId={organizationId}

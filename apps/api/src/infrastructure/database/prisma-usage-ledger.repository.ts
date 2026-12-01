@@ -10,7 +10,12 @@ import {
   type StoredCharges,
 } from '../../common/billing/pricing.js';
 import { nextMonthStart, planTerms } from './plan-admin.js';
-import { changeKind, prorationLine } from '../../common/billing/invoicing.js';
+import { issueProration, voidInTransaction } from './billing-invoices.js';
+import {
+  changeKind,
+  monthStartOf,
+  prorationLine,
+} from '../../common/billing/invoicing.js';
 import type { PlanTerms } from '../../common/billing/pricing.js';
 import { recordAudit } from './audit-writer.js';
 import type {
@@ -585,7 +590,8 @@ export class PrismaUsageLedgerRepository
     organizationId: string,
     actor: AuditActor,
     input: PlanChangeInput,
-  ): Promise<PlanChangeRecord> {
+    options: { readonly checkout: boolean } = { checkout: false },
+  ): Promise<PlanChangeRecord & { readonly checkoutInvoice: string | null }> {
     return this.client
       .$transaction(async (tx) => {
         const now = await databaseTime(tx);
@@ -604,28 +610,39 @@ export class PrismaUsageLedgerRepository
             'current_plan',
             'The workspace is already on that plan.',
           );
+        const kind = changeKind(current, planTerms(plan));
         // Only upgrades start mid-month; the rest wait for the 1st (ADR 0026).
-        if (
-          input.timing === 'now' &&
-          changeKind(current, planTerms(plan)) !== 'upgrade'
-        )
+        if (input.timing === 'now' && kind !== 'upgrade')
           throw new PlanChangeError(
             'timing_not_allowed',
             'Downgrades, moves to Free and currency changes start on the 1st of next month.',
           );
+        // Self-service upgrades that start now are paid by checkout when a
+        // payment provider is configured (ADR 0025/0026); the rest wait for
+        // an operator.
+        // A change starting exactly at a month's start isn't prorated (the
+        // monthly invoice covers it), so with nothing to pay at checkout it
+        // stays an approval request.
+        const checkout =
+          options.checkout &&
+          plan.changePolicy === 'self_service' &&
+          input.timing === 'now' &&
+          kind === 'upgrade' &&
+          now.getTime() !== monthStartOf(now).getTime() &&
+          prorationLine(current, planTerms(plan), now) !== null;
         const change = await tx.planChange.create({
           data: {
             organizationId,
             fromPlanSlug: current.slug,
             planId: plan.id,
-            channel: 'approval',
+            channel: checkout ? 'checkout' : 'approval',
             timing: input.timing,
             requestedStartsAt:
               input.timing === 'next_month' ? nextMonthStart(now) : null,
             note: input.note?.trim() || null,
             requesterUserId: actor.userId,
             requesterEmail: actor.email,
-            status: 'pending',
+            status: checkout ? 'awaiting_payment' : 'pending',
             createdAt: now,
           },
           include: { plan: { select: { name: true, slug: true } } },
@@ -636,14 +653,29 @@ export class PrismaUsageLedgerRepository
           targetId: organizationId,
           metadata: {
             changeId: change.id,
-            channel: 'approval',
+            channel: change.channel,
             from: current.slug,
             to: plan.slug,
             timing: input.timing,
             ...(change.note ? { note: change.note } : {}),
           },
         });
-        return toChangeRecord(change);
+        // The rest of the month is invoiced now and paid at checkout; paying
+        // it applies the plan.
+        const invoice = checkout
+          ? await issueProration(tx, {
+              organizationId,
+              from: current,
+              to: planTerms(plan),
+              startsAt: now,
+              planChangeId: change.id,
+              actorEmail: actor.email,
+            })
+          : null;
+        return {
+          ...toChangeRecord(change),
+          checkoutInvoice: invoice?.number ?? null,
+        };
       })
       .catch((error: unknown) => {
         // The partial unique index allows one open change per workspace.
@@ -668,12 +700,26 @@ export class PrismaUsageLedgerRepository
         FOR UPDATE`;
       if (!row)
         throw new PlanChangeError('not_found', 'Plan change not found.');
-      if (row.status !== 'pending')
+      if (row.status !== 'pending' && row.status !== 'awaiting_payment')
         throw new PlanChangeError(
           'not_open',
-          'Only a change that is waiting for review can be cancelled.',
+          'Only a change that is waiting for review or payment can be cancelled.',
         );
       const now = await databaseTime(tx);
+      // A cancelled checkout's unpaid invoice is voided.
+      if (row.status === 'awaiting_payment') {
+        const invoice = await tx.invoice.findFirst({
+          where: { planChangeId: changeId, status: 'open' },
+          select: { id: true },
+        });
+        if (invoice)
+          await voidInTransaction(
+            tx,
+            invoice.id,
+            'Checkout cancelled',
+            actor.email,
+          );
+      }
       const change = await tx.planChange.update({
         where: { id: changeId },
         data: { status: 'cancelled', decidedAt: now, decidedBy: actor.email },

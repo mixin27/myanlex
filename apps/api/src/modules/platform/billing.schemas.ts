@@ -102,3 +102,9 @@ export const paymentReportInput = z
     },
   );
 export type PaymentReportBody = z.infer<typeof paymentReportInput>;
+
+/** The test provider's references (`test_<uuid>`). */
+export const testPaymentRef = z
+  .string()
+  .regex(/^test_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+export const testDecision = z.enum(['approve', 'decline']);

@@ -78,12 +78,16 @@ tests is not a measured linguistic accuracy score or release approval.
 - Plans with a monthly fee, allowances and per-block overage in any currency,
   assigned by operators, with priced statements and a portal Billing page;
   [plans and pricing](docs/operations.md#plans-and-pricing)
-- Plan change requests from the portal, approved by operators, on a plan-change
-  model ready for a future checkout channel;
+- Plan change requests from the portal, approved by operators, and checkout for
+  self-service upgrades once a payment provider is configured;
   [0025](docs/decisions/0025-plan-changes.md)
 - Invoices with prepaid, day-prorated base fees and overage in arrears, recorded
   payments, reminders and suspension for non-payment;
   [0026](docs/decisions/0026-invoices-and-payments.md)
+- Checkout plumbing without a real provider yet: payment attempts, signed and
+  idempotent provider callbacks, Pay now on invoices, checkout for self-service
+  upgrades, and a test provider for development;
+  [checkout](docs/decisions/0026-invoices-and-payments.md#checkout-addendum)
 - Invoice PDFs, attached to invoice and receipt emails and downloadable from the
   portal, with Myanmar text set in Noto Sans Myanmar;
   [invoices](docs/platform.md#invoices)

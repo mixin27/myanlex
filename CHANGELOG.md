@@ -15,6 +15,12 @@
 - Unpublished TypeScript and Dart HTTP SDKs with cancellation and typed errors.
 - Dedicated public MDX site with search, code highlighting, language tabs,
   generated OpenAPI reference, and executable request examples.
+- Checkout, ready for a payment provider: `payment_attempts`, a public signed
+  callback route (`/v1/payments/callback/:provider`) that pays invoices through
+  `recordPayment` idempotently, Pay now on invoices, checkout for self-service
+  plan upgrades (applied when paid, expired after a day),
+  `pnpm payments:expire`, and a test provider with a portal checkout page
+  (`MYANLEX_PAYMENT_PROVIDER=test`, refused in production).
 - Invoice PDFs: rendered on the server (paid invoices stamped PAID), attached to
   the issue email, reminders and receipts, downloadable from the portal and with
   `pnpm billing:invoices pdf`; issuer details from `MYANLEX_BILLING_ISSUER_NAME`
