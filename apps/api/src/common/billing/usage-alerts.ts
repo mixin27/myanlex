@@ -79,7 +79,9 @@ export function dueAlerts(
           : entry.allowance === null
             ? null
             : entry.ceiling;
-      if (limit === null) continue;
+      // A zero allowance or ceiling allows nothing, so there's no "80% of"
+      // to warn about (and usage_alerts requires a positive limit).
+      if (limit === null || limit <= 0n) continue;
       const threshold = percentOf(limit, check.percent);
       if (entry.used < threshold) continue;
       const candidate: DueAlert = {

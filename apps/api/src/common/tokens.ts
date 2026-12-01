@@ -15,3 +15,5 @@ export const BILLING_NOTIFY_EMAIL = Symbol('BILLING_NOTIFY_EMAIL');
 export const BILLING_PAYMENT_INSTRUCTIONS = Symbol(
   'BILLING_PAYMENT_INSTRUCTIONS',
 );
+/** { name, address } printed on invoice PDFs (MYANLEX_BILLING_ISSUER_*). */
+export const BILLING_ISSUER = Symbol('BILLING_ISSUER');

@@ -1,5 +1,22 @@
 # Third-party notices
 
+## Noto Sans Myanmar (invoice PDFs)
+
+The API renders invoice PDFs with Noto Sans Myanmar from
+[`@fontsource/noto-sans-myanmar`](https://fontsource.org/fonts/noto-sans-myanmar)
+5.3.0, embedding subsets of it in each PDF.
+
+Copyright 2022 The Noto Project Authors
+(<https://github.com/notofonts/myanmar>).
+
+Licensed under the SIL Open Font License, Version 1.1
+(<https://openfontlicense.org>). The font is used unmodified.
+
+## PDFKit
+
+Invoice PDFs are generated with [PDFKit](https://github.com/foliojs/pdfkit)
+0.21.0 (MIT License, Copyright (c) 2014 Devon Govett).
+
 ## Google Myanmar Tools Zawgyi detector and converter
 
 `packages/core/src/detection/google-zawgyi-model.ts` adapts the Zawgyi detector

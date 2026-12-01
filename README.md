@@ -84,6 +84,9 @@ tests is not a measured linguistic accuracy score or release approval.
 - Invoices with prepaid, day-prorated base fees and overage in arrears, recorded
   payments, reminders and suspension for non-payment;
   [0026](docs/decisions/0026-invoices-and-payments.md)
+- Invoice PDFs, attached to invoice and receipt emails and downloadable from the
+  portal, with Myanmar text set in Noto Sans Myanmar;
+  [invoices](docs/platform.md#invoices)
 - Payment reports: workspaces report bank and wallet transfers (with an optional
   receipt) from the invoice page, and operators confirm or reject them with
   `pnpm billing:payments`; [payment reports](docs/platform.md#payment-reports)

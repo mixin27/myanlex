@@ -129,6 +129,23 @@ Added so customers paying by transfer don't need to email ops:
   is needed. They're served only as attachments with `nosniff`, and
   `usage:cleanup` clears them after the usage retention period.
 
+## Invoice PDFs (addendum)
+
+- **Generated on the server** with pdfkit, so the same document is attached to
+  the issue email, reminders and receipts, downloaded from the portal and saved
+  by operators. Paid invoices are stamped PAID and list the payment; there is no
+  separate receipt document.
+- **Rendered on demand from the stored invoice**, not stored: the invoice row is
+  already immutable, so the PDF can't drift from it. Only the issuer details
+  (`MYANLEX_BILLING_ISSUER_*`) and payment instructions come from configuration
+  at render time.
+- **Myanmar text** (bill-to names and addresses) is set in Noto Sans Myanmar
+  (SIL OFL 1.1, from `@fontsource/noto-sans-myanmar`), choosing its Myanmar,
+  Latin or Latin Extended file per character; fontkit shapes medials, kinzi and
+  stacked consonants correctly. Text is embedded with ToUnicode maps, so it can
+  be searched and copied.
+- **Best effort in mail:** a PDF that fails to render never blocks the email.
+
 ## Adapters
 
 `PaymentProvider` (`common/billing/payment-provider.ts`) is the contract for a
@@ -144,5 +161,4 @@ callback route then calls `recordPayment`. Planned adapters, once chosen:
 
 ## Not included
 
-- Any provider adapter; partial payments; credit notes and refunds; taxes; PDF
-  generation on the server (the portal's invoice page prints to PDF).
+- Any provider adapter; partial payments; credit notes and refunds; taxes.

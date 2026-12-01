@@ -1,6 +1,10 @@
 import { smtpSenderFromEnv } from '../apps/api/src/common/mail/smtp-transport.js';
 import { InvoiceAdmin } from '../apps/api/src/infrastructure/database/billing-invoices.js';
 import { deliverDunning } from '../apps/api/src/infrastructure/database/billing-mail.js';
+import {
+  invoiceAttachment,
+  pdfContextFromEnv,
+} from '../apps/api/src/infrastructure/database/invoice-attachment.js';
 
 // Daily: emails new invoices and reminders (days 0, 3 and 6 after issue) and
 // moves workspaces with an overdue invoice to Free until it is paid.
@@ -18,6 +22,7 @@ async function main() {
         portalUrl: process.env.AUTH_PUBLIC_URL,
         paymentInstructions: process.env.MYANLEX_BILLING_PAYMENT_INSTRUCTIONS,
       },
+      (invoice) => invoiceAttachment(invoice, pdfContextFromEnv()),
     );
     for (const result of results)
       console.log(`${result.number}: ${result.what}, email ${result.mail}.`);

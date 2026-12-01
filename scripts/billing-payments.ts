@@ -1,10 +1,14 @@
 import { writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { ZodError } from 'zod';
-import { smtpSenderFromEnv } from '../apps/api/src/common/mail/smtp-transport.js';
+import {
+  smtpSenderFromEnv,
+  type MailMessage,
+} from '../apps/api/src/common/mail/smtp-transport.js';
 import { PlanAdminError } from '../apps/api/src/infrastructure/database/plan-admin.js';
 import {
   InvoiceAdmin,
+  type InvoiceWithLines,
   type ReportForReview,
 } from '../apps/api/src/infrastructure/database/billing-invoices.js';
 import {
@@ -14,6 +18,10 @@ import {
   sendToAll,
 } from '../apps/api/src/infrastructure/database/billing-mail.js';
 import { walletNames } from '../apps/api/src/modules/platform/payment-report.js';
+import {
+  invoiceAttachment,
+  pdfContextFromEnv,
+} from '../apps/api/src/infrastructure/database/invoice-attachment.js';
 
 const usage = `Usage:
   pnpm billing:payments list [--all]
@@ -100,7 +108,7 @@ async function main() {
       const mail = await sendToAll(
         send,
         await admin.contacts(invoice.organizationId),
-        paymentReceived(invoice, restored, context),
+        await withPdf(paymentReceived(invoice, restored, context), invoice),
       );
       console.log(`Receipt email: ${mail}.`);
     } else if (command === 'reject' && id && values.actor && values.reason) {
@@ -123,6 +131,15 @@ async function main() {
   } finally {
     await admin.close();
   }
+}
+
+/** Adds the invoice PDF to a receipt; sent without it if rendering fails. */
+async function withPdf(
+  message: Omit<MailMessage, 'to'>,
+  invoice: InvoiceWithLines,
+): Promise<Omit<MailMessage, 'to'>> {
+  const attachment = await invoiceAttachment(invoice, pdfContextFromEnv());
+  return attachment ? { ...message, attachments: [attachment] } : message;
 }
 
 void main().catch((error: unknown) => {

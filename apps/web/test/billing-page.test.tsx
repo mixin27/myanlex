@@ -367,7 +367,9 @@ describe('billing page', () => {
     ).replace(/\u00a0/g, ' ');
     for (const text of [
       'invoice-print',
-      'Print or save as PDF',
+      'Download PDF',
+      '/v1/platform/organizations/3a450187-fa8b-464f-9564-cb5cae9fcd94/billing/invoices/MLX-2026-000007/pdf',
+      'Print',
       'Bill to',
       'Team',
       'Pro plan, November 2026',

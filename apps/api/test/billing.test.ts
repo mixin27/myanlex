@@ -918,6 +918,29 @@ describe('billing HTTP contract', () => {
       expect((await post('payment-reports/nope/cancel')).statusCode).toBe(400);
     });
 
+    it('downloads the invoice PDF with billing.read', async () => {
+      const url = (number: string) =>
+        `/v1/platform/organizations/${organizationId}/billing/invoices/${number}/pdf`;
+      const download = (number = invoice.number) =>
+        app.inject({
+          method: 'GET',
+          url: url(number),
+          headers: { cookie: 'session=valid', origin },
+        });
+      const response = await download();
+      expect(response.statusCode).toBe(200);
+      expect(response.headers['content-type']).toBe('application/pdf');
+      expect(response.headers['content-disposition']).toBe(
+        `attachment; filename="${invoice.number}.pdf"`,
+      );
+      expect(response.headers['cache-control']).toBe('private, no-store');
+      expect(response.rawPayload.subarray(0, 5).toString()).toBe('%PDF-');
+      expect((await download('MLX-2026-000099')).statusCode).toBe(404);
+      expect((await download('nope')).statusCode).toBe(400);
+      actsWith(['usage.read']);
+      expect((await download()).statusCode).toBe(403);
+    });
+
     it('downloads a receipt with billing.read, never inline', async () => {
       const url = `/v1/platform/organizations/${organizationId}/billing/payment-reports/${reportId}/receipt`;
       const download = () =>

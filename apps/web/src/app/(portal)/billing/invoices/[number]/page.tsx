@@ -6,6 +6,8 @@ import type { InvoiceDetail, OrganizationAccess } from '@/lib/platform-types';
 import { formatMoney } from '@/lib/money';
 import { invoiceStatus } from '@/components/billing/invoices';
 import { PrintButton } from '@/components/billing/print-button';
+import { buttonVariants } from '@/components/ui/button';
+import { Download } from 'lucide-react';
 import { BillToBlock } from '@/components/billing/billing-details';
 import {
   PaymentReportList,
@@ -65,6 +67,14 @@ export default async function InvoicePage({
               invoiceNumber={invoice.number}
             />
           )}
+          <a
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            href={`/v1/platform/organizations/${organizationId}/billing/invoices/${invoice.number}/pdf`}
+            download
+          >
+            <Download className="size-4" aria-hidden="true" />
+            Download PDF
+          </a>
           <PrintButton />
         </div>
       </div>
