@@ -58,6 +58,10 @@ refreshed in November 2026:
 - `@prisma/config>effect` 3.22.4 within major 3, for the
   `Schema.TemplateLiteral` ReDoS (GHSA-7589-6fvf-x4pw). Prisma pins 3.20.0;
   remove the override when it adopts a patched version.
+- cross-spawn 7.1.0 within major 7 (December 2026), for command injection when
+  spawning batch files on Windows (GHSA-ghv9-86vm-4v8m). It reaches production
+  through Prisma's tooling (`@prisma/dev>foreground-child`) and the build and
+  test tooling. Remove the override once those resolve 7.1.0 or later.
 
 An empty audit reports only known advisories, not proof of security.
 
