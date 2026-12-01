@@ -1,6 +1,16 @@
 import { parseArgs } from 'node:util';
 import { ZodError } from 'zod';
-import { smtpSenderFromEnv } from '../apps/api/src/common/mail/smtp-transport.js';
+import { writeFile } from 'node:fs/promises';
+import {
+  smtpSenderFromEnv,
+  type MailMessage,
+} from '../apps/api/src/common/mail/smtp-transport.js';
+import {
+  invoiceAttachment,
+  pdfContextFromEnv,
+} from '../apps/api/src/infrastructure/database/invoice-attachment.js';
+import { renderInvoicePdf } from '../apps/api/src/common/billing/invoice-pdf.js';
+import { pdfDataOf } from '../apps/api/src/infrastructure/database/invoice-attachment.js';
 import { PlanAdminError } from '../apps/api/src/infrastructure/database/plan-admin.js';
 import { readBillTo } from '../apps/api/src/modules/platform/billing-profile.js';
 import {
@@ -18,6 +28,7 @@ const usage = `Usage:
   pnpm billing:invoices issue-monthly [--month YYYY-MM]
   pnpm billing:invoices list [--status open|overdue|paid|void] [--workspace <slug>]
   pnpm billing:invoices show <number>
+  pnpm billing:invoices pdf <number> --out <file>
   pnpm billing:invoices mark-paid <number> --method bank_transfer|cash --reference <text> --actor <email> [--amount <minor units>]
   pnpm billing:invoices void <number> --reason <text> --actor <email>
 
@@ -60,6 +71,7 @@ async function main() {
       amount: { type: 'string' },
       actor: { type: 'string' },
       reason: { type: 'string' },
+      out: { type: 'string' },
     },
   });
   const [command, number] = positionals;
@@ -89,6 +101,7 @@ async function main() {
         (id) => admin.contacts(id),
         send,
         context,
+        (invoice) => invoiceAttachment(invoice, pdfContextFromEnv()),
       );
       for (const result of sent)
         console.log(`${result.number}: ${result.what}, email ${result.mail}.`);
@@ -148,9 +161,20 @@ async function main() {
       const mail = await sendToAll(
         send,
         await admin.contacts(invoice.organizationId),
-        paymentReceived(invoice, restored, context),
+        await withPdf(paymentReceived(invoice, restored, context), invoice),
       );
       console.log(`Receipt email: ${mail}.`);
+    } else if (command === 'pdf' && number && values.out) {
+      const invoice = await admin.show(number);
+      const pdf = await renderInvoicePdf(
+        pdfDataOf(invoice),
+        pdfContextFromEnv(),
+      );
+      // wx: never overwrite an existing file.
+      await writeFile(values.out, pdf, { flag: 'wx' });
+      console.log(
+        `Saved ${invoice.number} to ${values.out} (${pdf.length} bytes).`,
+      );
     } else if (command === 'void' && number && values.actor && values.reason) {
       const invoice = await admin.void({
         invoiceNumber: number,
@@ -167,7 +191,21 @@ async function main() {
   }
 }
 
+/** Adds the invoice PDF to a receipt; sent without it if rendering fails. */
+async function withPdf(
+  message: Omit<MailMessage, 'to'>,
+  invoice: InvoiceWithLines,
+): Promise<Omit<MailMessage, 'to'>> {
+  const attachment = await invoiceAttachment(invoice, pdfContextFromEnv());
+  return attachment ? { ...message, attachments: [attachment] } : message;
+}
+
 void main().catch((error: unknown) => {
+  if ((error as NodeJS.ErrnoException)?.code === 'EEXIST') {
+    console.error('That file already exists; choose another --out path.');
+    process.exitCode = 1;
+    return;
+  }
   if (error instanceof PlanAdminError) console.error(error.message);
   else if (error instanceof ZodError)
     console.error('--actor must be an email address.');

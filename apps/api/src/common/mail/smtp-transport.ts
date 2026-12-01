@@ -1,9 +1,16 @@
 import { createTransport } from 'nodemailer';
 
+export interface MailAttachment {
+  readonly filename: string;
+  readonly content: Buffer;
+  readonly contentType: string;
+}
+
 export interface MailMessage {
   readonly to: string;
   readonly subject: string;
   readonly text: string;
+  readonly attachments?: readonly MailAttachment[];
 }
 
 export type SendMail = (message: MailMessage) => Promise<void>;
@@ -33,7 +40,15 @@ export function createSmtpSender(settings: SmtpSettings): SendMail {
       : {}),
   });
   return async (message) => {
-    await mail.sendMail({ from: settings.SMTP_FROM, ...message });
+    await mail.sendMail({
+      from: settings.SMTP_FROM,
+      to: message.to,
+      subject: message.subject,
+      text: message.text,
+      ...(message.attachments?.length
+        ? { attachments: [...message.attachments] }
+        : {}),
+    });
   };
 }
 

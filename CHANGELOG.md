@@ -15,6 +15,10 @@
 - Unpublished TypeScript and Dart HTTP SDKs with cancellation and typed errors.
 - Dedicated public MDX site with search, code highlighting, language tabs,
   generated OpenAPI reference, and executable request examples.
+- Invoice PDFs: rendered on the server (paid invoices stamped PAID), attached to
+  the issue email, reminders and receipts, downloadable from the portal and with
+  `pnpm billing:invoices pdf`; issuer details from `MYANLEX_BILLING_ISSUER_NAME`
+  and `MYANLEX_BILLING_ISSUER_ADDRESS`.
 - Payment reports: report a bank or wallet transfer for an open invoice from the
   portal, with an optional JPEG, PNG or PDF receipt; operators confirm (the
   invoice is paid and a receipt emailed) or reject with a reason using

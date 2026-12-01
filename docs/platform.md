@@ -212,13 +212,17 @@ are listed under **Plan change requests**. There is no checkout yet.
 
 Base fees are invoiced in advance at the start of each month, and overage after
 the month closes. **Invoices** on the Billing page lists them with their status.
-Each opens as a printable page (use **Print or save as PDF**) with lines,
-payments and how to pay. Invoices are due 7 days after issue; if one goes
+Each opens as a page with lines, payments and how to pay; **Download PDF** gets
+the same invoice as a PDF (also attached to invoice and receipt emails), and
+**Print** prints the page. Invoices are due 7 days after issue; if one goes
 unpaid, a banner warns you, and after 7 days the workspace moves to the Free
 plan until it's paid. Paying restores the plan straight away.
 
 - GET `/:organizationId/billing/invoices?limit=20&before=<number>` lists
   invoices, newest first.
+- GET `/:organizationId/billing/invoices/:number/pdf` downloads the invoice as a
+  PDF (`billing.read`). Paid invoices are stamped PAID and list the payment, so
+  the PDF also serves as the receipt.
 - GET `/:organizationId/billing/invoices/:number` returns one with lines,
   payments and payment instructions.
 - The billing overview includes `outstanding`, `suspended` and, for each plan,
@@ -313,6 +317,8 @@ invoices) when its monthly usage crosses a threshold, within about 15 minutes:
 - **100% of the allowance**: on block plans (including Free) requests are now
   refused until the 1st; on overage plans, further usage is billed as overage;
 - **90% of the overage ceiling**, on overage plans that have one.
+
+Unlimited dimensions, and an allowance or ceiling of zero, never alert.
 
 Each alert is sent once per month. The Billing page shows the month's most
 severe alert with what happens next, and the billing overview lists them as

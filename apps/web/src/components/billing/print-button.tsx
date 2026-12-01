@@ -6,7 +6,7 @@ export function PrintButton() {
   return (
     <Button variant="outline" size="sm" onClick={() => window.print()}>
       <Printer className="size-4" aria-hidden="true" />
-      Print or save as PDF
+      Print
     </Button>
   );
 }

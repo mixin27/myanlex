@@ -19,6 +19,7 @@ import {
   USAGE_RETENTION_MONTHS,
   BILLING_NOTIFY_EMAIL,
   BILLING_PAYMENT_INSTRUCTIONS,
+  BILLING_ISSUER,
 } from '../tokens.js';
 import { usageRetention } from '../../modules/platform/usage-ledger.js';
 import {
@@ -78,6 +79,8 @@ export const runtimeEnvironmentSchema = z
       .trim()
       .max(2000)
       .optional(),
+    MYANLEX_BILLING_ISSUER_NAME: z.string().trim().max(200).optional(),
+    MYANLEX_BILLING_ISSUER_ADDRESS: z.string().trim().max(500).optional(),
     MYANLEX_USAGE_RETENTION_MONTHS: z.coerce
       .number()
       .int()
@@ -225,6 +228,18 @@ export class RuntimeConfigModule {
             config.getOrThrow<number>('MYANLEX_USAGE_RETENTION_MONTHS'),
         },
         {
+          provide: BILLING_ISSUER,
+          inject: [ConfigService],
+          useFactory: (config: ConfigService) => ({
+            name: config.get<string>('MYANLEX_BILLING_ISSUER_NAME') || null,
+            // Env files can't hold line breaks: "\n" stands for one.
+            address:
+              config
+                .get<string>('MYANLEX_BILLING_ISSUER_ADDRESS')
+                ?.replace(/\\n/g, '\n') || null,
+          }),
+        },
+        {
           provide: BILLING_PAYMENT_INSTRUCTIONS,
           inject: [ConfigService],
           useFactory: (config: ConfigService): string | null =>
@@ -281,6 +296,7 @@ export class RuntimeConfigModule {
         USAGE_RETENTION_MONTHS,
         BILLING_NOTIFY_EMAIL,
         BILLING_PAYMENT_INSTRUCTIONS,
+        BILLING_ISSUER,
         API_KEY,
         DATABASE_URL,
         HTTP_PORT,

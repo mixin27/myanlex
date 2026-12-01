@@ -7,6 +7,10 @@ import {
 } from '../apps/api/src/infrastructure/database/billing-mail.js';
 import { smtpSenderFromEnv } from '../apps/api/src/common/mail/smtp-transport.js';
 import {
+  invoiceAttachment,
+  pdfContextFromEnv,
+} from '../apps/api/src/infrastructure/database/invoice-attachment.js';
+import {
   PlanAdmin,
   PlanAdminError,
 } from '../apps/api/src/infrastructure/database/plan-admin.js';
@@ -102,6 +106,7 @@ async function main() {
               paymentInstructions:
                 process.env.MYANLEX_BILLING_PAYMENT_INSTRUCTIONS,
             },
+            (invoice) => invoiceAttachment(invoice, pdfContextFromEnv()),
           ))
             console.log(`${sent.number}: invoice email ${sent.mail}.`);
         } finally {

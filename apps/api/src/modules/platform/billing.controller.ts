@@ -83,6 +83,27 @@ export class BillingController {
     );
   }
 
+  /** The invoice PDF, as a download. */
+  @Get('invoices/:number/pdf')
+  async invoicePdf(
+    @Req() request: AuthenticatedRequest,
+    @Param('organizationId', new ParseUUIDPipe()) organizationId: string,
+    @Param('number', new ZodBodyPipe(invoiceNumber)) number: string,
+    @Res({ passthrough: true }) reply: FileReply,
+  ) {
+    const pdf = await this.billing.invoicePdf(
+      request.accountPrincipal!.userId,
+      organizationId,
+      number,
+    );
+    reply
+      .header('Content-Type', 'application/pdf')
+      .header('Content-Disposition', `attachment; filename="${number}.pdf"`)
+      .header('X-Content-Type-Options', 'nosniff')
+      .header('Cache-Control', 'private, no-store');
+    return pdf;
+  }
+
   @Post('invoices/:number/payment-reports')
   reportPayment(
     @Req() request: AuthenticatedRequest,

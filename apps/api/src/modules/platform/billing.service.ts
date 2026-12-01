@@ -8,9 +8,11 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import {
+  BILLING_ISSUER,
   BILLING_NOTIFY_EMAIL,
   BILLING_PAYMENT_INSTRUCTIONS,
 } from '../../common/tokens.js';
+import { renderInvoicePdf } from '../../common/billing/invoice-pdf.js';
 import {
   AccountAuthService,
   type MailDelivery,
@@ -185,6 +187,8 @@ export class BillingService {
     private readonly profiles: BillingProfileRepository,
     @Inject(PAYMENT_REPORT_REPOSITORY)
     private readonly reports: PaymentReportRepository,
+    @Inject(BILLING_ISSUER)
+    private readonly issuer: { name: string | null; address: string | null },
   ) {}
 
   async overview(userId: string, organizationId: string) {
@@ -374,6 +378,36 @@ export class BillingService {
       paymentInstructions: this.paymentInstructions,
       paymentReports: (reports ?? []).map(presentReport),
     };
+  }
+
+  /** The invoice as a PDF, as attached to invoice and receipt email. */
+  async invoicePdf(userId: string, organizationId: string, number: string) {
+    const organization = await requireOrganizationPermission(
+      this.workspace,
+      userId,
+      organizationId,
+      'billing.read',
+    );
+    const invoice = await this.ledger
+      .invoice(organizationId, number)
+      .catch(unavailable);
+    if (!invoice) throw new NotFoundException('Invoice not found.');
+    return renderInvoicePdf(
+      {
+        ...invoice,
+        billTo: invoice.billTo ?? {
+          name: organization.name,
+          address: null,
+          taxId: null,
+          note: null,
+        },
+      },
+      {
+        paymentInstructions: this.paymentInstructions,
+        issuerName: this.issuer.name,
+        issuerAddress: this.issuer.address,
+      },
+    );
   }
 
   /** A workspace reports that it paid an open invoice; an operator reviews it. */

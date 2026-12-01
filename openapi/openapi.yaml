@@ -1283,6 +1283,49 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/PlatformUnavailable'
+  /platform/organizations/{organizationId}/billing/invoices/{number}/pdf:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        description: Tenant-scoped resource identifier.
+        schema:
+          type: string
+          format: uuid
+      - name: number
+        in: path
+        required: true
+        description: Invoice number.
+        schema: { type: string, pattern: '^MLX-[0-9]{4}-[0-9]{6}$' }
+    get:
+      operationId: downloadInvoicePdf
+      summary: Download an invoice as a PDF (billing.read)
+      tags: [Platform]
+      security:
+        - accountSession: []
+      description: |
+        The invoice as attached to invoice and receipt email: bill-to as
+        issued, lines, total, payments, and how to pay while open. Paid
+        invoices are stamped PAID; void ones VOID. Sent as an attachment with
+        `Cache-Control: private, no-store`.
+      responses:
+        '200':
+          description: The PDF.
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/WorkspaceNotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/PlatformUnavailable'
   /platform/organizations/{organizationId}/billing/invoices/{number}/payment-reports:
     parameters:
       - name: organizationId

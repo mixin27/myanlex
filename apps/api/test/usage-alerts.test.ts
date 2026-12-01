@@ -56,6 +56,32 @@ describe('usage alert thresholds', () => {
     ).toBe(6n);
   });
 
+  it('never alerts on a zero allowance or ceiling, even with usage', () => {
+    // A zero limit allows nothing; usage_alerts requires a positive limit, and
+    // one such row used to abort the whole scan.
+    const zero = {
+      ...block,
+      monthlyRequestLimit: 10n,
+      monthlyCharacterLimit: 0n,
+    };
+    expect(kinds(dueAlerts(zero, { requests: 1n, characters: 50n }))).toEqual(
+      [],
+    );
+    const zeroOverage = {
+      ...overage,
+      monthlyRequestLimit: 0n,
+      requestCeiling: 0n,
+    };
+    expect(
+      dueAlerts(zeroOverage, { requests: 500n, characters: 0n }).every(
+        (alert) => alert.limit > 0n,
+      ),
+    ).toBe(true);
+    expect(
+      kinds(dueAlerts(zeroOverage, { requests: 500n, characters: 0n })),
+    ).toEqual([]);
+  });
+
   it('names the dimension further past its limit', () => {
     expect(
       kinds(dueAlerts(block, { requests: 8_100n, characters: 900_000n })),

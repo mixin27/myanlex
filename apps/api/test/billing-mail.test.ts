@@ -113,6 +113,45 @@ describe('invoice email', () => {
       'Lotus Media moved to the Free plan: invoice MLX-2026-000007 is overdue',
     ]);
   });
+
+  it('attaches the invoice PDF to the issue notice and reminders only', async () => {
+    const send = vi.fn().mockResolvedValue(undefined);
+    const pdf = {
+      filename: 'MLX-2026-000007.pdf',
+      content: Buffer.from('%PDF-1.3'),
+      contentType: 'application/pdf',
+    };
+    const attach = vi
+      .fn()
+      .mockResolvedValueOnce(pdf)
+      .mockResolvedValueOnce(null); // rendering failed: sent without it
+    await deliverDunning(
+      [
+        { invoice, kind: 'reminder', reminder: 1 },
+        { invoice, kind: 'reminder', reminder: 2 },
+        { invoice, kind: 'suspended', suspendedPlan: 'pro' },
+      ],
+      async () => ['owner@x.test'],
+      send,
+      context,
+      attach,
+    );
+    expect(attach).toHaveBeenCalledTimes(2);
+    const sent = send.mock.calls.map(
+      ([message]) => (message as { attachments?: unknown[] }).attachments,
+    );
+    expect(sent).toEqual([[pdf], undefined, undefined]);
+    // Nothing is rendered when mail is off.
+    attach.mockClear();
+    await deliverDunning(
+      [{ invoice, kind: 'reminder', reminder: 1 }],
+      async () => ['owner@x.test'],
+      null,
+      context,
+      attach,
+    );
+    expect(attach).not.toHaveBeenCalled();
+  });
 });
 
 describe('payment report email', () => {

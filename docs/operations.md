@@ -320,6 +320,13 @@ DATABASE_URL='<database connection>' MYANLEX_USAGE_RETENTION_MONTHS=13 pnpm usag
     on the API and in the scripts' environment. It appears on invoices, on the
     Billing page and in emails.
   - Set `AUTH_PUBLIC_URL` in the scripts' environment to include portal links.
+  - **PDFs:** the issue email, reminders and receipts attach the invoice as a
+    PDF (`MLX-….pdf`). Set `MYANLEX_BILLING_ISSUER_NAME` and
+    `MYANLEX_BILLING_ISSUER_ADDRESS` (on the API and in the scripts'
+    environment) to print who issues the invoice; the name defaults to
+    "MyanLex". If a PDF can't be rendered, the email is sent without it and the
+    script says so. `pnpm billing:invoices pdf <number> --out <file>` saves one
+    (it never overwrites a file).
   - Emails need the `SMTP_*` variables; without them the scripts report
     `skipped`.
 

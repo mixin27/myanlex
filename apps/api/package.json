@@ -21,6 +21,7 @@
   "dependencies": {
     "@fastify/helmet": "13.1.1",
     "@fastify/static": "^10.1.4",
+    "@fontsource/noto-sans-myanmar": "5.3.0",
     "@myanlex/application": "workspace:*",
     "@myanlex/playground": "workspace:*",
     "@myanlex/types": "workspace:*",
@@ -35,6 +36,7 @@
     "@scalar/nestjs-api-reference": "^1.2.19",
     "better-auth": "^1.7.25",
     "nodemailer": "^10.0.10",
+    "pdfkit": "0.21.0",
     "pg": "^8.23.0",
     "redis": "6.2.1",
     "reflect-metadata": "^0.2.2",
@@ -47,7 +49,9 @@
     "@nestjs/schematics": "^12.0.3",
     "@types/node": "catalog:",
     "@types/nodemailer": "^8.0.2",
+    "@types/pdfkit": "0.17.7",
     "aws4fetch": "1.0.20",
+    "pdfjs-dist": "6.5.438",
     "vitest": "catalog:"
   }
 }

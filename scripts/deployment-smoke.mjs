@@ -203,6 +203,24 @@ try {
     /"event":"usage_alerts","created":0,"sent":0/,
   );
 
+  // Invoice PDFs render inside the image (fonts resolve from node_modules).
+  const pdf = ops(
+    productionEnv,
+    'pnpm',
+    '--silent',
+    'exec',
+    'tsx',
+    '-e',
+    // require(): the scripts run in tsx's CommonJS mode, so load it that way.
+    `Promise.resolve(require('./apps/api/src/common/billing/invoice-pdf.ts')).then(async ({ renderInvoicePdf }) => {
+      const day = new Date('2026-11-01T00:00:00Z');
+      const pdf = await renderInvoicePdf({ number: 'MLX-2026-000001', kind: 'monthly', status: 'open', currency: 'MMK', periodStart: day, periodEnd: day, issuedAt: day, dueAt: day, paidAt: null, voidedAt: null, voidReason: null, totalMinor: 1000n, billTo: { name: 'မြန်မာ Co.', address: null, taxId: null, note: null }, lines: [{ description: 'Plan', amountMinor: 1000n }], payments: [] });
+      console.log('invoice-pdf', pdf.subarray(0, 5).toString(), pdf.length > 5000);
+    })`,
+  );
+  assert.equal(pdf.status, 0, pdf.output);
+  assert.match(pdf.output, /invoice-pdf %PDF- true/);
+
   const sql = (db, query) =>
     docker(
       'exec',

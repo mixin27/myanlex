@@ -1,4 +1,5 @@
 import type {
+  MailAttachment,
   MailMessage,
   SendMail,
 } from '../../common/mail/smtp-transport.js';
@@ -33,27 +34,8 @@ export interface MailContext {
   readonly paymentInstructions?: string | undefined;
 }
 
-/** Exact currency formatting from minor units (MMK 0 digits, USD 2). */
-export function money(minor: bigint, currency: string) {
-  const digits =
-    new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency,
-    }).resolvedOptions().maximumFractionDigits ?? 2;
-  const negative = minor < 0n;
-  const text = (negative ? -minor : minor).toString().padStart(digits + 1, '0');
-  const decimal = digits
-    ? `${text.slice(0, -digits)}.${text.slice(-digits)}`
-    : text;
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency,
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  })
-    .format(`${negative ? '-' : ''}${decimal}` as unknown as number)
-    .replace(/\u00a0/g, ' ');
-}
+export { money } from '../../common/billing/money.js';
+import { money } from '../../common/billing/money.js';
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -227,9 +209,9 @@ export async function sendToAll(
 }
 
 /** Emails what dunning did: the issue notice, reminders and suspensions. */
-export async function deliverDunning(
+export async function deliverDunning<Invoice extends InvoiceForMail>(
   actions: readonly {
-    readonly invoice: InvoiceForMail;
+    readonly invoice: Invoice;
     readonly kind: 'reminder' | 'suspended';
     readonly reminder?: number;
     readonly suspendedPlan?: string;
@@ -237,10 +219,12 @@ export async function deliverDunning(
   contacts: (organizationId: string) => Promise<string[]>,
   send: SendMail | null,
   context: MailContext,
+  /** Attaches the invoice PDF to the issue notice and reminders, when given. */
+  attach?: (invoice: Invoice) => Promise<MailAttachment | null>,
 ) {
   const results: { number: string; what: string; mail: MailOutcome }[] = [];
   for (const action of actions) {
-    const message =
+    const text =
       action.kind === 'suspended'
         ? workspaceSuspended(
             action.invoice,
@@ -250,6 +234,11 @@ export async function deliverDunning(
         : action.reminder === 1
           ? invoiceIssued(action.invoice, context)
           : invoiceReminder(action.invoice, context);
+    const attachment =
+      action.kind === 'reminder' && attach && send
+        ? await attach(action.invoice)
+        : null;
+    const message = attachment ? { ...text, attachments: [attachment] } : text;
     results.push({
       number: action.invoice.number,
       what:
