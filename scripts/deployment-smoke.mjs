@@ -190,6 +190,7 @@ try {
       ['close-month', 'ok'],
       ['issue-invoices', 'ok'],
       ['dunning', 'ok'],
+      ['payments-expire', 'ok'],
       ['usage-cleanup', 'ok'],
       ['audit-cleanup', 'ok'],
       ['playground-cleanup', 'ok'],

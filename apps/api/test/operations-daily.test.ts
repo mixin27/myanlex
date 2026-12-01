@@ -66,6 +66,7 @@ describe('daily operations run', () => {
     expect(run.ran).toEqual([
       'backup',
       'close-month',
+      'payments-expire',
       'usage-cleanup',
       'audit-cleanup',
       'playground-cleanup',

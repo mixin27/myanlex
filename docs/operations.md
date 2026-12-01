@@ -235,8 +235,37 @@ DATABASE_URL='<database connection>' pnpm billing:changes reject <change-id> --a
   currency changes always start on the 1st of a month; one approved after its
   date waits for the next 1st.
 - **Change policy:** plan files accept `"changePolicy": "approval"` (the
-  default). `self_service` is refused until a payment provider (checkout)
-  exists.
+  default) or `"self_service"`. With a payment provider configured, an upgrade
+  to a self-service plan that starts now is paid at checkout and applies once
+  paid; without one, and for every other change, it's an approval request.
+  `billing:changes` can't approve or reject a checkout change.
+
+### Checkout
+
+Online payment (ADR 0026, "Checkout") needs a payment provider. None is
+integrated yet; `MYANLEX_PAYMENT_PROVIDER` is `none` by default.
+
+- **Test provider (development and staging only):** set
+  `MYANLEX_PAYMENT_PROVIDER=test` and `MYANLEX_PAYMENT_TEST_SECRET` (32+
+  characters) on the API. Pay now and self-service upgrades then go to the
+  portal's test checkout page, where **Approve payment** or **Decline** sends a
+  signed callback. `config:check` refuses `test` with `MYANLEX_ENV=production`.
+- **Callbacks** arrive at `POST /v1/payments/callback/<provider>`. The API logs
+  one `payment_callback` line per callback (provider, outcome, invoice number;
+  never the payload). Watch for these outcomes:
+  - `late`: money arrived for an invoice that is no longer open (for example a
+    checkout that expired), or a second payment for a paid invoice. Refund it
+    with the provider by hand.
+  - `mismatch`: the amount or currency didn't match the attempt; nothing was
+    recorded. Reconcile with the provider.
+- **Expiry:** `pnpm payments:expire` runs every 15 minutes (`infra/crontab`) and
+  in `ops:daily`: attempts past their time expire, and a checkout plan change
+  unpaid for a day expires with its invoice voided. It does nothing without a
+  provider.
+
+  ```sh
+  DATABASE_URL='<database connection>' pnpm payments:expire
+  ```
 
 ## Invoices and payments
 
@@ -343,9 +372,10 @@ once a day after midnight UTC.
 | 2     | close-month        | `usage:close-month`                               |
 | 3     | issue-invoices     | `billing:invoices issue-monthly`                  |
 | 4     | dunning            | `billing:dunning`                                 |
-| 5     | usage-cleanup      | `usage:cleanup`                                   |
-| 6     | audit-cleanup      | `audit:cleanup`                                   |
-| 7     | playground-cleanup | `playground:cleanup`                              |
+| 5     | payments-expire    | `payments:expire`                                 |
+| 6     | usage-cleanup      | `usage:cleanup`                                   |
+| 7     | audit-cleanup      | `audit:cleanup`                                   |
+| 8     | playground-cleanup | `playground:cleanup`                              |
 
 - **Billing stops at its first failure.** If close-month fails, invoices aren't
   issued from an unclosed month and dunning doesn't run. Every step is
@@ -427,6 +457,7 @@ is invalid. With `MYANLEX_ENV=production`, it also requires:
 - `SMTP_HOST`, `SMTP_PORT` and `SMTP_FROM`;
 - `REDIS_URL`, `MYANLEX_QUOTAS_ENABLED=true` and `MYANLEX_METRICS_TOKEN`;
 - `MYANLEX_BILLING_PAYMENT_INSTRUCTIONS`;
+- `MYANLEX_PAYMENT_PROVIDER` other than `test`;
 - a `DATABASE_URL` without `sslmode=disable`;
 - no `MYANLEX_API_KEY` (the bootstrap key).
 

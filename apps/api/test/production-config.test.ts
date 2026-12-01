@@ -66,6 +66,20 @@ describe('production configuration', () => {
       expect(text).not.toContain(secret);
   });
 
+  it('refuses the test payment provider in production', () => {
+    expect(
+      productionConfigProblems({ ...good, MYANLEX_PAYMENT_PROVIDER: 'test' }),
+    ).toEqual([
+      {
+        variable: 'MYANLEX_PAYMENT_PROVIDER',
+        problem: 'must not be test in production',
+      },
+    ]);
+    expect(
+      productionConfigProblems({ ...good, MYANLEX_PAYMENT_PROVIDER: 'none' }),
+    ).toEqual([]);
+  });
+
   it('rejects a localhost public URL', () => {
     expect(
       productionConfigProblems({

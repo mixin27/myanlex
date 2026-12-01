@@ -100,12 +100,16 @@ export interface UsageLedgerRepository {
   cleanup(before: Date): Promise<number>;
   /** Current plan, subscription history, this month's estimate and public plans. */
   billing(organizationId: string): Promise<BillingOverview>;
-  /** Opens an approval-channel plan change (ADR 0025). */
+  /**
+   * Opens a plan change (ADR 0025): an approval request, or with `checkout`
+   * a self-service upgrade whose proration invoice is paid at checkout.
+   */
   requestPlanChange(
     organizationId: string,
     actor: AuditActor,
     input: PlanChangeInput,
-  ): Promise<PlanChangeRecord>;
+    options?: { readonly checkout: boolean },
+  ): Promise<PlanChangeRecord & { readonly checkoutInvoice: string | null }>;
   /** The organization's invoices, newest first (keyset by number). */
   invoices(
     organizationId: string,

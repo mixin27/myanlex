@@ -3,11 +3,13 @@ import type { BetterAuthOptions } from 'better-auth';
 import { Logger } from '@nestjs/common';
 
 import type { AccountAuthConfig } from './account-auth.config.js';
+import type { MailAttachment } from '../../common/mail/smtp-transport.js';
 
 export interface AuthMail {
   to: string;
   subject: string;
   text: string;
+  attachments?: readonly MailAttachment[];
 }
 export type SendAuthMail = (message: AuthMail) => Promise<void>;
 

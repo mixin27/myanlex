@@ -72,23 +72,25 @@ change came. No money is charged by this change.
 ## Change policy
 
 - `plans.change_policy` is `approval` (default) or `self_service`.
-  `self_service` will mean "change through checkout". Until a payment provider
-  exists the plan scripts refuse it and every request takes the approval
-  channel.
+  `self_service` means an upgrade that starts now is paid at checkout and
+  applies once paid, when a payment provider is configured (see 0026,
+  "Checkout"). Without a provider, and for every other change, requests take the
+  approval channel.
 - It is descriptive, not a term: it can change on a plan that is in use, and the
   0024 immutability trigger ignores it.
-- `PaymentProvider` (`common/billing/payment-provider.ts`) is the interface the
-  checkout channel will implement: start a checkout, handle a webhook, cancel a
-  subscription. Nothing implements or injects it yet.
+- `PaymentProvider` (`common/billing/payment-provider.ts`) is the interface a
+  provider implements: start a payment for an invoice and verify its callbacks.
 
-## For the checkout channel
+## The checkout channel (implemented with 0026)
 
-- It will create changes in `awaiting_payment` with an `external_ref`, apply
-  them from verified, idempotent webhooks through `applyPlanChange`, and expire
-  abandoned checkouts.
-- Open question: card customers usually expect upgrades to start at once with a
-  prorated charge, while MyanLex bills a whole month on the plan in effect at
-  its end. Decide this before checkout ships.
+- A checkout change starts in `awaiting_payment` with its proration invoice
+  issued at once (0026 settled proration: upgrades start immediately and pay for
+  the rest of the month).
+- Paying that invoice applies the change through `applyPlanChange` in the same
+  transaction, without issuing a second invoice.
+- A declined payment or a cancellation ends it as `cancelled`; one left unpaid
+  for a day becomes `expired`. Either way its invoice is voided.
+- Operators can't approve or reject a checkout change; it is decided by payment.
 
 ## Not included
 

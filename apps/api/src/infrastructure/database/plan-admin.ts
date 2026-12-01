@@ -37,18 +37,14 @@ export const planDefinition = z
     characterBlockPriceMinor: count.default(0n),
     requestCeiling: count.nullable().default(null),
     characterCeiling: count.nullable().default(null),
-    /** `self_service` (checkout) needs a payment provider; see ADR 0025. */
+    /**
+     * `self_service`: upgrades that start now are paid by checkout when a
+     * payment provider is configured, else they wait for approval (ADR 0025).
+     */
     changePolicy: z.enum(['approval', 'self_service']).default('approval'),
   })
   .strict()
   .superRefine((plan, context) => {
-    if (plan.changePolicy === 'self_service')
-      context.addIssue({
-        code: 'custom',
-        path: ['changePolicy'],
-        message:
-          'self_service needs a payment provider (checkout), which MyanLex does not have yet. Use approval.',
-      });
     for (const [ceiling, limit] of [
       ['requestCeiling', 'monthlyRequestLimit'],
       ['characterCeiling', 'monthlyCharacterLimit'],
@@ -210,12 +206,13 @@ export class PlanAdmin {
     note?: string | undefined;
   }) {
     const actorEmail = z.email().max(320).parse(input.actorEmail);
-    return this.client.$transaction((tx) =>
-      applyPlanChange(tx, input.changeId, {
+    return this.client.$transaction(async (tx) => {
+      await refuseCheckout(tx, input.changeId);
+      return applyPlanChange(tx, input.changeId, {
         actorEmail,
         note: input.note?.trim().slice(0, 500) || null,
-      }),
-    );
+      });
+    });
   }
 
   /** Rejects an open approval-channel change with a reason for the requester. */
@@ -228,6 +225,7 @@ export class PlanAdmin {
     const reason = input.reason.trim().slice(0, 500);
     if (!reason) throw new PlanAdminError('Give a reason for the rejection.');
     return this.client.$transaction(async (tx) => {
+      await refuseCheckout(tx, input.changeId);
       const change = await lockOpenChange(tx, input.changeId);
       const now = await databaseTime(tx);
       const updated = await tx.planChange.update({
@@ -284,6 +282,19 @@ async function lockOpenChange(tx: Prisma.TransactionClient, changeId: string) {
   return change;
 }
 
+/** Checkout changes are decided by payment, not by an operator. */
+async function refuseCheckout(tx: Prisma.TransactionClient, changeId: string) {
+  if (!z.uuid().safeParse(changeId).success) return;
+  const change = await tx.planChange.findUnique({
+    where: { id: changeId },
+    select: { channel: true, status: true },
+  });
+  if (change?.channel === 'checkout' && change.status === 'awaiting_payment')
+    throw new PlanAdminError(
+      `Plan change ${changeId} is waiting for checkout payment; it applies when paid and expires after a day.`,
+    );
+}
+
 /** First instant of the UTC month after `date`. */
 export function nextMonthStart(date: Date) {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1));
@@ -297,7 +308,15 @@ export function nextMonthStart(date: Date) {
 export async function applyPlanChange(
   tx: Prisma.TransactionClient,
   changeId: string,
-  options: { actorEmail: string; note?: string | null },
+  options: {
+    actorEmail: string;
+    note?: string | null;
+    /**
+     * Checkout: the proration invoice was issued when checkout started and
+     * has just been paid, so no new one is issued.
+     */
+    paidInvoiceId?: string;
+  },
 ) {
   const change = await lockOpenChange(tx, changeId);
   const [organization] = await tx.$queryRaw<{ id: string }[]>`
@@ -364,8 +383,9 @@ export async function applyPlanChange(
     },
   });
   // Upgrades applied mid-month are invoiced for the rest of the month.
-  const invoice =
-    kind === 'upgrade'
+  const invoice = options.paidInvoiceId
+    ? null
+    : kind === 'upgrade'
       ? await issueProration(tx, {
           organizationId: change.organizationId,
           from: current,

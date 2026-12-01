@@ -54,6 +54,8 @@ export async function createApiApplication(
     {
       logger:
         options.logger === false ? false : new ConsoleLogger({ json: true }),
+      // Payment callbacks verify signatures over the exact bytes received.
+      rawBody: true,
     },
   );
 

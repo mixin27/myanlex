@@ -117,6 +117,7 @@ const overview: BillingOverview = {
   paymentInstructions: null,
   changes: [],
   openChange: null,
+  checkout: null,
   canRequestChange: false,
   usageAlerts: [],
   profile: {
@@ -216,6 +217,7 @@ function serve(permissions: string[]) {
         ...(invoiceOverride ?? invoice),
         paymentInstructions: 'KBZ Bank 123-456',
         paymentReports: invoiceReports,
+        payOnline: null,
       };
     throw new Error(`unexpected ${path}`);
   });

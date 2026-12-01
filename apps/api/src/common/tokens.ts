@@ -17,3 +17,7 @@ export const BILLING_PAYMENT_INSTRUCTIONS = Symbol(
 );
 /** { name, address } printed on invoice PDFs (MYANLEX_BILLING_ISSUER_*). */
 export const BILLING_ISSUER = Symbol('BILLING_ISSUER');
+/** The configured PaymentProvider, or null (MYANLEX_PAYMENT_PROVIDER). */
+export const PAYMENT_PROVIDER = Symbol('PAYMENT_PROVIDER');
+/** Checkouts (payment attempts), or null without a database. */
+export const CHECKOUTS = Symbol('CHECKOUTS');

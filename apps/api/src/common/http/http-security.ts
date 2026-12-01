@@ -46,6 +46,8 @@ export const DEFAULT_BODY_LIMIT = 1_048_576;
  */
 export const BODY_LIMITS: Readonly<Record<string, number>> = {
   'POST /v1/platform/organizations/:organizationId/billing/invoices/:number/payment-reports': 3_145_728,
+  // Provider callbacks are small; refuse anything larger early.
+  'POST /v1/payments/callback/:provider': 65_536,
 };
 
 /** Must run before routes are registered (before `init`). */

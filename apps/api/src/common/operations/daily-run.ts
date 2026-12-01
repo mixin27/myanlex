@@ -35,6 +35,8 @@ export const DAILY_STEPS: readonly DailyStep[] = [
     script: ['billing:invoices', 'issue-monthly'],
   },
   { name: 'dunning', group: 'billing', script: ['billing:dunning'] },
+  // Expiry must not block billing, so it runs after it (also every 15 minutes).
+  { name: 'payments-expire', group: 'cleanup', script: ['payments:expire'] },
   { name: 'usage-cleanup', group: 'cleanup', script: ['usage:cleanup'] },
   { name: 'audit-cleanup', group: 'cleanup', script: ['audit:cleanup'] },
   {

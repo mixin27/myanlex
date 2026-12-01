@@ -521,8 +521,10 @@ describe.skipIf(!databaseUrl)('Plan pricing and assignment', () => {
       where: { slug: pro.slug },
       data: { changePolicy: 'self_service' },
     });
-    await expect(
-      admin.upsert({ ...pro, changePolicy: 'self_service' }),
-    ).rejects.toThrow('payment provider');
+    // Self-service plans are allowed: without a provider they behave like
+    // approval plans (ADR 0025/0026, "Checkout").
+    expect(await admin.upsert({ ...pro, changePolicy: 'self_service' })).toBe(
+      'updated',
+    );
   });
 });

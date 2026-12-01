@@ -20,7 +20,13 @@ import {
   BILLING_NOTIFY_EMAIL,
   BILLING_PAYMENT_INSTRUCTIONS,
   BILLING_ISSUER,
+  PAYMENT_PROVIDER,
 } from '../tokens.js';
+import {
+  PAYMENT_PROVIDER_NAMES,
+  createPaymentProvider,
+  type PaymentProviderName,
+} from '../billing/payment-providers.js';
 import { usageRetention } from '../../modules/platform/usage-ledger.js';
 import {
   describeProblems,
@@ -80,6 +86,11 @@ export const runtimeEnvironmentSchema = z
       .max(2000)
       .optional(),
     MYANLEX_BILLING_ISSUER_NAME: z.string().trim().max(200).optional(),
+    MYANLEX_PAYMENT_PROVIDER: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.enum(PAYMENT_PROVIDER_NAMES).default('none'),
+    ),
+    MYANLEX_PAYMENT_TEST_SECRET: z.string().optional(),
     MYANLEX_BILLING_ISSUER_ADDRESS: z.string().trim().max(500).optional(),
     MYANLEX_USAGE_RETENTION_MONTHS: z.coerce
       .number()
@@ -228,6 +239,19 @@ export class RuntimeConfigModule {
             config.getOrThrow<number>('MYANLEX_USAGE_RETENTION_MONTHS'),
         },
         {
+          provide: PAYMENT_PROVIDER,
+          inject: [ConfigService],
+          useFactory: (config: ConfigService) =>
+            createPaymentProvider({
+              name: config.get<PaymentProviderName>(
+                'MYANLEX_PAYMENT_PROVIDER',
+                'none',
+              ),
+              testSecret: config.get<string>('MYANLEX_PAYMENT_TEST_SECRET'),
+              portalUrl: config.get<string>('AUTH_PUBLIC_URL'),
+            }),
+        },
+        {
           provide: BILLING_ISSUER,
           inject: [ConfigService],
           useFactory: (config: ConfigService) => ({
@@ -297,6 +321,7 @@ export class RuntimeConfigModule {
         BILLING_NOTIFY_EMAIL,
         BILLING_PAYMENT_INSTRUCTIONS,
         BILLING_ISSUER,
+        PAYMENT_PROVIDER,
         API_KEY,
         DATABASE_URL,
         HTTP_PORT,

@@ -197,7 +197,20 @@ month. Downgrades, moves to Free and currency changes start on the 1st of next
 month. The request waits for review in a banner at the top of the page, where it
 can be cancelled. One request can be open at a time. The MyanLex team approves
 or rejects it and you're emailed the decision; past requests and their outcomes
-are listed under **Plan change requests**. There is no checkout yet.
+are listed under **Plan change requests**.
+
+**Checkout:** when MyanLex has a payment provider, a plan marked self-service
+can be started now by paying for the rest of the month online. **Continue to
+payment** opens the provider's payment page, and the plan starts as soon as the
+payment goes through. The banner shows **Waiting for payment** meanwhile;
+**Cancel checkout** ends it, and an unpaid checkout ends on its own after a day.
+Its invoice is voided either way. Changes from next month, and plans that aren't
+self-service, are still reviewed.
+
+- POST `/:organizationId/billing/plan-changes` returns `checkout`
+  (`{ invoiceNumber, redirectUrl, qrPayload, expiresAt }`) for a checkout
+  change, else null. The overview's `checkout` names the provider, or is null
+  without one.
 
 - GET `/:organizationId/billing` returns the same overview, with `changes`,
   `openChange` and `canRequestChange`. Amounts are decimal strings in the
@@ -220,6 +233,11 @@ plan until it's paid. Paying restores the plan straight away.
 
 - GET `/:organizationId/billing/invoices?limit=20&before=<number>` lists
   invoices, newest first.
+- POST `/:organizationId/billing/invoices/:number/pay` (`billing.manage`) starts
+  or resumes paying an open invoice online and returns the payment page
+  (`redirectUrl`) or a QR payload. Invoice details include `payOnline` (the
+  provider, while the invoice is open and a provider is configured); the invoice
+  page then shows **Pay now**. A paid invoice gets a receipt email with its PDF.
 - GET `/:organizationId/billing/invoices/:number/pdf` downloads the invoice as a
   PDF (`billing.read`). Paid invoices are stamped PAID and list the payment, so
   the PDF also serves as the receipt.

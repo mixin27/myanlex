@@ -13,6 +13,7 @@ import {
   BILLING_PAYMENT_INSTRUCTIONS,
 } from '../../common/tokens.js';
 import { renderInvoicePdf } from '../../common/billing/invoice-pdf.js';
+import { CheckoutService } from './checkout.service.js';
 import {
   AccountAuthService,
   type MailDelivery,
@@ -189,6 +190,7 @@ export class BillingService {
     private readonly reports: PaymentReportRepository,
     @Inject(BILLING_ISSUER)
     private readonly issuer: { name: string | null; address: string | null },
+    @Inject(CheckoutService) private readonly checkout: CheckoutService,
   ) {}
 
   async overview(userId: string, organizationId: string) {
@@ -251,6 +253,8 @@ export class BillingService {
         createdAt: alert.createdAt.toISOString(),
       })),
       paymentInstructions: this.paymentInstructions,
+      /** Online payment, when a provider is configured. */
+      checkout: this.checkout.available(),
       changes,
       openChange:
         changes.find(
@@ -377,6 +381,8 @@ export class BillingService {
       ...presentInvoice(invoice),
       paymentInstructions: this.paymentInstructions,
       paymentReports: (reports ?? []).map(presentReport),
+      /** The provider Pay now uses, while the invoice is open. */
+      payOnline: invoice.status === 'open' ? this.checkout.available() : null,
     };
   }
 
@@ -507,10 +513,33 @@ export class BillingService {
       'billing.manage',
     );
     const change = await this.ledger
-      .requestPlanChange(organizationId, actor, body)
+      .requestPlanChange(organizationId, actor, body, {
+        checkout: this.checkout.available() !== null,
+      })
       .catch(unavailable);
+    // Self-service upgrade: pay now. If the provider can't start, the
+    // invoice can still be paid from its page until the checkout expires.
+    if (change.checkoutInvoice) {
+      const checkout = await this.checkout
+        .start(actor, organizationId, change.checkoutInvoice)
+        .then(
+          (attempt) => ({
+            invoiceNumber: attempt.invoiceNumber,
+            redirectUrl: attempt.redirectUrl,
+            qrPayload: attempt.qrPayload,
+            expiresAt: attempt.expiresAt.toISOString(),
+          }),
+          () => ({
+            invoiceNumber: change.checkoutInvoice!,
+            redirectUrl: null,
+            qrPayload: null,
+            expiresAt: null,
+          }),
+        );
+      return { ...presentChange(change), notification: 'disabled', checkout };
+    }
     const notification = await this.notify(organization.name, change);
-    return { ...presentChange(change), notification };
+    return { ...presentChange(change), notification, checkout: null };
   }
 
   async cancelChange(

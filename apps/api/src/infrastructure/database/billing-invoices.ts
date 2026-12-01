@@ -392,6 +392,58 @@ export async function recordPaymentInTransaction(
   };
 }
 
+/**
+ * Voids an open invoice inside the caller's transaction, withdrawing a
+ * waiting payment report and expiring pending payment attempts.
+ */
+export async function voidInTransaction(
+  tx: Prisma.TransactionClient,
+  invoiceId: string,
+  reason: string,
+  actorEmail: string,
+) {
+  const [locked] = await tx.$queryRaw<{ id: string }[]>`
+    SELECT id FROM invoices WHERE id = ${invoiceId}::uuid FOR UPDATE`;
+  if (!locked) throw new PlanAdminError('No such invoice.');
+  const invoice = await tx.invoice.findUniqueOrThrow({
+    where: { id: invoiceId },
+  });
+  if (invoice.status !== 'open')
+    throw new PlanAdminError(
+      `Invoice ${invoice.number} is already ${invoice.status}.`,
+    );
+  const now = await databaseTime(tx);
+  await tx.invoice.update({
+    where: { id: invoice.id },
+    data: { status: 'void', voidedAt: now, voidReason: reason },
+  });
+  // A report or a provider payment can't settle a void invoice.
+  await tx.paymentReport.updateMany({
+    where: { invoiceId: invoice.id, status: 'pending' },
+    data: { status: 'cancelled', decidedAt: now, decidedBy: actorEmail },
+  });
+  await tx.paymentAttempt.updateMany({
+    where: { invoiceId: invoice.id, status: 'pending' },
+    data: {
+      status: 'expired',
+      completedAt: now,
+      failureReason: 'Invoice voided',
+    },
+  });
+  await tx.auditEvent.create({
+    data: {
+      organizationId: invoice.organizationId,
+      actorUserId: null,
+      actorEmail,
+      action: 'billing.invoice_voided',
+      targetType: 'organization',
+      targetId: invoice.organizationId,
+      metadata: { number: invoice.number, reason },
+    },
+  });
+  return loadInvoice(tx, invoice.id);
+}
+
 export class InvoiceAdmin {
   private readonly client: PrismaClient;
 
@@ -692,33 +744,7 @@ export class InvoiceAdmin {
       });
       if (!invoice)
         throw new PlanAdminError(`No invoice ${input.invoiceNumber}.`);
-      if (invoice.status !== 'open')
-        throw new PlanAdminError(
-          `Invoice ${invoice.number} is already ${invoice.status}.`,
-        );
-      const now = await databaseTime(tx);
-      await tx.invoice.update({
-        where: { id: invoice.id },
-        data: { status: 'void', voidedAt: now, voidReason: reason },
-      });
-      // A report can't settle a void invoice.
-      await tx.paymentReport.updateMany({
-        where: { invoiceId: invoice.id, status: 'pending' },
-        data: { status: 'cancelled', decidedAt: now, decidedBy: actorEmail },
-      });
-      const updated = await loadInvoice(tx, invoice.id);
-      await tx.auditEvent.create({
-        data: {
-          organizationId: invoice.organizationId,
-          actorUserId: null,
-          actorEmail,
-          action: 'billing.invoice_voided',
-          targetType: 'organization',
-          targetId: invoice.organizationId,
-          metadata: { number: invoice.number, reason },
-        },
-      });
-      return updated;
+      return voidInTransaction(tx, invoice.id, reason, actorEmail);
     });
   }
 
@@ -742,6 +768,15 @@ export class InvoiceAdmin {
         const invoice = await tx.invoice.findUniqueOrThrow({ where: { id } });
         const now = await databaseTime(tx);
         const done: DunningAction[] = [];
+        // A checkout's invoice is paid at checkout or expires with it; it
+        // is never mailed or dunned (ADR 0026, "Checkout").
+        if (invoice.planChangeId) {
+          const change = await tx.planChange.findUnique({
+            where: { id: invoice.planChangeId },
+            select: { status: true },
+          });
+          if (change?.status === 'awaiting_payment') return done;
+        }
         // A payment report waiting for review: no reminders, and suspension
         // waits up to REPORT_GRACE_DAYS after the report.
         const report = await tx.paymentReport.findFirst({

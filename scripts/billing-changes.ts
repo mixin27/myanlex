@@ -60,7 +60,10 @@ async function main() {
           from: change.fromPlanSlug,
           to: change.plan.slug,
           channel: change.channel,
-          starts: day(change.requestedStartsAt),
+          starts:
+            change.channel === 'checkout'
+              ? 'when paid'
+              : day(change.requestedStartsAt),
           status: change.status,
           requester: change.requesterEmail,
           requested: change.createdAt
