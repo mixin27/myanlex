@@ -4,25 +4,50 @@ import type {
   MyanmarTransliterationSegment,
 } from '@myanlex/types';
 
+import type { BurmeseSyllableSegment } from '@myanlex/types';
+
 import { classifyCodePoint } from '../classification/classify-code-point.js';
-import { segmentBurmeseSyllables } from '../syllabification/segment-burmese-syllables.js';
-import { validateBurmeseOrthography } from '../validation/validate-burmese-orthography.js';
-import { transliterateAlaLcSyllable } from './ala-lc-2011.js';
+import { segmentScannedSyllables } from '../syllabification/segment-burmese-syllables.js';
+import {
+  scanCodePoints,
+  type ScannedCodePoint,
+} from '../unicode/code-points.js';
+import { validateSyllable } from '../validation/validate-burmese-orthography.js';
+import { transliterateAlaLcCodePoints } from './ala-lc-2011.js';
 
 export const MYANMAR_TRANSLITERATION_PROFILE =
   'ala-lc-2011-mapping-v1' as const;
 
+/**
+ * Whether the segment, validated on its own, has no orthography diagnostics.
+ * A syllable segments the same way alone as in its text, so its diagnostics
+ * come from the text's single scan; unsupported Myanmar is never valid and
+ * other segments (punctuation) have none.
+ */
+function structurallyValid(
+  segment: BurmeseSyllableSegment,
+  codePoints: readonly ScannedCodePoint[],
+): boolean {
+  if (segment.text === 'ဿ') return true;
+  if (segment.kind === 'burmese_syllable')
+    return validateSyllable(segment, codePoints).length === 0;
+  return segment.kind !== 'unsupported_myanmar';
+}
+
 function transliterateSegment(
-  input: string,
+  segment: BurmeseSyllableSegment,
+  codePoints: readonly ScannedCodePoint[],
 ): Pick<MyanmarTransliterationSegment, 'kind' | 'output'> {
-  const structurallyValid =
-    input === 'ဿ' || validateBurmeseOrthography(input).valid;
-  const output = structurallyValid
-    ? transliterateAlaLcSyllable(input)
+  const output = structurallyValid(segment, codePoints)
+    ? transliterateAlaLcCodePoints(
+        codePoints
+          .slice(segment.start, segment.end)
+          .map(({ codePoint }) => codePoint),
+      )
     : undefined;
 
   return output === undefined
-    ? { kind: 'unsupported', output: input }
+    ? { kind: 'unsupported', output: segment.text }
     : { kind: 'transliterated', output };
 }
 
@@ -35,8 +60,9 @@ export function transliterateMyanmar(
   input: string,
   options: MyanmarTransliterationOptions,
 ): MyanmarTransliterationResult {
-  const segments: MyanmarTransliterationSegment[] = segmentBurmeseSyllables(
-    input,
+  const codePoints = scanCodePoints(input);
+  const segments: MyanmarTransliterationSegment[] = segmentScannedSyllables(
+    codePoints,
   ).map((segment) => {
     const firstCodePoint = segment.text.codePointAt(0);
     const isMyanmarPunctuation =
@@ -46,7 +72,7 @@ export function transliterateMyanmar(
       segment.kind === 'burmese_syllable' ||
       segment.text === 'ဿ' ||
       isMyanmarPunctuation
-        ? transliterateSegment(segment.text)
+        ? transliterateSegment(segment, codePoints)
         : segment.kind === 'unsupported_myanmar'
           ? { kind: 'unsupported' as const, output: segment.text }
           : { kind: 'preserved' as const, output: segment.text };

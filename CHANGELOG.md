@@ -15,6 +15,12 @@
 - Unpublished TypeScript and Dart HTTP SDKs with cancellation and typed errors.
 - Dedicated public MDX site with search, code highlighting, language tabs,
   generated OpenAPI reference, and executable request examples.
+- Engine speed: Zawgyi↔Unicode conversion is linear instead of quadratic (100
+  KiB in about 20–30 ms instead of 124–143 ms) with byte-identical output, and
+  validation, transliteration and tokenization scan each input once. Benchmarks
+  now cover every operation (`docs/performance/baseline.md`), and
+  `pnpm quality:report` can score held-out evaluation sets by boundary
+  precision, recall and F1.
 - Checkout, ready for a payment provider: `payment_attempts`, a public signed
   callback route (`/v1/payments/callback/:provider`) that pays invoices through
   `recordPayment` idempotently, Pay now on invoices, checkout for self-service

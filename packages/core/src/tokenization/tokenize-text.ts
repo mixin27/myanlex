@@ -7,7 +7,7 @@ import type {
 } from '@myanlex/types';
 
 import { classifyCodePoint } from '../classification/classify-code-point.js';
-import { segmentBurmeseSyllables } from '../syllabification/segment-burmese-syllables.js';
+import { segmentScannedSyllables } from '../syllabification/segment-burmese-syllables.js';
 import {
   scanCodePoints,
   type ScannedCodePoint,
@@ -132,7 +132,7 @@ function createToken(
 export function tokenizeText(text: string): TextTokenizationResult {
   const codePoints = scanCodePoints(text);
   const segmentByStart = new Map(
-    segmentBurmeseSyllables(text)
+    segmentScannedSyllables(codePoints)
       .filter(
         ({ kind }) =>
           kind === 'burmese_syllable' || kind === 'unsupported_myanmar',
