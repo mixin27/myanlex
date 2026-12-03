@@ -221,17 +221,22 @@ describe.skipIf(!databaseUrl)('Plan pricing and assignment', () => {
     });
     const { organization, project, key } = await workspace();
     const quiet = await workspace();
-    for (const organizationId of [organization.id, quiet.organization.id])
+    const month = new Date('2026-03-01T00:00:00Z');
+    // Short histories: every month on a subscription is closed one by one.
+    const quietStart = new Date('2025-12-01T00:00:00Z');
+    for (const [organizationId, startsAt] of [
+      [organization.id, month],
+      [quiet.organization.id, quietStart],
+    ] as const)
       await client.subscription.create({
         data: {
           organizationId,
           planId: row.id,
           status: 'active',
-          startsAt: new Date('2020-01-01T00:00:00Z'),
-          createdAt: new Date('2020-01-01T00:00:00Z'),
+          startsAt,
+          createdAt: startsAt,
         },
       });
-    const month = new Date('2026-03-01T00:00:00Z');
     await client.organizationQuota.create({
       data: {
         organizationId: organization.id,
@@ -254,8 +259,8 @@ describe.skipIf(!databaseUrl)('Plan pricing and assignment', () => {
       })),
     });
 
-    // Each call closes one batch; other tests may leave months pending too.
-    while ((await ledger.closeFinishedMonths()).length === 500);
+    // Scoped to this test's workspaces: other suites share the database.
+    await ledger.closeFinishedMonths([organization.id, quiet.organization.id]);
     const busy = await client.usageStatement.findUniqueOrThrow({
       where: {
         organizationId_monthStart: {
@@ -275,10 +280,14 @@ describe.skipIf(!databaseUrl)('Plan pricing and assignment', () => {
       orderBy: { monthStart: 'asc' },
     });
     // Every finished month since the subscription was recorded, each at the base fee.
-    expect(quietMonths[0]!.monthStart).toEqual(
-      new Date('2020-01-01T00:00:00Z'),
-    );
-    expect(quietMonths.length).toBeGreaterThan(70);
+    expect(quietMonths[0]!.monthStart).toEqual(quietStart);
+    // Through last month, or the one before while the hour-long close delay runs.
+    const now = new Date();
+    const finished =
+      (now.getUTCFullYear() - quietStart.getUTCFullYear()) * 12 +
+      now.getUTCMonth() -
+      quietStart.getUTCMonth();
+    expect(quietMonths.length).toBeGreaterThanOrEqual(finished - 1);
     expect(
       quietMonths.every(
         (statement) =>

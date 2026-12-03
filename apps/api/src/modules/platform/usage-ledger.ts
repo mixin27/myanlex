@@ -94,8 +94,13 @@ export interface UsageLedgerRepository {
     after: { readonly createdAt: Date; readonly id: string } | null,
     limit: number,
   ): Promise<LedgerEvent[]>;
-  /** Writes statements for finished months that have none. Idempotent. */
-  closeFinishedMonths(): Promise<ClosedMonth[]>;
+  /**
+   * Writes statements for finished months that have none. Idempotent.
+   * Limited to `organizationIds` when given; the close job passes none.
+   */
+  closeFinishedMonths(
+    organizationIds?: readonly string[],
+  ): Promise<ClosedMonth[]>;
   /** Deletes up to one batch of closed-month ledger rows before `before`. */
   cleanup(before: Date): Promise<number>;
   /** Current plan, subscription history, this month's estimate and public plans. */

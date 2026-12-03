@@ -1,6 +1,6 @@
 import type { OnApplicationShutdown } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient, type Prisma } from '../../generated/prisma/client.js';
+import { Prisma, PrismaClient } from '../../generated/prisma/client.js';
 import { quotaPeriod } from '../../common/quota/quota-period.js';
 import { databaseTime, readPlan } from './prisma-quota.repository.js';
 import {
@@ -401,9 +401,17 @@ export class PrismaUsageLedgerRepository
     }));
   }
 
-  async closeFinishedMonths(): Promise<ClosedMonth[]> {
+  async closeFinishedMonths(
+    organizationIds?: readonly string[],
+  ): Promise<ClosedMonth[]> {
     const closed: ClosedMonth[] = [];
     const delay = `${closeDelayMs} milliseconds`;
+    // Filtered inside each branch so a scoped close never scans every
+    // organization's counters and subscription months.
+    const scope =
+      organizationIds === undefined
+        ? Prisma.empty
+        : Prisma.sql`AND organization_id = ANY(${[...organizationIds]}::uuid[])`;
     // Every ledger row increments its organization_quotas row in the same
     // transaction, so the counter table lists every month with usage. Months
     // on a subscription are closed even without traffic, so the base fee is
@@ -414,6 +422,7 @@ export class PrismaUsageLedgerRepository
     >`
       WITH candidates AS (
         SELECT q.organization_id, q.month_start FROM organization_quotas q
+        WHERE TRUE ${scope}
         UNION
         SELECT s.organization_id, g.m AT TIME ZONE 'UTC'
         FROM subscriptions s
@@ -423,7 +432,7 @@ export class PrismaUsageLedgerRepository
           date_trunc('month', LEAST(COALESCE(s.ends_at, CURRENT_TIMESTAMP), CURRENT_TIMESTAMP)
             AT TIME ZONE 'UTC'),
           interval '1 month') AS g(m)
-        WHERE s.status = 'active'
+        WHERE s.status = 'active' ${scope}
           AND s.starts_at <= ((g.m + interval '1 month') AT TIME ZONE 'UTC') - interval '1 millisecond'
           AND (s.ends_at IS NULL
                OR s.ends_at > ((g.m + interval '1 month') AT TIME ZONE 'UTC') - interval '1 millisecond')
