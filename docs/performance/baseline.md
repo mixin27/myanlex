@@ -1,29 +1,68 @@
 # Performance baseline
 
-This baseline measures Burmese syllabification through both the
-framework-independent application service and Fastify's in-memory HTTP injection
-path. It covers the payload sizes required by the initial project plan without
-relying on network timing.
+This baseline measures every language operation through the
+framework-independent application service, and Burmese syllabification through
+Fastify's in-memory HTTP injection path, at the payload sizes in the initial
+project plan, without relying on network timing.
 
 ## Reference run
 
-- Date: 2026-09-18
-- Platform: Apple Silicon arm64, Darwin 25.2.0
+- Date: 2026-12-03
+- Platform: Apple Silicon arm64, Darwin 27.2.0
 - Runtime: Node.js 24.21.0
-- Command: `pnpm benchmark`
+- Command: `pnpm benchmark` (with `NODE_ENV=test`, so a local `apps/api/.env`
+  pointing at Redis or a database doesn't apply; the benchmark needs neither)
+- "100 KiB" is UTF-8 bytes of Burmese text (about 34,000 code points); Zawgyi
+  conversion uses Zawgyi text of the same size.
 
-| Case                                     | Iterations |       p50 |       p95 |       p99 | Requests/s |     CPU | Heap delta | Peak RSS delta |
-| ---------------------------------------- | ---------: | --------: | --------: | --------: | ---------: | ------: | ---------: | -------------: |
-| application / syllabify / 100 characters |        500 |   0.007ms |   0.017ms |   0.028ms |   103396.6 |  13.0ms |   3.99 MiB |       0.34 MiB |
-| application / syllabify / 1 KiB          |        200 |   0.038ms |   0.087ms |   0.122ms |    19787.4 |  22.9ms |   6.28 MiB |       1.84 MiB |
-| application / syllabify / 10 KiB         |         50 |   0.313ms |   0.556ms |   0.568ms |     2881.4 |  35.8ms |  11.43 MiB |      17.89 MiB |
-| application / syllabify / 100 KiB        |         10 |   2.630ms |   3.750ms |   3.750ms |      369.2 |  35.5ms |  17.66 MiB |      19.11 MiB |
-| application / 1 MB batch                 |          3 |  29.354ms |  32.449ms |  32.449ms |       33.2 | 155.2ms |  37.27 MiB |      79.66 MiB |
-| HTTP / syllabify / 100 characters        |        125 |   0.156ms |   0.337ms |   0.677ms |     5164.1 |  36.2ms |  11.07 MiB |       0.45 MiB |
-| HTTP / syllabify / 1 KiB                 |         50 |   0.233ms |   0.436ms |   0.794ms |     3722.3 |  20.4ms |  10.34 MiB |       0.38 MiB |
-| HTTP / syllabify / 10 KiB                |         13 |   1.293ms |   2.417ms |   2.417ms |      728.7 |  34.8ms |  17.56 MiB |       7.00 MiB |
-| HTTP / syllabify / 100 KiB               |          3 |  10.669ms |  12.163ms |  12.163ms |       89.8 |  59.8ms |  38.83 MiB |      19.22 MiB |
-| HTTP / 1 MB batch                        |          3 | 108.058ms | 119.462ms | 119.462ms |        9.2 | 430.7ms |  62.01 MiB |     100.52 MiB |
+| Case                                                  | Iterations |       p50 |       p95 |       p99 | Requests/s |     CPU | Heap delta | Peak RSS delta |
+| ----------------------------------------------------- | ---------: | --------: | --------: | --------: | ---------: | ------: | ---------: | -------------: |
+| application / syllabify / 100 characters              |        500 |   0.009ms |   0.019ms |   0.031ms |    86950.9 |  17.6ms |  14.03 MiB |       0.27 MiB |
+| application / syllabify / 1 KiB                       |        200 |   0.046ms |   0.063ms |   0.086ms |    20166.7 |  25.0ms |  22.60 MiB |       0.02 MiB |
+| application / syllabify / 10 KiB                      |         50 |   0.247ms |   0.447ms |   0.611ms |     3431.7 |  25.8ms |  10.32 MiB |       0.28 MiB |
+| application / syllabify / 100 KiB                     |         10 |   2.623ms |   3.672ms |   3.672ms |      353.8 |  35.9ms |   7.08 MiB |      39.00 MiB |
+| application / detect / 100 characters                 |        500 |   0.007ms |   0.013ms |   0.023ms |    93516.9 |  16.4ms |   9.20 MiB |       0.03 MiB |
+| application / detect / 100 KiB                        |         10 |   2.537ms |   3.011ms |   3.011ms |      378.5 |  51.0ms |  60.71 MiB |      28.73 MiB |
+| application / normalize / 100 characters              |        500 |   0.002ms |   0.002ms |   0.002ms |   313021.8 |   3.6ms |   1.91 MiB |       0.00 MiB |
+| application / normalize / 100 KiB                     |         10 |   0.598ms |   0.662ms |   0.662ms |     1623.7 |  12.8ms |  10.42 MiB |       2.66 MiB |
+| application / convert Unicode→Zawgyi / 100 characters |        500 |   0.070ms |   0.077ms |   0.255ms |    13261.5 |  47.5ms |  29.92 MiB |       0.02 MiB |
+| application / convert Unicode→Zawgyi / 100 KiB        |         10 |  24.613ms |  25.950ms |  25.950ms |       40.4 | 254.5ms |  66.47 MiB |       3.03 MiB |
+| application / convert Zawgyi→Unicode / 100 characters |        500 |   0.063ms |   0.068ms |   0.072ms |    15340.1 |  40.5ms |  28.85 MiB |       0.00 MiB |
+| application / convert Zawgyi→Unicode / 100 KiB        |         10 |  20.892ms |  21.772ms |  21.772ms |       47.2 | 218.8ms |  66.74 MiB |       3.97 MiB |
+| application / validate / 100 characters               |        500 |   0.011ms |   0.016ms |   0.026ms |    76559.4 |  19.0ms |  23.42 MiB |       0.05 MiB |
+| application / validate / 100 KiB                      |         10 |   3.467ms |   5.676ms |   5.676ms |      263.5 |  49.9ms |  30.78 MiB |       4.44 MiB |
+| application / transliterate / 100 characters          |        500 |   0.029ms |   0.082ms |   0.099ms |    28062.6 |  50.4ms |  49.46 MiB |       1.34 MiB |
+| application / transliterate / 100 KiB                 |         10 |   7.669ms |   9.272ms |   9.272ms |      124.7 | 101.4ms |  25.77 MiB |       3.08 MiB |
+| application / tokenize / 100 characters               |        500 |   0.015ms |   0.024ms |   0.031ms |    55569.2 |  18.0ms |  20.79 MiB |       0.02 MiB |
+| application / tokenize / 100 KiB                      |         10 |   4.771ms |   6.055ms |   6.055ms |      200.3 |  61.6ms |  72.49 MiB |       9.00 MiB |
+| application / batch syllabify / 1 MB text             |          3 |  28.317ms |  29.809ms |  29.809ms |       35.5 |  97.7ms |  60.96 MiB |       5.63 MiB |
+| HTTP / syllabify / 100 characters                     |        125 |   0.184ms |   0.392ms |   0.523ms |     4601.8 |  45.2ms |  16.35 MiB |       0.28 MiB |
+| HTTP / syllabify / 1 KiB                              |         50 |   0.228ms |   0.357ms |   0.740ms |     3858.3 |  23.8ms |  12.63 MiB |       0.13 MiB |
+| HTTP / syllabify / 10 KiB                             |         13 |   1.166ms |   1.731ms |   1.731ms |      829.9 |  30.4ms |  18.32 MiB |       8.23 MiB |
+| HTTP / syllabify / 100 KiB                            |          3 |   9.795ms |  10.276ms |  10.276ms |      100.5 |  37.8ms |  38.65 MiB |      17.98 MiB |
+| HTTP / batch syllabify / 1 MB text                    |          3 | 104.999ms | 110.627ms | 110.627ms |        9.4 | 443.5ms |  46.47 MiB |      96.20 MiB |
+
+### Conversion and scanning (December 2026)
+
+The Zawgyi↔Unicode engine re-sliced and re-flattened the unconverted text after
+every replacement, so its time grew with the square of the input. It now matches
+the same rules in place with sticky regular expressions and skips positions no
+rule can match; its output is byte-identical (checked against the original
+engine on the conversion corpus and 10,000 seeded random strings in
+`packages/core/test/encoding-conversion-equivalence.test.ts`). Validation,
+transliteration and tokenization now scan each input once instead of once per
+step.
+
+| 100 KiB, application core (p95 of 10) | Before |          After |
+| ------------------------------------- | -----: | -------------: |
+| convert Unicode→Zawgyi                |  143ms |        25–31ms |
+| convert Zawgyi→Unicode                |  124ms |        21–23ms |
+| transliterate                         |   18ms |        11–16ms |
+| validate                              |    6ms | 6–10ms (noise) |
+| tokenize                              |    7ms | 9–12ms (noise) |
+
+Before, conversion of 100 KiB missed the 100 ms target. Validation and
+tokenization changed within run-to-run noise at this size.
 
 These numbers are a development-machine reference, not a portable guarantee or a
 CI gate. Production benchmarks must include the deployed network, container,

@@ -159,7 +159,13 @@ function createSegment(
 export function segmentBurmeseSyllables(
   text: string,
 ): readonly BurmeseSyllableSegment[] {
-  const codePoints = scanCodePoints(text);
+  return segmentScannedSyllables(scanCodePoints(text));
+}
+
+/** Segments text that has already been scanned (one scan per operation). */
+export function segmentScannedSyllables(
+  codePoints: readonly ScannedCodePoint[],
+): readonly BurmeseSyllableSegment[] {
   const segments: BurmeseSyllableSegment[] = [];
 
   for (let index = 0; index < codePoints.length;) {

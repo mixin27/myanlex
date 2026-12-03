@@ -174,7 +174,15 @@ function isKinziAt(codePoints: readonly number[], index: number): boolean {
 
 /** Returns `undefined` when a syllable is outside the mechanical ALA-LC map. */
 export function transliterateAlaLcSyllable(input: string): string | undefined {
-  const codePoints = scanCodePoints(input).map(({ codePoint }) => codePoint);
+  return transliterateAlaLcCodePoints(
+    scanCodePoints(input).map(({ codePoint }) => codePoint),
+  );
+}
+
+/** As transliterateAlaLcSyllable, for a syllable already scanned. */
+export function transliterateAlaLcCodePoints(
+  codePoints: readonly number[],
+): string | undefined {
   const units: OutputUnit[] = [];
 
   for (let index = 0; index < codePoints.length; index += 1) {

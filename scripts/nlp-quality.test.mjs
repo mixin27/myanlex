@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { analyzeQuality, compareCases } from './nlp-quality-lib.mjs';
+import {
+  analyzeQuality,
+  boundaryScores,
+  compareCases,
+  renderMarkdown,
+  scoreEvaluations,
+  segmentsToBoundaries,
+  spansToBoundaries,
+} from './nlp-quality-lib.mjs';
 
 const dataset = {
   path: 'corpus/example/v1.json',
@@ -124,5 +132,126 @@ test('unregistered corpus files and a missing inventory fail the gate', () => {
   assert.equal(
     analyze([assertion], { datasets: [] }).automatedGatePassed,
     false,
+  );
+});
+
+test('boundaries count code points and leave out the text edges', () => {
+  // Myanmar and emoji are one code point each, whatever their UTF-16 length.
+  assert.deepEqual(segmentsToBoundaries(['မြန်မာ', 'နိုင်ငံ', '😀']), [6, 13]);
+  assert.deepEqual(segmentsToBoundaries(['one']), []);
+  assert.deepEqual(segmentsToBoundaries([]), []);
+  assert.deepEqual(
+    spansToBoundaries([
+      { start: 0, end: 6 },
+      { start: 6, end: 13 },
+      { start: 13, end: 14 },
+    ]),
+    [6, 13],
+  );
+  assert.deepEqual(spansToBoundaries([]), []);
+});
+
+test('boundary precision, recall and F1 are micro-averaged over cases', () => {
+  const scores = boundaryScores([
+    { gold: [2, 4], predicted: [2, 3] }, // one right, one wrong, one missed
+    { gold: [1], predicted: [1] }, // right
+    { gold: [], predicted: [] }, // nothing to find
+  ]);
+  assert.deepEqual(scores, {
+    cases: 3,
+    truePositives: 2,
+    falsePositives: 1,
+    falseNegatives: 1,
+    precision: 0.6667,
+    recall: 0.6667,
+    f1: 0.6667,
+  });
+  assert.equal(boundaryScores([{ gold: [], predicted: [] }]).f1, 1);
+  assert.equal(boundaryScores([{ gold: [3], predicted: [1] }]).f1, 0);
+  // Proposing nothing finds nothing: perfect precision, no recall.
+  assert.deepEqual(
+    (({ precision, recall, f1 }) => ({ precision, recall, f1 }))(
+      boundaryScores([{ gold: [3], predicted: [] }]),
+    ),
+    { precision: 1, recall: 0, f1: 0 },
+  );
+});
+
+const evaluationSet = {
+  path: 'corpus/evaluation/words-v1.json',
+  feature: 'word-segmentation',
+  evaluator: 'segmentWords',
+  sha256: 'gold-v1',
+  data: {
+    profile: 'example-words-v1',
+    license: 'MIT',
+    sources: ['project-authored'],
+    derivation: 'Held-out example.',
+    review_status: 'source_verified',
+    cases: [
+      { id: 'a', text: 'abcd', segments: ['ab', 'cd'], basis: 'Example.' },
+      { id: 'b', text: 'xy', segments: ['x', 'y'], basis: 'Example.' },
+    ],
+  },
+};
+
+test('evaluation sets are scored, and an F1 drop on unchanged gold data regresses', () => {
+  const [perfect] = scoreEvaluations({
+    evaluations: [evaluationSet],
+    predictions: { [evaluationSet.path]: [[2], [1]] },
+    baseline: null,
+  });
+  assert.equal(perfect.scores.f1, 1);
+  assert.equal(perfect.regressed, false);
+  assert.deepEqual(perfect.issues, []);
+
+  const [worse] = scoreEvaluations({
+    evaluations: [evaluationSet],
+    predictions: { [evaluationSet.path]: [[2], []] },
+    baseline: [perfect],
+  });
+  assert.equal(worse.baselineF1, 1);
+  assert.equal(worse.regressed, true);
+  // Changed gold data is not comparable with the old score.
+  const [changed] = scoreEvaluations({
+    evaluations: [{ ...evaluationSet, sha256: 'gold-v2' }],
+    predictions: { [evaluationSet.path]: [[2], []] },
+    baseline: [perfect],
+  });
+  assert.equal(changed.regressed, false);
+
+  const [missing] = scoreEvaluations({
+    evaluations: [evaluationSet],
+    predictions: {},
+    baseline: null,
+  });
+  assert.deepEqual(missing.issues, ['Missing or incomplete predictions']);
+});
+
+test('an evaluation regression or problem fails the gate and shows in the report', () => {
+  const [worse] = scoreEvaluations({
+    evaluations: [evaluationSet],
+    predictions: { [evaluationSet.path]: [[2], []] },
+    baseline: [
+      {
+        path: evaluationSet.path,
+        sha256: 'gold-v1',
+        scores: { f1: 1 },
+      },
+    ],
+  });
+  const report = analyze([assertion], { evaluations: [worse] });
+  assert.equal(report.automatedGatePassed, false);
+  const markdown = renderMarkdown({ ...report, revision: 'abc', dirty: false });
+  assert.match(markdown, /## Evaluation sets/);
+  assert.match(
+    markdown,
+    /words-v1\.json \(segmentWords\) \| 2 \| 1 \| 0\.5 \| 0\.6667 \| 1 \(regressed\)/,
+  );
+  assert.match(markdown, /F1 fell from 1 to 0\.6667/);
+  assert.equal(analyze().automatedGatePassed, true);
+  assert.match(
+    renderMarkdown({ ...analyze(), revision: 'abc', dirty: false }),
+    /No evaluation sets are registered yet\./,
   );
 });

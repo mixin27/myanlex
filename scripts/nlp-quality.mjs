@@ -13,8 +13,10 @@ import { log, error } from 'node:console';
 import {
   analyzeQuality,
   corpusRegistry,
+  evaluationRegistry,
   hash,
   renderMarkdown,
+  scoreEvaluations,
 } from './nlp-quality-lib.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -36,7 +38,9 @@ if (
         !['passed', 'failed', 'unverified'].includes(item.status),
     ) ||
     new Set(baseline.cases.map((item) => item.key)).size !==
-      baseline.cases.length)
+      baseline.cases.length ||
+    (baseline.evaluations !== undefined &&
+      !Array.isArray(baseline.evaluations)))
 )
   throw new Error('Invalid baseline report');
 
@@ -66,7 +70,9 @@ try {
 }
 if (run.error) inventoryIssues.push(`Runner error: ${run.error.message}`);
 
-const registered = new Set(corpusRegistry.map((item) => item.path));
+const registered = new Set(
+  [...corpusRegistry, ...evaluationRegistry].map((item) => item.path),
+);
 const discovered = readdirSync(resolve(root, 'corpus'), { recursive: true })
   .filter((path) => path.endsWith('.json') && !path.startsWith('schema/'))
   .map((path) => `corpus/${path}`);
@@ -88,6 +94,38 @@ for (const entry of corpusRegistry) {
     inventoryIssues.push(`${entry.path}: ${cause.message}`);
   }
 }
+// Held-out evaluation sets: the engine's predictions, scored against gold.
+const evaluationSets = [];
+for (const entry of evaluationRegistry) {
+  try {
+    const raw = readFileSync(resolve(root, entry.path), 'utf8');
+    evaluationSets.push({ ...entry, data: JSON.parse(raw), sha256: hash(raw) });
+  } catch (cause) {
+    inventoryIssues.push(`${entry.path}: ${cause.message}`);
+  }
+}
+let predictions = {};
+if (evaluationSets.length) {
+  const predictionPath = resolve(output, 'predictions.json');
+  const evaluate = spawnSync(
+    'pnpm',
+    ['exec', 'tsx', 'scripts/nlp-evaluate.ts', predictionPath],
+    { cwd: root, stdio: 'inherit', timeout: 300_000 },
+  );
+  try {
+    predictions = JSON.parse(readFileSync(predictionPath, 'utf8'));
+  } catch {
+    inventoryIssues.push(
+      `Evaluation runner failed${evaluate.error ? `: ${evaluate.error.message}` : ''}.`,
+    );
+  }
+}
+const evaluations = scoreEvaluations({
+  evaluations: evaluationSets,
+  predictions,
+  baseline: baseline?.evaluations ?? null,
+});
+
 const git = (...args) =>
   execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
 const report = {
@@ -97,6 +135,7 @@ const report = {
     runnerPassed: run.status === 0,
     baseline,
     inventoryIssues,
+    evaluations,
   }),
   revision: git('rev-parse', 'HEAD'),
   dirty: git('status', '--porcelain').length > 0,

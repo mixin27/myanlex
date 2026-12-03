@@ -16,7 +16,7 @@ import {
   MYANMAR_VISARGA,
 } from '../burmese/code-points.js';
 import { classifyCodePoint } from '../classification/classify-code-point.js';
-import { segmentBurmeseSyllables } from '../syllabification/segment-burmese-syllables.js';
+import { segmentScannedSyllables } from '../syllabification/segment-burmese-syllables.js';
 import {
   scanCodePoints,
   type ScannedCodePoint,
@@ -95,10 +95,15 @@ function diagnostic(
   return { code, severity: 'error', message, start, end: start + 1 };
 }
 
-function validateSyllable(
+/**
+ * Diagnostics for one syllable, given the whole text's scan: the syllable's
+ * code points keep their offsets in the text, so it is never re-scanned.
+ */
+export function validateSyllable(
   segment: BurmeseSyllableSegment,
+  allCodePoints: readonly ScannedCodePoint[],
 ): readonly BurmeseOrthographyDiagnostic[] {
-  const codePoints = scanCodePoints(segment.text);
+  const codePoints = allCodePoints.slice(segment.start, segment.end);
   const diagnostics: BurmeseOrthographyDiagnostic[] = [];
   let index = isKinziAt(codePoints, 0) ? 4 : 1;
   let lastRank = 0;
@@ -132,7 +137,7 @@ function validateSyllable(
         diagnostics.push(
           diagnostic(
             'component_order',
-            segment.start + current.start,
+            current.start,
             'A subscript consonant must precede medials, vowels, and final signs.',
           ),
         );
@@ -175,7 +180,7 @@ function validateSyllable(
         diagnostics.push(
           diagnostic(
             'duplicate_component',
-            segment.start + current.start,
+            current.start,
             `Asat occurs more than once after the ${attachment} component.`,
           ),
         );
@@ -183,7 +188,7 @@ function validateSyllable(
         diagnostics.push(
           diagnostic(
             'component_order',
-            segment.start + current.start,
+            current.start,
             'Asat is not in a supported position in this syllable.',
           ),
         );
@@ -203,7 +208,7 @@ function validateSyllable(
       diagnostics.push(
         diagnostic(
           'duplicate_component',
-          segment.start + current.start,
+          current.start,
           `The ${component.name} component occurs more than once.`,
         ),
       );
@@ -211,7 +216,7 @@ function validateSyllable(
       diagnostics.push(
         diagnostic(
           'component_order',
-          segment.start + current.start,
+          current.start,
           `The ${component.name} component is out of order.`,
         ),
       );
@@ -285,9 +290,9 @@ export function validateBurmeseOrthography(
   const codePoints = scanCodePoints(text);
   const diagnostics: BurmeseOrthographyDiagnostic[] = [];
 
-  for (const segment of segmentBurmeseSyllables(text)) {
+  for (const segment of segmentScannedSyllables(codePoints)) {
     if (segment.kind === 'burmese_syllable') {
-      diagnostics.push(...validateSyllable(segment));
+      diagnostics.push(...validateSyllable(segment, codePoints));
     } else if (segment.kind === 'unsupported_myanmar') {
       diagnostics.push(unsupportedDiagnostic(segment, codePoints));
     }

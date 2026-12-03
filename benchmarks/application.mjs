@@ -98,6 +98,60 @@ for (const { name, text, iterations } of singleCases) {
   );
 }
 
+/** Zawgyi-encoded text of about `bytes` UTF-8 bytes, for conversion from Zawgyi. */
+function zawgyiSizedText(bytes) {
+  const unit = 'ေျပာၿမိဳ႕ ';
+  const repetitions = Math.ceil(bytes / Buffer.byteLength(unit));
+  return Buffer.from(unit.repeat(repetitions)).subarray(0, bytes).toString();
+}
+
+// Every other operation at the smallest and largest single-request sizes.
+const operations = [
+  ['detect', (text) => application.detectText({ text }).segments.length],
+  ['normalize', (text) => application.normalizeText({ text }).output.length],
+  [
+    'convert Unicode→Zawgyi',
+    (text) =>
+      application.convertText({ text, from: 'unicode', to: 'zawgyi' }).output
+        .length,
+  ],
+  [
+    'convert Zawgyi→Unicode',
+    (text) =>
+      application.convertText({ text, from: 'zawgyi', to: 'unicode' }).output
+        .length,
+    zawgyiSizedText,
+  ],
+  [
+    'validate',
+    (text) => application.validateOrthography({ text }).diagnostics.length + 1,
+  ],
+  [
+    'transliterate',
+    (text) =>
+      application.transliterateText({ text, scheme: 'ala-lc-2011' }).segments
+        .length,
+  ],
+  ['tokenize', (text) => application.tokenizeText({ text }).tokens.length],
+];
+
+for (const [operation, run, sized] of operations) {
+  for (const [label, text, iterations] of [
+    ['100 characters', characterSizedText(100), 500],
+    ['100 KiB', (sized ?? utf8SizedText)(102_400), 10],
+  ]) {
+    const input = label === '100 characters' && sized ? sized(300) : text;
+    results.push(
+      await runCase({
+        name: `application / ${operation} / ${label}`,
+        iterations,
+        warmup: Math.min(10, iterations),
+        operation: () => run(input),
+      }),
+    );
+  }
+}
+
 const batchItems = Array.from({ length: 10 }, (_, index) => ({
   id: String(index),
   text: utf8SizedText(100_000),

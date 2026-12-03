@@ -26,18 +26,17 @@ export function sliceByCodePoints(
 
 /** Scans text into individual Unicode code points and their public offsets. */
 export function scanCodePoints(text: string): readonly ScannedCodePoint[] {
-  return toCodePoints(text).map((value, start) => {
-    const codePoint = value.codePointAt(0);
-
-    if (codePoint === undefined) {
-      throw new Error('A scanned code point cannot be empty.');
-    }
-
-    return {
+  // One pass: string iteration yields whole code points (never an empty one).
+  const scanned: ScannedCodePoint[] = [];
+  let start = 0;
+  for (const value of text) {
+    scanned.push({
       value,
-      codePoint,
+      codePoint: value.codePointAt(0)!,
       start,
       end: start + 1,
-    };
-  });
+    });
+    start += 1;
+  }
+  return scanned;
 }

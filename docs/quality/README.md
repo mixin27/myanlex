@@ -30,6 +30,24 @@ No private `local/` material is copied into the report.
 is a regression set, not a representative held-out evaluation dataset. It does
 not establish population accuracy, language coverage, or release readiness.
 
+## Evaluation sets
+
+Held-out evaluation sets measure agreement, not just regressions. Each is a gold
+segmentation (for example of words) with its own provenance and review status,
+registered in `evaluationRegistry` (`scripts/nlp-quality-lib.mjs`) and kept
+apart from the regression corpus, whose cases must all pass.
+
+- `scripts/nlp-evaluate.ts` runs the engine over each set; the report scores its
+  internal boundaries (code-point offsets) by micro-averaged precision, recall
+  and F1, and lists them under **Evaluation sets**.
+- With `--baseline`, an F1 lower than the baseline's on the same gold data (same
+  file hash) is a regression and fails the automated gate, as do missing
+  predictions or provenance. A changed gold file isn't compared.
+- A score describes agreement with that data only. It is not an accuracy claim
+  for Burmese in general, and it doesn't change the set's review status.
+
+No set is registered yet; word segmentation adds the first.
+
 ## Run and review
 
 ```sh

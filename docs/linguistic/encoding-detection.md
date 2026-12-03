@@ -55,6 +55,11 @@ A detection segment is a maximal contiguous run of characters in the Myanmar,
 Myanmar Extended-A, Myanmar Extended-B, or Myanmar Extended-C blocks.
 Non-Myanmar text separates runs and is otherwise ignored.
 
+Extended-C characters (U+116D0–U+116FF) belong to a run, but the bundled model
+has no states for them (it predates that block and reads UTF-16 code units, as
+upstream does), so they add no evidence: a run of only Extended-C characters is
+`unknown`. This is the upstream model's behaviour, kept as is.
+
 `mixed` therefore means that different runs have strong opposing evidence. The
 v1 API cannot reliably locate an encoding switch inside one uninterrupted
 Myanmar run; the model supplies one probability for that entire run.

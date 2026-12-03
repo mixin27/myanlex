@@ -33,6 +33,113 @@ export const corpusRegistry = [
   suite,
 }));
 
+/**
+ * Held-out evaluation sets: gold segmentations scored by boundary precision,
+ * recall and F1, kept apart from the regression corpus (whose cases must all
+ * pass). Each entry names the evaluator `scripts/nlp-evaluate.ts` runs. Word
+ * segmentation (E2) registers the first one.
+ */
+export const evaluationRegistry = [];
+
+/**
+ * Internal boundaries of a segmentation: the code-point offsets where one
+ * segment ends and the next starts (never 0 or the text's length).
+ */
+export function spansToBoundaries(spans) {
+  const boundaries = new Set();
+  const end = spans.reduce((last, span) => Math.max(last, span.end), 0);
+  for (const span of spans) if (span.start > 0) boundaries.add(span.start);
+  for (const span of spans) if (span.end < end) boundaries.add(span.end);
+  return [...boundaries].sort((left, right) => left - right);
+}
+
+/** Gold boundaries of a case given as its segments' texts, in order. */
+export function segmentsToBoundaries(segments) {
+  const boundaries = [];
+  let offset = 0;
+  for (const [index, segment] of segments.entries()) {
+    offset += [...segment].length;
+    if (index < segments.length - 1) boundaries.push(offset);
+  }
+  return boundaries;
+}
+
+/**
+ * Micro-averaged boundary scores over all cases. Empty denominators count as
+ * perfect (nothing to find, or nothing wrongly proposed); F1 is 0 when both
+ * precision and recall are 0.
+ */
+export function boundaryScores(cases) {
+  let truePositives = 0;
+  let falsePositives = 0;
+  let falseNegatives = 0;
+  for (const { gold, predicted } of cases) {
+    const expected = new Set(gold);
+    const proposed = new Set(predicted);
+    for (const boundary of proposed)
+      if (expected.has(boundary)) truePositives += 1;
+      else falsePositives += 1;
+    for (const boundary of expected)
+      if (!proposed.has(boundary)) falseNegatives += 1;
+  }
+  const ratio = (part, whole) => (whole === 0 ? 1 : part / whole);
+  const precision = ratio(truePositives, truePositives + falsePositives);
+  const recall = ratio(truePositives, truePositives + falseNegatives);
+  const f1 =
+    precision + recall === 0
+      ? 0
+      : (2 * precision * recall) / (precision + recall);
+  const round = (value) => Math.round(value * 10_000) / 10_000;
+  return {
+    cases: cases.length,
+    truePositives,
+    falsePositives,
+    falseNegatives,
+    precision: round(precision),
+    recall: round(recall),
+    f1: round(f1),
+  };
+}
+
+/**
+ * Scores each evaluation set from its predictions and compares F1 with the
+ * baseline's: a drop is a regression. `predictions[path]` holds, per case in
+ * order, the predicted internal boundaries.
+ */
+export function scoreEvaluations({ evaluations, predictions, baseline }) {
+  return evaluations.map(({ path, feature, evaluator, sha256, data }) => {
+    const issues = metadataIssues(data);
+    const predicted = predictions[path];
+    if (!Array.isArray(predicted) || predicted.length !== data.cases?.length)
+      issues.push('Missing or incomplete predictions');
+    const scores = boundaryScores(
+      (data.cases ?? []).map((sample, index) => ({
+        gold: segmentsToBoundaries(sample.segments ?? []),
+        predicted: predicted?.[index] ?? [],
+      })),
+    );
+    const previous = baseline?.find((item) => item.path === path) ?? null;
+    return {
+      path,
+      feature,
+      evaluator,
+      sha256,
+      profile: data.profile ?? null,
+      license: data.license,
+      sources: sourcesOf(data),
+      reviewStatus: data.review_status,
+      scores,
+      baselineF1: previous?.scores?.f1 ?? null,
+      // Only comparable when the gold data is unchanged.
+      regressed:
+        previous !== null &&
+        previous.sha256 === sha256 &&
+        scores.f1 < previous.scores.f1,
+      issues,
+    };
+  });
+}
+
 export const hash = (value) => createHash('sha256').update(value).digest('hex');
 const nonempty = (value) =>
   typeof value === 'string' && value.trim().length > 0;
@@ -97,6 +204,7 @@ export function analyzeQuality({
   runnerPassed,
   baseline = null,
   inventoryIssues = [],
+  evaluations = [],
 }) {
   const suites = results.testResults ?? [];
   const cases = [];
@@ -184,9 +292,11 @@ export function analyzeQuality({
       totals.failed === 0 &&
       totals.unverified === 0 &&
       summaries.every((item) => !item.issues.length) &&
+      evaluations.every((item) => !item.issues.length && !item.regressed) &&
       !inventoryIssues.length &&
       !nonPassingTests.length,
     inventoryIssues,
+    evaluations,
     totals,
     datasets: summaries,
     cases,
@@ -224,9 +334,32 @@ export function renderMarkdown(report) {
       `  - SHA-256: ${item.sha256}`,
     ]),
     '',
+    '## Evaluation sets',
+    '',
+    ...(report.evaluations?.length
+      ? [
+          'Held-out gold segmentations, scored by boundary precision, recall and F1 (code-point offsets). Scores describe agreement with this data only.',
+          '',
+          '| Evaluation | Cases | Precision | Recall | F1 | Baseline F1 | Review status |',
+          '| --- | ---: | ---: | ---: | ---: | ---: | --- |',
+          ...report.evaluations.map(
+            (item) =>
+              `| ${item.path} (${item.evaluator}) | ${item.scores.cases} | ${item.scores.precision} | ${item.scores.recall} | ${item.scores.f1} | ${item.baselineF1 ?? '—'}${item.regressed ? ' (regressed)' : ''} | ${item.reviewStatus} |`,
+          ),
+        ]
+      : ['No evaluation sets are registered yet.']),
+    '',
     '## Gate issues',
     '',
     ...report.inventoryIssues.map((issue) => `- ${issue}`),
+    ...(report.evaluations ?? []).flatMap((item) => [
+      ...item.issues.map((issue) => `- ${item.path}: ${issue}`),
+      ...(item.regressed
+        ? [
+            `- ${item.path}: F1 fell from ${item.baselineF1} to ${item.scores.f1}`,
+          ]
+        : []),
+    ]),
     ...report.datasets.flatMap((item) =>
       item.issues.map((issue) => `- ${item.path}: ${issue}`),
     ),
