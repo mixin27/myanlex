@@ -1,0 +1,62 @@
+---
+title: Word segmentation
+description: Statistical Burmese word segmentation with code-point spans.
+---
+
+`POST /v1/segment` splits Burmese text into words under
+`burmese-words-myword-v1`.
+
+```json
+{ "text": "ကျွန်တော်ကျောင်းသွားသည်။" }
+```
+
+```json
+{
+  "input": "ကျွန်တော်ကျောင်းသွားသည်။",
+  "profile": "burmese-words-myword-v1",
+  "words": [
+    {
+      "kind": "word",
+      "text": "ကျွန်တော်",
+      "start": 0,
+      "end": 9,
+      "syllables": 2
+    },
+    {
+      "kind": "word",
+      "text": "ကျောင်း",
+      "start": 9,
+      "end": 16,
+      "syllables": 1
+    },
+    { "kind": "word", "text": "သွား", "start": 16, "end": 20, "syllables": 1 },
+    { "kind": "word", "text": "သည်", "start": 20, "end": 23, "syllables": 1 },
+    {
+      "kind": "punctuation",
+      "text": "။",
+      "start": 23,
+      "end": 24,
+      "syllables": 0
+    }
+  ]
+}
+```
+
+Burmese is written without spaces between words, so this is a statistical choice
+among possible splits, based on the word frequencies of the myWord dictionaries
+(MIT, built from a hand-segmented 12-million-word corpus). It follows their
+conventions: particles and verb markers are usually separate words. The same
+input always gives the same split.
+
+- `word` is one or more syllables found together in the dictionary;
+  `unknown_word` is a single syllable it doesn't list.
+- Numbers, Latin words, punctuation, whitespace, emoji, unsupported Myanmar text
+  and other text pass through with their
+  [tokenization](/docs/language/tokenization) kinds, and a word never spans
+  them.
+- Joining every `text` reconstructs the input. Spans are
+  [code points](/docs/language/offsets).
+
+The split is not a claim about meaning, names or spelling, and conventions
+differ: other tools and people may split the same text differently. Convert
+Zawgyi text and normalize first if you need to; segmentation does neither.

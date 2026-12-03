@@ -126,6 +126,17 @@ final class MyanLex {
     TokenizationResult.fromJson,
     cancellation,
   );
+
+  /// Burmese word segmentation (POST /v1/segment).
+  Future<WordSegmentationResult> segment({
+    required String text,
+    CancellationToken? cancellation,
+  }) => _request(
+    'segment',
+    {'text': text},
+    WordSegmentationResult.fromJson,
+    cancellation,
+  );
   Future<BatchResult<SyllabificationResult>> batchSyllabify({
     required List<BatchItem> items,
     CancellationToken? cancellation,

@@ -1,0 +1,1518 @@
+{
+  "$schema": "../schema/evaluation-segmentation.schema.json",
+  "schema_version": 1,
+  "unicode_version": "17.0.0",
+  "profile": "burmese-words-myword-v1",
+  "unit": "word",
+  "description": "Draft held-out evaluation set for Burmese word segmentation: everyday sentences with a gold split into words.",
+  "license": "MIT",
+  "sources": [
+    "https://github.com/mixin27/myanlex/blob/main/docs/linguistic/word-segmentation.md"
+  ],
+  "derivation": "Sentences and gold splits were written by the project (not a native speaker) and are not taken from any corpus. Convention: particles, verb markers and grammatical phrases are separate words; lexical compound nouns and two-syllable lexical verbs are one word, matching the myWord dictionary where it lists them. The gold was fixed only by that rule, never to match a segmenter's output. Not reviewed by a Burmese linguist; replace or review before treating scores as accuracy.",
+  "review_status": "draft",
+  "cases": [
+    {
+      "id": "s001",
+      "text": "ကျွန်တော်မနက်ဖြန်ရန်ကုန်ကိုသွားမယ်",
+      "segments": ["ကျွန်တော်", "မနက်ဖြန်", "ရန်ကုန်", "ကို", "သွား", "မယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s002",
+      "text": "သူကဆရာဝန်တစ်ယောက်ဖြစ်တယ်",
+      "segments": ["သူ", "က", "ဆရာဝန်", "တစ်", "ယောက်", "ဖြစ်", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s003",
+      "text": "ဒီစာအုပ်ကိုဘယ်မှာဝယ်ခဲ့လဲ",
+      "segments": ["ဒီ", "စာအုပ်", "ကို", "ဘယ်", "မှာ", "ဝယ်", "ခဲ့", "လဲ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s004",
+      "text": "မိုးရွာနေလို့အပြင်မထွက်ဘူး",
+      "segments": ["မိုး", "ရွာ", "နေ", "လို့", "အပြင်", "မ", "ထွက်", "ဘူး"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s005",
+      "text": "ကလေးတွေကျောင်းကိုလမ်းလျှောက်ပြီးသွားကြတယ်",
+      "segments": [
+        "ကလေး",
+        "တွေ",
+        "ကျောင်း",
+        "ကို",
+        "လမ်းလျှောက်",
+        "ပြီး",
+        "သွား",
+        "ကြ",
+        "တယ်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s006",
+      "text": "ကျွန်မထမင်းစားပြီးပြီ",
+      "segments": ["ကျွန်မ", "ထမင်း", "စား", "ပြီး", "ပြီ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s007",
+      "text": "အမေကဈေးကိုသွားနေတယ်",
+      "segments": ["အမေ", "က", "ဈေး", "ကို", "သွား", "နေ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s008",
+      "text": "ဒီနေ့ရာသီဥတုအရမ်းပူတယ်",
+      "segments": ["ဒီ", "နေ့", "ရာသီဥတု", "အရမ်း", "ပူ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s009",
+      "text": "သူတို့မနေ့ကမန္တလေးကိုရောက်ခဲ့ကြတယ်",
+      "segments": [
+        "သူ",
+        "တို့",
+        "မနေ့က",
+        "မန္တလေး",
+        "ကို",
+        "ရောက်",
+        "ခဲ့",
+        "ကြ",
+        "တယ်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s010",
+      "text": "ကော်ဖီတစ်ခွက်သောက်ချင်တယ်",
+      "segments": ["ကော်ဖီ", "တစ်", "ခွက်", "သောက်", "ချင်", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s011",
+      "text": "ဒီအိမ်ကအရမ်းကြီးတယ်",
+      "segments": ["ဒီ", "အိမ်", "က", "အရမ်း", "ကြီး", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s012",
+      "text": "ကျွန်တော်အင်္ဂလိပ်စာလေ့လာနေတယ်",
+      "segments": ["ကျွန်တော်", "အင်္ဂလိပ်", "စာ", "လေ့လာ", "နေ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s013",
+      "text": "သူ့အဖေကလယ်သမားဖြစ်တယ်",
+      "segments": ["သူ့", "အဖေ", "က", "လယ်သမား", "ဖြစ်", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s014",
+      "text": "ကားကလမ်းပေါ်မှာရပ်နေတယ်",
+      "segments": ["ကား", "က", "လမ်း", "ပေါ်", "မှာ", "ရပ်", "နေ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s015",
+      "text": "ညီမလေးကပန်းချီဆွဲတာဝါသနာပါတယ်",
+      "segments": ["ညီမလေး", "က", "ပန်းချီ", "ဆွဲ", "တာ", "ဝါသနာ", "ပါ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s016",
+      "text": "ဆေးရုံကဒီနားမှာပဲရှိတယ်",
+      "segments": ["ဆေးရုံ", "က", "ဒီ", "နား", "မှာ", "ပဲ", "ရှိ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s017",
+      "text": "ကျွန်တော်တို့အတူတူအလုပ်လုပ်ကြမယ်",
+      "segments": ["ကျွန်တော်", "တို့", "အတူတူ", "အလုပ်", "လုပ်", "ကြ", "မယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s018",
+      "text": "ဒီသတင်းကိုဘယ်သူပြောခဲ့တာလဲ",
+      "segments": ["ဒီ", "သတင်း", "ကို", "ဘယ်သူ", "ပြော", "ခဲ့", "တာ", "လဲ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s019",
+      "text": "ဖုန်းဘက်ထရီကုန်သွားပြီ",
+      "segments": ["ဖုန်း", "ဘက်ထရီ", "ကုန်", "သွား", "ပြီ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s020",
+      "text": "အစိုးရကစီမံကိန်းအသစ်ကိုကြေညာခဲ့သည်",
+      "segments": [
+        "အစိုးရ",
+        "က",
+        "စီမံကိန်း",
+        "အသစ်",
+        "ကို",
+        "ကြေညာ",
+        "ခဲ့",
+        "သည်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s021",
+      "text": "ကျောင်းသားများစာမေးပွဲဖြေဆိုနေကြသည်",
+      "segments": [
+        "ကျောင်းသား",
+        "များ",
+        "စာမေးပွဲ",
+        "ဖြေဆို",
+        "နေ",
+        "ကြ",
+        "သည်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s022",
+      "text": "မြန်မာနိုင်ငံတွင်ပြည်နယ်နှင့်တိုင်းဒေသကြီးများရှိသည်",
+      "segments": [
+        "မြန်မာ",
+        "နိုင်ငံ",
+        "တွင်",
+        "ပြည်နယ်",
+        "နှင့်",
+        "တိုင်းဒေသကြီး",
+        "များ",
+        "ရှိ",
+        "သည်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s023",
+      "text": "ရန်ကုန်မြို့သည်စီးပွားရေးမြို့တော်ဖြစ်သည်",
+      "segments": [
+        "ရန်ကုန်",
+        "မြို့",
+        "သည်",
+        "စီးပွားရေး",
+        "မြို့တော်",
+        "ဖြစ်",
+        "သည်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s024",
+      "text": "လယ်သမားများစပါးစိုက်ပျိုးကြသည်",
+      "segments": ["လယ်သမား", "များ", "စပါး", "စိုက်ပျိုး", "ကြ", "သည်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s025",
+      "text": "သူသည်နံနက်တိုင်းကိုယ်လက်လှုပ်ရှားမှုပြုလုပ်သည်",
+      "segments": [
+        "သူ",
+        "သည်",
+        "နံနက်",
+        "တိုင်း",
+        "ကိုယ်လက်",
+        "လှုပ်ရှား",
+        "မှု",
+        "ပြုလုပ်",
+        "သည်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s026",
+      "text": "ဆရာကကျောင်းသားတွေကိုစာသင်ပေးတယ်",
+      "segments": [
+        "ဆရာ",
+        "က",
+        "ကျောင်းသား",
+        "တွေ",
+        "ကို",
+        "စာ",
+        "သင်",
+        "ပေး",
+        "တယ်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s027",
+      "text": "ငါမင်းကိုချစ်တယ်",
+      "segments": ["ငါ", "မင်း", "ကို", "ချစ်", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s028",
+      "text": "ဒီဟင်းကစပ်လွန်းတယ်",
+      "segments": ["ဒီ", "ဟင်း", "က", "စပ်", "လွန်း", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s029",
+      "text": "သူဘာလုပ်နေလဲဆိုတာကျွန်တော်မသိဘူး",
+      "segments": [
+        "သူ",
+        "ဘာ",
+        "လုပ်",
+        "နေ",
+        "လဲ",
+        "ဆို",
+        "တာ",
+        "ကျွန်တော်",
+        "မ",
+        "သိ",
+        "ဘူး"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s030",
+      "text": "မီးပျက်နေလို့ဖယောင်းတိုင်ထွန်းထားတယ်",
+      "segments": [
+        "မီး",
+        "ပျက်",
+        "နေ",
+        "လို့",
+        "ဖယောင်းတိုင်",
+        "ထွန်း",
+        "ထား",
+        "တယ်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s031",
+      "text": "ကျွန်တော်တို့ရွာမှာဘုရားတစ်ဆူရှိတယ်",
+      "segments": [
+        "ကျွန်တော်",
+        "တို့",
+        "ရွာ",
+        "မှာ",
+        "ဘုရား",
+        "တစ်",
+        "ဆူ",
+        "ရှိ",
+        "တယ်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s032",
+      "text": "သူကဘောလုံးကစားတာတော်တယ်",
+      "segments": ["သူ", "က", "ဘောလုံး", "ကစား", "တာ", "တော်", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s033",
+      "text": "အားကစားပြိုင်ပွဲကိုနောက်လမှာကျင်းပမည်",
+      "segments": [
+        "အားကစား",
+        "ပြိုင်ပွဲ",
+        "ကို",
+        "နောက်",
+        "လ",
+        "မှာ",
+        "ကျင်းပ",
+        "မည်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s034",
+      "text": "ဆေးဝါးများကိုကလေးများလက်လှမ်းမမီသောနေရာတွင်ထားပါ",
+      "segments": [
+        "ဆေးဝါး",
+        "များ",
+        "ကို",
+        "ကလေး",
+        "များ",
+        "လက်လှမ်း",
+        "မ",
+        "မီ",
+        "သော",
+        "နေရာ",
+        "တွင်",
+        "ထား",
+        "ပါ"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s035",
+      "text": "ရေများများသောက်ပါ",
+      "segments": ["ရေ", "များများ", "သောက်", "ပါ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s036",
+      "text": "ခရီးသွားများပုဂံကိုလာရောက်လည်ပတ်ကြသည်",
+      "segments": [
+        "ခရီးသွား",
+        "များ",
+        "ပုဂံ",
+        "ကို",
+        "လာရောက်",
+        "လည်ပတ်",
+        "ကြ",
+        "သည်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s037",
+      "text": "ညနေခြောက်နာရီမှာတွေ့ကြမယ်",
+      "segments": ["ညနေ", "ခြောက်", "နာရီ", "မှာ", "တွေ့", "ကြ", "မယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s038",
+      "text": "ဒီကွန်ပျူတာကအရမ်းနှေးတယ်",
+      "segments": ["ဒီ", "ကွန်ပျူတာ", "က", "အရမ်း", "နှေး", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s039",
+      "text": "အင်တာနက်လိုင်းမကောင်းဘူး",
+      "segments": ["အင်တာနက်", "လိုင်း", "မ", "ကောင်း", "ဘူး"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s040",
+      "text": "သူကဆော့ဖ်ဝဲအင်ဂျင်နီယာတစ်ယောက်ပါ",
+      "segments": ["သူ", "က", "ဆော့ဖ်ဝဲ", "အင်ဂျင်နီယာ", "တစ်", "ယောက်", "ပါ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s041",
+      "text": "စာရေးဆရာကဝတ္ထုအသစ်တစ်အုပ်ထုတ်ဝေခဲ့သည်",
+      "segments": [
+        "စာရေးဆရာ",
+        "က",
+        "ဝတ္ထု",
+        "အသစ်",
+        "တစ်",
+        "အုပ်",
+        "ထုတ်ဝေ",
+        "ခဲ့",
+        "သည်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s042",
+      "text": "ပန်းတွေကလှလိုက်တာ",
+      "segments": ["ပန်း", "တွေ", "က", "လှ", "လိုက်", "တာ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s043",
+      "text": "ကျွန်တော်ရေချိုးပြီးမှထွက်မယ်",
+      "segments": ["ကျွန်တော်", "ရေချိုး", "ပြီး", "မှ", "ထွက်", "မယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s044",
+      "text": "သူဆေးသောက်ဖို့မေ့သွားတယ်",
+      "segments": ["သူ", "ဆေး", "သောက်", "ဖို့", "မေ့", "သွား", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s045",
+      "text": "ဈေးထဲမှာငါးနဲ့အသားရောင်းတယ်",
+      "segments": ["ဈေး", "ထဲ", "မှာ", "ငါး", "နဲ့", "အသား", "ရောင်း", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s046",
+      "text": "မုန့်ဟင်းခါးကမြန်မာအစားအစာတစ်မျိုးဖြစ်တယ်",
+      "segments": [
+        "မုန့်ဟင်းခါး",
+        "က",
+        "မြန်မာ",
+        "အစားအစာ",
+        "တစ်",
+        "မျိုး",
+        "ဖြစ်",
+        "တယ်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s047",
+      "text": "ဒီလမ်းကမြို့ထဲကိုသွားတယ်",
+      "segments": ["ဒီ", "လမ်း", "က", "မြို့ထဲ", "ကို", "သွား", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s048",
+      "text": "ဘတ်စ်ကားစောင့်နေတာကြာပြီ",
+      "segments": ["ဘတ်စ်ကား", "စောင့်", "နေ", "တာ", "ကြာ", "ပြီ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s049",
+      "text": "ကျွန်မမောင်ကစစ်သားဖြစ်တယ်",
+      "segments": ["ကျွန်မ", "မောင်", "က", "စစ်သား", "ဖြစ်", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s050",
+      "text": "သူငွေချေးခဲ့တယ်",
+      "segments": ["သူ", "ငွေ", "ချေး", "ခဲ့", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s051",
+      "text": "ဘဏ်ကဘယ်အချိန်ဖွင့်လဲ",
+      "segments": ["ဘဏ်", "က", "ဘယ်", "အချိန်", "ဖွင့်", "လဲ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s052",
+      "text": "ဒီအပတ်ကျွန်တော်အလုပ်များတယ်",
+      "segments": ["ဒီ", "အပတ်", "ကျွန်တော်", "အလုပ်", "များ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s053",
+      "text": "ကလေးကအိပ်ပျော်နေပြီ",
+      "segments": ["ကလေး", "က", "အိပ်ပျော်", "နေ", "ပြီ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s054",
+      "text": "ကြောင်ကကြွက်ကိုလိုက်ဖမ်းတယ်",
+      "segments": ["ကြောင်", "က", "ကြွက်", "ကို", "လိုက်", "ဖမ်း", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s055",
+      "text": "ခွေးကအိမ်ကိုစောင့်တယ်",
+      "segments": ["ခွေး", "က", "အိမ်", "ကို", "စောင့်", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s056",
+      "text": "ကျွန်တော်ရဲ့အခန်းကတတိယထပ်မှာရှိတယ်",
+      "segments": [
+        "ကျွန်တော်",
+        "ရဲ့",
+        "အခန်း",
+        "က",
+        "တတိယ",
+        "ထပ်",
+        "မှာ",
+        "ရှိ",
+        "တယ်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s057",
+      "text": "ဆရာမကစာမေးတယ်",
+      "segments": ["ဆရာမ", "က", "စာ", "မေး", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s058",
+      "text": "ဒီမေးခွန်းကခက်တယ်",
+      "segments": ["ဒီ", "မေးခွန်း", "က", "ခက်", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s059",
+      "text": "အဖြေကိုစဉ်းစားကြည့်ပါ",
+      "segments": ["အဖြေ", "ကို", "စဉ်းစား", "ကြည့်", "ပါ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s060",
+      "text": "သူကသီချင်းဆိုတာကောင်းတယ်",
+      "segments": ["သူ", "က", "သီချင်း", "ဆို", "တာ", "ကောင်း", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s061",
+      "text": "ရုပ်ရှင်ကြည့်ဖို့လက်မှတ်ဝယ်ထားတယ်",
+      "segments": ["ရုပ်ရှင်", "ကြည့်", "ဖို့", "လက်မှတ်", "ဝယ်", "ထား", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s062",
+      "text": "ဒီကျောင်းမှာကျောင်းသားနှစ်ထောင်ရှိတယ်",
+      "segments": [
+        "ဒီ",
+        "ကျောင်း",
+        "မှာ",
+        "ကျောင်းသား",
+        "နှစ်ထောင်",
+        "ရှိ",
+        "တယ်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s063",
+      "text": "သူဆင်းရဲပေမယ့်ရိုးသားတယ်",
+      "segments": ["သူ", "ဆင်းရဲ", "ပေမယ့်", "ရိုးသား", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s064",
+      "text": "နိုင်ငံခြားကိုပညာသင်သွားချင်တယ်",
+      "segments": ["နိုင်ငံခြား", "ကို", "ပညာ", "သင်", "သွား", "ချင်", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s065",
+      "text": "ကျန်းမာရေးကအရေးကြီးဆုံးပဲ",
+      "segments": ["ကျန်းမာရေး", "က", "အရေးကြီး", "ဆုံး", "ပဲ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s066",
+      "text": "လေ့ကျင့်ခန်းပုံမှန်လုပ်ပါ",
+      "segments": ["လေ့ကျင့်ခန်း", "ပုံမှန်", "လုပ်", "ပါ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s067",
+      "text": "အသီးအရွက်များများစားပါ",
+      "segments": ["အသီးအရွက်", "များများ", "စား", "ပါ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s068",
+      "text": "ညတိုင်းဆယ်နာရီမှာအိပ်တယ်",
+      "segments": ["ညတိုင်း", "ဆယ်", "နာရီ", "မှာ", "အိပ်", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s069",
+      "text": "ကျွန်တော်အိပ်မက်ဆိုးမက်ခဲ့တယ်",
+      "segments": ["ကျွန်တော်", "အိပ်မက်", "ဆိုး", "မက်", "ခဲ့", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s070",
+      "text": "သူငိုနေတာဘာဖြစ်လို့လဲ",
+      "segments": ["သူ", "ငို", "နေ", "တာ", "ဘာ", "ဖြစ်", "လို့", "လဲ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s071",
+      "text": "ကျေးဇူးပြုပြီးတံခါးပိတ်ပေးပါ",
+      "segments": ["ကျေးဇူး", "ပြု", "ပြီး", "တံခါး", "ပိတ်", "ပေး", "ပါ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s072",
+      "text": "ပြတင်းပေါက်ကိုဖွင့်ထားပါ",
+      "segments": ["ပြတင်းပေါက်", "ကို", "ဖွင့်", "ထား", "ပါ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s073",
+      "text": "အေးဆေးပြောပါ",
+      "segments": ["အေးဆေး", "ပြော", "ပါ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s074",
+      "text": "မြန်မြန်လာခဲ့ပါ",
+      "segments": ["မြန်မြန်", "လာ", "ခဲ့", "ပါ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s075",
+      "text": "ဒီပစ္စည်းဈေးဘယ်လောက်လဲ",
+      "segments": ["ဒီ", "ပစ္စည်း", "ဈေး", "ဘယ်လောက်", "လဲ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s076",
+      "text": "ဈေးလျှော့ပေးပါဦး",
+      "segments": ["ဈေး", "လျှော့", "ပေး", "ပါ", "ဦး"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s077",
+      "text": "ငွေသားနဲ့ပဲပေးရမလား",
+      "segments": ["ငွေသား", "နဲ့", "ပဲ", "ပေး", "ရ", "မလား"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s078",
+      "text": "ဒီဆိုင်ကညနက်တဲ့အထိဖွင့်တယ်",
+      "segments": [
+        "ဒီ",
+        "ဆိုင်",
+        "က",
+        "ည",
+        "နက်",
+        "တဲ့",
+        "အထိ",
+        "ဖွင့်",
+        "တယ်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s079",
+      "text": "ကျွန်တော်ဗိုက်ဆာနေပြီ",
+      "segments": ["ကျွန်တော်", "ဗိုက်", "ဆာ", "နေ", "ပြီ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s080",
+      "text": "ထမင်းဆိုင်ကိုသွားကြရအောင်",
+      "segments": ["ထမင်း", "ဆိုင်", "ကို", "သွား", "ကြ", "ရအောင်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s081",
+      "text": "ဒီဟင်းချိုတယ်",
+      "segments": ["ဒီ", "ဟင်း", "ချို", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s082",
+      "text": "လက်ဖက်ရည်ဆိုင်မှာသူငယ်ချင်းတွေနဲ့တွေ့တယ်",
+      "segments": [
+        "လက်ဖက်ရည်",
+        "ဆိုင်",
+        "မှာ",
+        "သူငယ်ချင်း",
+        "တွေ",
+        "နဲ့",
+        "တွေ့",
+        "တယ်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s083",
+      "text": "သူကမြန်မာစာကိုကောင်းကောင်းရေးတတ်တယ်",
+      "segments": [
+        "သူ",
+        "က",
+        "မြန်မာ",
+        "စာ",
+        "ကို",
+        "ကောင်းကောင်း",
+        "ရေး",
+        "တတ်",
+        "တယ်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s084",
+      "text": "စာကြည့်တိုက်မှာစာအုပ်ငှားလို့ရတယ်",
+      "segments": ["စာကြည့်တိုက်", "မှာ", "စာအုပ်", "ငှား", "လို့", "ရ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s085",
+      "text": "သတင်းစာဖတ်နေတယ်",
+      "segments": ["သတင်းစာ", "ဖတ်", "နေ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s086",
+      "text": "ရေဒီယိုကသီချင်းဖွင့်ထားတယ်",
+      "segments": ["ရေဒီယို", "က", "သီချင်း", "ဖွင့်", "ထား", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s087",
+      "text": "တီဗွီပိတ်လိုက်ပါ",
+      "segments": ["တီဗွီ", "ပိတ်", "လိုက်", "ပါ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s088",
+      "text": "သူကကျောင်းဆရာအဖြစ်အလုပ်လုပ်ခဲ့တယ်",
+      "segments": [
+        "သူ",
+        "က",
+        "ကျောင်းဆရာ",
+        "အဖြစ်",
+        "အလုပ်",
+        "လုပ်",
+        "ခဲ့",
+        "တယ်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s089",
+      "text": "အလုပ်ရှာနေတာကြာပြီ",
+      "segments": ["အလုပ်", "ရှာ", "နေ", "တာ", "ကြာ", "ပြီ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s090",
+      "text": "လစာနည်းတယ်",
+      "segments": ["လစာ", "နည်း", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s091",
+      "text": "သူအလုပ်ထွက်လိုက်ပြီ",
+      "segments": ["သူ", "အလုပ်", "ထွက်", "လိုက်", "ပြီ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s092",
+      "text": "စီးပွားရေးအခြေအနေမကောင်းဘူး",
+      "segments": ["စီးပွားရေး", "အခြေအနေ", "မ", "ကောင်း", "ဘူး"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s093",
+      "text": "ဆန်ဈေးတက်လာတယ်",
+      "segments": ["ဆန်", "ဈေး", "တက်", "လာ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s094",
+      "text": "ရေနံဈေးကျသွားတယ်",
+      "segments": ["ရေနံ", "ဈေး", "ကျ", "သွား", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s095",
+      "text": "လျှပ်စစ်မီးဖြတ်တောက်မှုများရှိသည်",
+      "segments": ["လျှပ်စစ်", "မီး", "ဖြတ်တောက်", "မှု", "များ", "ရှိ", "သည်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s096",
+      "text": "မြို့နယ်အုပ်ချုပ်ရေးမှူးကရုံးဖွင့်ပွဲကိုတက်ရောက်ခဲ့သည်",
+      "segments": [
+        "မြို့နယ်",
+        "အုပ်ချုပ်ရေး",
+        "မှူး",
+        "က",
+        "ရုံး",
+        "ဖွင့်",
+        "ပွဲ",
+        "ကို",
+        "တက်ရောက်",
+        "ခဲ့",
+        "သည်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s097",
+      "text": "ဝန်ကြီးကသတင်းစာရှင်းလင်းပွဲပြုလုပ်ခဲ့သည်",
+      "segments": [
+        "ဝန်ကြီး",
+        "က",
+        "သတင်းစာ",
+        "ရှင်းလင်း",
+        "ပွဲ",
+        "ပြုလုပ်",
+        "ခဲ့",
+        "သည်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s098",
+      "text": "လွှတ်တော်တွင်ဥပဒေကြမ်းကိုဆွေးနွေးခဲ့သည်",
+      "segments": [
+        "လွှတ်တော်",
+        "တွင်",
+        "ဥပဒေ",
+        "ကြမ်း",
+        "ကို",
+        "ဆွေးနွေး",
+        "ခဲ့",
+        "သည်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s099",
+      "text": "ရွေးကောက်ပွဲကိုနှစ်ကုန်တွင်ကျင်းပမည်",
+      "segments": [
+        "ရွေးကောက်ပွဲ",
+        "ကို",
+        "နှစ်",
+        "ကုန်",
+        "တွင်",
+        "ကျင်းပ",
+        "မည်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s100",
+      "text": "ပြည်သူများမဲပေးကြသည်",
+      "segments": ["ပြည်သူ", "များ", "မဲ", "ပေး", "ကြ", "သည်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s101",
+      "text": "မြစ်ရေတက်လာသဖြင့်ရွာများရေလွှမ်းခဲ့သည်",
+      "segments": [
+        "မြစ်",
+        "ရေ",
+        "တက်",
+        "လာ",
+        "သဖြင့်",
+        "ရွာ",
+        "များ",
+        "ရေ",
+        "လွှမ်း",
+        "ခဲ့",
+        "သည်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s102",
+      "text": "ငလျင်လှုပ်ခဲ့သည်",
+      "segments": ["ငလျင်", "လှုပ်", "ခဲ့", "သည်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s103",
+      "text": "မုန်တိုင်းတိုက်ခတ်နိုင်သည်",
+      "segments": ["မုန်တိုင်း", "တိုက်", "ခတ်", "နိုင်", "သည်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s104",
+      "text": "ဆောင်းရာသီတွင်အေးသည်",
+      "segments": ["ဆောင်း", "ရာသီ", "တွင်", "အေး", "သည်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s105",
+      "text": "နွေရာသီတွင်ပူသည်",
+      "segments": ["နွေ", "ရာသီ", "တွင်", "ပူ", "သည်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s106",
+      "text": "မိုးရာသီတွင်မိုးများသည်",
+      "segments": ["မိုး", "ရာသီ", "တွင်", "မိုး", "များ", "သည်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s107",
+      "text": "တောင်ပေါ်ဒေသများတွင်ရေခဲမှတ်အထိအေးနိုင်သည်",
+      "segments": [
+        "တောင်ပေါ်",
+        "ဒေသ",
+        "များ",
+        "တွင်",
+        "ရေခဲ",
+        "မှတ်",
+        "အထိ",
+        "အေး",
+        "နိုင်",
+        "သည်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s108",
+      "text": "ကမ်းခြေမှာလေညင်းခံရင်းအနားယူတယ်",
+      "segments": [
+        "ကမ်းခြေ",
+        "မှာ",
+        "လေ",
+        "ညင်း",
+        "ခံ",
+        "ရင်း",
+        "အနား",
+        "ယူ",
+        "တယ်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s109",
+      "text": "ပင်လယ်ထဲမှာရေကူးတယ်",
+      "segments": ["ပင်လယ်", "ထဲ", "မှာ", "ရေ", "ကူး", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s110",
+      "text": "တောင်ပေါ်တက်ရတာပင်ပန်းတယ်",
+      "segments": ["တောင်", "ပေါ်", "တက်", "ရ", "တာ", "ပင်ပန်း", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s111",
+      "text": "ရထားကနောက်ကျနေတယ်",
+      "segments": ["ရထား", "က", "နောက်ကျ", "နေ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s112",
+      "text": "လေယာဉ်ကမနက်ကိုးနာရီထွက်မယ်",
+      "segments": ["လေယာဉ်", "က", "မနက်", "ကိုး", "နာရီ", "ထွက်", "မယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s113",
+      "text": "လေဆိပ်ကိုအချိန်မီရောက်အောင်သွားပါ",
+      "segments": [
+        "လေဆိပ်",
+        "ကို",
+        "အချိန်",
+        "မီ",
+        "ရောက်",
+        "အောင်",
+        "သွား",
+        "ပါ"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s114",
+      "text": "ဟိုတယ်မှာအခန်းကြိုတင်မှာထားတယ်",
+      "segments": ["ဟိုတယ်", "မှာ", "အခန်း", "ကြိုတင်", "မှာ", "ထား", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s115",
+      "text": "ခရီးဆောင်အိတ်လေးတယ်",
+      "segments": ["ခရီးဆောင်", "အိတ်", "လေး", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s116",
+      "text": "ပတ်စ်ပို့မေ့ကျန်ခဲ့တယ်",
+      "segments": ["ပတ်စ်ပို့", "မေ့", "ကျန်", "ခဲ့", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s117",
+      "text": "ဗီဇာလျှောက်ရမယ်",
+      "segments": ["ဗီဇာ", "လျှောက်", "ရ", "မယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s118",
+      "text": "ငွေလဲဖို့ဘဏ်ကိုသွားမယ်",
+      "segments": ["ငွေ", "လဲ", "ဖို့", "ဘဏ်", "ကို", "သွား", "မယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s119",
+      "text": "ကျောင်းပိတ်ရက်မှာဘာလုပ်မလဲ",
+      "segments": ["ကျောင်း", "ပိတ်", "ရက်", "မှာ", "ဘာ", "လုပ်", "မလဲ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s120",
+      "text": "မွေးနေ့ပွဲကိုဖိတ်ထားတယ်",
+      "segments": ["မွေးနေ့", "ပွဲ", "ကို", "ဖိတ်", "ထား", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s121",
+      "text": "လက်ဆောင်ဘာပေးရမလဲ",
+      "segments": ["လက်ဆောင်", "ဘာ", "ပေး", "ရ", "မလဲ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s122",
+      "text": "မင်္ဂလာဆောင်ပွဲကကြီးကျယ်တယ်",
+      "segments": ["မင်္ဂလာ", "ဆောင်", "ပွဲ", "က", "ကြီးကျယ်", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s123",
+      "text": "သူတို့လက်ထပ်ပြီးပြီ",
+      "segments": ["သူ", "တို့", "လက်ထပ်", "ပြီး", "ပြီ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s124",
+      "text": "ကလေးမွေးခဲ့တယ်",
+      "segments": ["ကလေး", "မွေး", "ခဲ့", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s125",
+      "text": "အဘိုးကအသက်ကြီးပြီ",
+      "segments": ["အဘိုး", "က", "အသက်", "ကြီး", "ပြီ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s126",
+      "text": "အဖွားကဇာတ်လမ်းတွေပြောပြတယ်",
+      "segments": ["အဖွား", "က", "ဇာတ်လမ်း", "တွေ", "ပြော", "ပြ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s127",
+      "text": "မိသားစုနဲ့အတူထမင်းစားတယ်",
+      "segments": ["မိသားစု", "နဲ့", "အတူ", "ထမင်း", "စား", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s128",
+      "text": "အစ်ကိုကကားမောင်းတတ်တယ်",
+      "segments": ["အစ်ကို", "က", "ကား", "မောင်း", "တတ်", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s129",
+      "text": "အစ်မကဆရာမဖြစ်တယ်",
+      "segments": ["အစ်မ", "က", "ဆရာမ", "ဖြစ်", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s130",
+      "text": "ညီလေးကစာကြိုးစားတယ်",
+      "segments": ["ညီလေး", "က", "စာ", "ကြိုးစား", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s131",
+      "text": "သူငယ်ချင်းတွေနဲ့ဘောလုံးကန်တယ်",
+      "segments": ["သူငယ်ချင်း", "တွေ", "နဲ့", "ဘောလုံး", "ကန်", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s132",
+      "text": "ကွင်းထဲမှာလူအများကြီးရှိတယ်",
+      "segments": ["ကွင်း", "ထဲ", "မှာ", "လူ", "အများ", "ကြီး", "ရှိ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s133",
+      "text": "အသင်းကပြိုင်ပွဲမှာနိုင်ခဲ့တယ်",
+      "segments": ["အသင်း", "က", "ပြိုင်ပွဲ", "မှာ", "နိုင်", "ခဲ့", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s134",
+      "text": "ရုံးမှာအစည်းအဝေးရှိတယ်",
+      "segments": ["ရုံး", "မှာ", "အစည်းအဝေး", "ရှိ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s135",
+      "text": "မန်နေဂျာကအစီရင်ခံစာတောင်းတယ်",
+      "segments": ["မန်နေဂျာ", "က", "အစီရင်ခံစာ", "တောင်း", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s136",
+      "text": "ဒီအလုပ်ကိုမနက်ဖြန်အပြီးလုပ်ရမယ်",
+      "segments": [
+        "ဒီ",
+        "အလုပ်",
+        "ကို",
+        "မနက်ဖြန်",
+        "အပြီး",
+        "လုပ်",
+        "ရ",
+        "မယ်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s137",
+      "text": "အီးမေးလ်ပို့ပေးပါ",
+      "segments": ["အီးမေးလ်", "ပို့", "ပေး", "ပါ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s138",
+      "text": "စက်ပျက်နေတယ်",
+      "segments": ["စက်", "ပျက်", "နေ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s139",
+      "text": "ပြင်ဖို့လူခေါ်ရမယ်",
+      "segments": ["ပြင်", "ဖို့", "လူ", "ခေါ်", "ရ", "မယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s140",
+      "text": "ဆော့ဖ်ဝဲကိုအဆင့်မြှင့်ပါ",
+      "segments": ["ဆော့ဖ်ဝဲ", "ကို", "အဆင့်မြှင့်", "ပါ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s141",
+      "text": "စကားဝှက်ကိုမေ့သွားတယ်",
+      "segments": ["စကားဝှက်", "ကို", "မေ့", "သွား", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s142",
+      "text": "ဖိုင်ကိုသိမ်းထားပါ",
+      "segments": ["ဖိုင်", "ကို", "သိမ်း", "ထား", "ပါ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s143",
+      "text": "ဓာတ်ပုံရိုက်ပေးပါ",
+      "segments": ["ဓာတ်ပုံ", "ရိုက်", "ပေး", "ပါ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s144",
+      "text": "ဒီဓာတ်ပုံလှတယ်",
+      "segments": ["ဒီ", "ဓာတ်ပုံ", "လှ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s145",
+      "text": "ဆေးခန်းမှာဆရာဝန်နဲ့ပြတယ်",
+      "segments": ["ဆေးခန်း", "မှာ", "ဆရာဝန်", "နဲ့", "ပြ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s146",
+      "text": "ခေါင်းကိုက်နေတယ်",
+      "segments": ["ခေါင်း", "ကိုက်", "နေ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s147",
+      "text": "ဖျားနေလို့အလုပ်မသွားနိုင်ဘူး",
+      "segments": ["ဖျား", "နေ", "လို့", "အလုပ်", "မ", "သွား", "နိုင်", "ဘူး"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s148",
+      "text": "ဆေးထိုးရမယ်",
+      "segments": ["ဆေး", "ထိုး", "ရ", "မယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s149",
+      "text": "သွားဆေးခန်းသွားရမယ်",
+      "segments": ["သွား", "ဆေးခန်း", "သွား", "ရ", "မယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s150",
+      "text": "မျက်လုံးမှုန်နေတယ်",
+      "segments": ["မျက်လုံး", "မှုန်", "နေ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s151",
+      "text": "မျက်မှန်အသစ်လုပ်ရမယ်",
+      "segments": ["မျက်မှန်", "အသစ်", "လုပ်", "ရ", "မယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s152",
+      "text": "ဆံပင်ညှပ်ချင်တယ်",
+      "segments": ["ဆံပင်", "ညှပ်", "ချင်", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s153",
+      "text": "အင်္ကျီအသစ်ဝယ်ခဲ့တယ်",
+      "segments": ["အင်္ကျီ", "အသစ်", "ဝယ်", "ခဲ့", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s154",
+      "text": "ဖိနပ်ကျဉ်းနေတယ်",
+      "segments": ["ဖိနပ်", "ကျဉ်း", "နေ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s155",
+      "text": "ထီးယူသွားပါ",
+      "segments": ["ထီး", "ယူ", "သွား", "ပါ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s156",
+      "text": "နေပူလို့ဦးထုပ်ဆောင်းပါ",
+      "segments": ["နေ", "ပူ", "လို့", "ဦးထုပ်", "ဆောင်း", "ပါ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s157",
+      "text": "ဘုရားဖူးသွားကြတယ်",
+      "segments": ["ဘုရား", "ဖူး", "သွား", "ကြ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s158",
+      "text": "ဘုန်းကြီးကျောင်းမှာဆွမ်းကပ်တယ်",
+      "segments": ["ဘုန်းကြီး", "ကျောင်း", "မှာ", "ဆွမ်း", "ကပ်", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s159",
+      "text": "သင်္ကြန်ပွဲတော်ကိုပျော်ပျော်ရွှင်ရွှင်ဆင်နွှဲကြတယ်",
+      "segments": [
+        "သင်္ကြန်",
+        "ပွဲတော်",
+        "ကို",
+        "ပျော်ပျော်ရွှင်ရွှင်",
+        "ဆင်နွှဲ",
+        "ကြ",
+        "တယ်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s160",
+      "text": "သီတင်းကျွတ်မှာမီးထွန်းကြတယ်",
+      "segments": ["သီတင်းကျွတ်", "မှာ", "မီး", "ထွန်း", "ကြ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s161",
+      "text": "နှစ်သစ်ကူးပြီ",
+      "segments": ["နှစ်သစ်", "ကူး", "ပြီ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s162",
+      "text": "ပုဂံကဘုရားတွေများတယ်",
+      "segments": ["ပုဂံ", "က", "ဘုရား", "တွေ", "များ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s163",
+      "text": "အင်းလေးကန်ကလှတယ်",
+      "segments": ["အင်းလေး", "ကန်", "က", "လှ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s164",
+      "text": "ဧရာဝတီမြစ်ကရှည်တယ်",
+      "segments": ["ဧရာဝတီ", "မြစ်", "က", "ရှည်", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s165",
+      "text": "မန္တလေးတောင်ပေါ်ကိုတက်ခဲ့တယ်",
+      "segments": ["မန္တလေး", "တောင်", "ပေါ်", "ကို", "တက်", "ခဲ့", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s166",
+      "text": "နေပြည်တော်ကမြို့တော်ဖြစ်တယ်",
+      "segments": ["နေပြည်တော်", "က", "မြို့တော်", "ဖြစ်", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s167",
+      "text": "ရှမ်းပြည်နယ်ကတောင်တွေများတယ်",
+      "segments": ["ရှမ်း", "ပြည်နယ်", "က", "တောင်", "တွေ", "များ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s168",
+      "text": "ကချင်ပြည်နယ်မှာဆီးနှင်းကျတဲ့တောင်ရှိတယ်",
+      "segments": [
+        "ကချင်",
+        "ပြည်နယ်",
+        "မှာ",
+        "ဆီးနှင်း",
+        "ကျ",
+        "တဲ့",
+        "တောင်",
+        "ရှိ",
+        "တယ်"
+      ],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s169",
+      "text": "ပဲပြုတ်နဲ့နံပြားစားတယ်",
+      "segments": ["ပဲပြုတ်", "နဲ့", "နံပြား", "စား", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s170",
+      "text": "မနက်စာစားပြီးပြီလား",
+      "segments": ["မနက်စာ", "စား", "ပြီး", "ပြီ", "လား"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s171",
+      "text": "ညစာဘာချက်မလဲ",
+      "segments": ["ညစာ", "ဘာ", "ချက်", "မလဲ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s172",
+      "text": "ကြက်သားဟင်းချက်မယ်",
+      "segments": ["ကြက်သား", "ဟင်း", "ချက်", "မယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s173",
+      "text": "ငါးပိကြော်စားချင်တယ်",
+      "segments": ["ငါးပိ", "ကြော်", "စား", "ချင်", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s174",
+      "text": "လက်ဖက်သုပ်ကအရသာရှိတယ်",
+      "segments": ["လက်ဖက်", "သုပ်", "က", "အရသာ", "ရှိ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s175",
+      "text": "ရေခဲမုန့်စားကြရအောင်",
+      "segments": ["ရေခဲမုန့်", "စား", "ကြ", "ရအောင်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s176",
+      "text": "သစ်သီးဖျော်ရည်သောက်မယ်",
+      "segments": ["သစ်သီး", "ဖျော်ရည်", "သောက်", "မယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s177",
+      "text": "ပန်းသီးချိုတယ်",
+      "segments": ["ပန်းသီး", "ချို", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s178",
+      "text": "သရက်သီးရာသီရောက်ပြီ",
+      "segments": ["သရက်သီး", "ရာသီ", "ရောက်", "ပြီ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s179",
+      "text": "ဒူးရင်းသီးနံတယ်",
+      "segments": ["ဒူးရင်း", "သီး", "နံ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s180",
+      "text": "ကျွန်တော်ကားသင်နေတယ်",
+      "segments": ["ကျွန်တော်", "ကား", "သင်", "နေ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s181",
+      "text": "ယာဉ်မောင်းလိုင်စင်ရပြီ",
+      "segments": ["ယာဉ်မောင်း", "လိုင်စင်", "ရ", "ပြီ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s182",
+      "text": "လမ်းကြပ်နေတယ်",
+      "segments": ["လမ်း", "ကြပ်", "နေ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s183",
+      "text": "မီးပွိုင့်မှာရပ်ပါ",
+      "segments": ["မီး", "ပွိုင့်", "မှာ", "ရပ်", "ပါ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s184",
+      "text": "ဆိုင်ကယ်စီးတာသတိထားပါ",
+      "segments": ["ဆိုင်ကယ်", "စီး", "တာ", "သတိ", "ထား", "ပါ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s185",
+      "text": "ဓာတ်ဆီဆီဖြည့်ရမယ်",
+      "segments": ["ဓာတ်ဆီ", "ဆီ", "ဖြည့်", "ရ", "မယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s186",
+      "text": "သူနောက်ကျပြီးရောက်လာတယ်",
+      "segments": ["သူ", "နောက်ကျ", "ပြီး", "ရောက်", "လာ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s187",
+      "text": "စိတ်မပူပါနဲ့",
+      "segments": ["စိတ်", "မ", "ပူ", "ပါ", "နဲ့"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s188",
+      "text": "အားလုံးအဆင်ပြေမှာပါ",
+      "segments": ["အားလုံး", "အဆင်ပြေ", "မှာ", "ပါ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s189",
+      "text": "ကံကောင်းပါစေ",
+      "segments": ["ကံကောင်း", "ပါ", "စေ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s190",
+      "text": "နေကောင်းလား",
+      "segments": ["နေကောင်း", "လား"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s191",
+      "text": "ကျွန်တော်နေကောင်းပါတယ်",
+      "segments": ["ကျွန်တော်", "နေကောင်း", "ပါ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s192",
+      "text": "တွေ့ရတာဝမ်းသာပါတယ်",
+      "segments": ["တွေ့", "ရ", "တာ", "ဝမ်းသာ", "ပါ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s193",
+      "text": "နောက်မှပြန်ဆက်မယ်",
+      "segments": ["နောက်", "မှ", "ပြန်", "ဆက်", "မယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s194",
+      "text": "ခဏစောင့်ပါ",
+      "segments": ["ခဏ", "စောင့်", "ပါ"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s195",
+      "text": "ဘာမှမဖြစ်ပါဘူး",
+      "segments": ["ဘာ", "မှ", "မ", "ဖြစ်", "ပါ", "ဘူး"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s196",
+      "text": "ကျေးဇူးတင်ပါတယ်",
+      "segments": ["ကျေးဇူးတင်", "ပါ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    },
+    {
+      "id": "s197",
+      "text": "တောင်းပန်ပါတယ်",
+      "segments": ["တောင်းပန်", "ပါ", "တယ်"],
+      "basis": "Project-authored sentence and gold split (draft)."
+    }
+  ]
+}

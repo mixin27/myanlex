@@ -140,6 +140,24 @@ final class TokenizationResult {
       tokens = objects(json, 'tokens', TextToken.fromJson);
 }
 
+/// A Burmese word, an unknown syllable, or a token passed through.
+final class WordSegment extends TextSegment {
+  /// Burmese syllables in a word or unknown word; 0 otherwise.
+  final int syllables;
+  WordSegment.fromJson(super.json)
+    : syllables = json['syllables'] as int,
+      super.fromJson();
+}
+
+final class WordSegmentationResult {
+  final String input, profile;
+  final List<WordSegment> words;
+  WordSegmentationResult.fromJson(Json json)
+    : input = json['input'] as String,
+      profile = json['profile'] as String,
+      words = objects(json, 'words', WordSegment.fromJson);
+}
+
 final class HealthResult {
   final String status, version;
   HealthResult.fromJson(Json json)

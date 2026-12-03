@@ -74,6 +74,7 @@ describe('MyanLex SDK transport', () => {
         () => client.transliterate({ text: 'က', scheme: 'ala-lc-2011' }),
       ],
       ['tokenize', () => client.tokenize({ text: 'က' })],
+      ['segment', () => client.segment({ text: 'က' })],
       [
         'batch/syllabify',
         () => client.batchSyllabify({ items: [{ id: 'a', text: 'က' }] }),

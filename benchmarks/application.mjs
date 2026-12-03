@@ -6,8 +6,13 @@ import { performance } from 'node:perf_hooks';
 
 import { createApiApplication } from '../apps/api/dist/create-api-application.js';
 import { createMyanLexApplication } from '../packages/application/dist/index.js';
+import { segmentBurmeseWords } from '../packages/application/dist/words.js';
 
-const application = createMyanLexApplication();
+const application = createMyanLexApplication({
+  wordSegmenter: segmentBurmeseWords,
+});
+// Decode the word data before timing, as the API does at startup.
+segmentBurmeseWords('မြန်မာ');
 let observedResults = 0;
 
 function utf8SizedText(bytes) {
@@ -133,6 +138,7 @@ const operations = [
         .length,
   ],
   ['tokenize', (text) => application.tokenizeText({ text }).tokens.length],
+  ['segment words', (text) => application.segmentWords({ text }).words.length],
 ];
 
 for (const [operation, run, sized] of operations) {

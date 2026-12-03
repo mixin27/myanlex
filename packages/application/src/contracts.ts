@@ -1,4 +1,5 @@
 import type {
+  WordSegmentationResult,
   BurmeseOrthographyValidationResult,
   BurmeseSyllableSegment,
   MyanmarConversionEncoding,
@@ -77,6 +78,12 @@ export interface MyanLexApplication {
     request: TransliterateTextRequest,
   ): MyanmarTransliterationResult;
   tokenizeText(request: TextRequest): TextTokenizationResult;
+  /**
+   * Burmese word segmentation. Only when the application was created with a
+   * `wordSegmenter` (from `@myanlex/application/words`), which carries the
+   * word data; otherwise it throws.
+   */
+  segmentWords(request: TextRequest): WordSegmentationResult;
   batchSyllabify(
     request: BatchSyllabifyRequest,
   ): BatchResult<SyllabificationResult>;

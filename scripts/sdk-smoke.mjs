@@ -22,7 +22,7 @@ const app = await createApiApplication({
   apiKey,
   logger: false,
   quotasEnabled: false,
-  rateLimitMaxRequests: 10,
+  rateLimitMaxRequests: 11,
   rateLimitWindowMs: 60_000,
 });
 try {
@@ -49,6 +49,12 @@ try {
     'ala-lc-2011',
   );
   assert.equal((await client.tokenize({ text: 'က😀' })).tokens.at(-1).end, 2);
+  assert.deepEqual(
+    (await client.segment({ text: 'ကျောင်းသွားသည်' })).words.map(
+      ({ text }) => text,
+    ),
+    ['ကျောင်း', 'သွား', 'သည်'],
+  );
   const batch = await client.batchSyllabify({
     items: [
       { id: 'good', text: 'က' },
@@ -81,7 +87,7 @@ try {
       error.retryAfterSeconds > 0,
   );
   log(
-    'SDK smoke test passed against all nine NestJS language routes, validation and rate limiting.',
+    'SDK smoke test passed against all ten NestJS language routes, validation and rate limiting.',
   );
 } finally {
   await app.close();

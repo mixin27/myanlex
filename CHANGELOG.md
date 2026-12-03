@@ -15,6 +15,12 @@
 - Unpublished TypeScript and Dart HTTP SDKs with cancellation and typed errors.
 - Dedicated public MDX site with search, code highlighting, language tabs,
   generated OpenAPI reference, and executable request examples.
+- Burmese word segmentation (`burmese-words-myword-v1`): `POST /v1/segment`,
+  `segmentWords` in the application (`@myanlex/application/words`) and `segment`
+  in the TS, Dart and Python SDKs. Viterbi over syllables with the myWord word
+  dictionaries (MIT), 1.06 MB gzipped in a separate entry point. Scored in
+  `pnpm quality:report` against a 197-sentence draft evaluation set (F1 0.965;
+  Node's ICU 0.924 for reference).
 - Engine speed: Zawgyi↔Unicode conversion is linear instead of quadratic (100
   KiB in about 20–30 ms instead of 124–143 ms) with byte-identical output, and
   validation, transliteration and tokenization scan each input once. Benchmarks

@@ -104,7 +104,7 @@ void main() {
   );
 
   test(
-    'all nine language routes match OpenAPI and decode typed results',
+    'all ten language routes match OpenAPI and decode typed results',
     () async {
       final contract = File('../../openapi/openapi.yaml').readAsStringSync();
       final seen = <String>[];
@@ -156,6 +156,18 @@ void main() {
               'scripts': ['myanmar'],
               'tokens': [],
             },
+            '/segment': {
+              ...base,
+              'words': [
+                {
+                  'kind': 'word',
+                  'text': 'က',
+                  'start': 0,
+                  'end': 1,
+                  'syllables': 1,
+                },
+              ],
+            },
             '/batch/syllabify': {
               'results': [
                 {
@@ -191,6 +203,9 @@ void main() {
         'ka',
       );
       expect((await client.tokenize(text: 'က')).scripts, ['myanmar']);
+      final words = (await client.segment(text: 'က')).words;
+      expect(words.single.kind, 'word');
+      expect(words.single.syllables, 1);
       final batch = await client.batchSyllabify(
         items: [
           BatchItem(id: 'bad', text: '\ud800'),
@@ -201,7 +216,7 @@ void main() {
       expect(batch.results.last, isA<BatchSuccess<SyllabificationResult>>());
       expect(() => batch.results.clear(), throwsUnsupportedError);
       await client.batchTransliterate(items: [], scheme: 'ala-lc-2011');
-      expect(seen.toSet(), hasLength(9));
+      expect(seen.toSet(), hasLength(10));
       client.close();
     },
   );

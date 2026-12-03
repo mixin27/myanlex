@@ -154,6 +154,7 @@ export function preparePackages() {
         'THIRD_PARTY_NOTICES.md',
         'licenses/Apache-2.0.txt',
         'licenses/Unicode-3.0.txt',
+        'licenses/MIT-myWord.txt',
       ])
         assert.ok(
           files.includes('package/' + file),

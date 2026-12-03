@@ -15,6 +15,7 @@ import type {
   MyanmarTransliterationResult,
   NormalizationResult,
   TextTokenizationResult,
+  WordSegmentationResult,
 } from '@myanlex/types';
 
 import type {
@@ -39,6 +40,11 @@ import {
 import { validateConversionSource } from './validate-conversion-source.js';
 
 export interface MyanLexApplicationOptions {
+  /**
+   * Burmese word segmentation, from `@myanlex/application/words`. Kept out of
+   * the main entry because it carries about 1 MB (gzipped) of word data.
+   */
+  readonly wordSegmenter?: (text: string) => WordSegmentationResult;
   readonly maximumBatchItems?: number;
   readonly maximumBatchUtf8Bytes?: number;
   readonly maximumTextCodePoints?: number;
@@ -48,6 +54,8 @@ export class DefaultMyanLexApplication implements MyanLexApplication {
   readonly #maximumBatchItems: number;
   readonly #maximumBatchUtf8Bytes: number;
   readonly #maximumTextCodePoints: number;
+  readonly #wordSegmenter:
+    ((text: string) => WordSegmentationResult) | undefined;
 
   constructor(options: MyanLexApplicationOptions = {}) {
     const maximumTextCodePoints =
@@ -70,6 +78,7 @@ export class DefaultMyanLexApplication implements MyanLexApplication {
     this.#maximumTextCodePoints = maximumTextCodePoints;
     this.#maximumBatchItems = maximumBatchItems;
     this.#maximumBatchUtf8Bytes = maximumBatchUtf8Bytes;
+    this.#wordSegmenter = options.wordSegmenter;
   }
 
   detectText({ text }: TextRequest): MyanmarEncodingDetectionResult {
@@ -120,6 +129,15 @@ export class DefaultMyanLexApplication implements MyanLexApplication {
   tokenizeText({ text }: TextRequest): TextTokenizationResult {
     this.#assertText(text);
     return tokenizeText(text);
+  }
+
+  segmentWords({ text }: TextRequest): WordSegmentationResult {
+    if (!this.#wordSegmenter)
+      throw new Error(
+        'Word segmentation is not configured: pass wordSegmenter from @myanlex/application/words.',
+      );
+    this.#assertText(text);
+    return this.#wordSegmenter(text);
   }
 
   batchSyllabify({

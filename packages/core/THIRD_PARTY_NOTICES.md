@@ -22,3 +22,14 @@ Copyright © 1991-2025 Unicode, Inc. All rights reserved. Distributed under the
 retrieved from that official URL on 2026-09-30 is bundled in
 `licenses/Unicode-3.0.txt`; the data's original copyright notice above is
 retained.
+
+## myWord word dictionaries
+
+The `words` entry point (`dist/segmentation/myword-v1-data.js`) includes word
+data generated from the unigram and bigram word dictionaries of
+[myWord](https://github.com/ye-kyaw-thu/myWord) (`dict_ver1`, commit
+`cae7aa9d38c6283356dc2afc599c62416e8107d1`), filtered and pruned by
+`scripts/build-word-data.ts`.
+
+Copyright (c) 2021 Ye Kyaw Thu. Licensed under the MIT License; the full text is
+bundled in `licenses/MIT-myWord.txt`.

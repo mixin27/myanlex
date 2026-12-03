@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import {
   analyzeQuality,
   boundaryScores,
+  evaluationKey,
   compareCases,
   renderMarkdown,
   scoreEvaluations,
@@ -195,10 +196,12 @@ const evaluationSet = {
   },
 };
 
+const key = 'corpus/evaluation/words-v1.json#segmentWords';
+
 test('evaluation sets are scored, and an F1 drop on unchanged gold data regresses', () => {
   const [perfect] = scoreEvaluations({
     evaluations: [evaluationSet],
-    predictions: { [evaluationSet.path]: [[2], [1]] },
+    predictions: { [key]: [[2], [1]] },
     baseline: null,
   });
   assert.equal(perfect.scores.f1, 1);
@@ -207,7 +210,7 @@ test('evaluation sets are scored, and an F1 drop on unchanged gold data regresse
 
   const [worse] = scoreEvaluations({
     evaluations: [evaluationSet],
-    predictions: { [evaluationSet.path]: [[2], []] },
+    predictions: { [key]: [[2], []] },
     baseline: [perfect],
   });
   assert.equal(worse.baselineF1, 1);
@@ -215,7 +218,7 @@ test('evaluation sets are scored, and an F1 drop on unchanged gold data regresse
   // Changed gold data is not comparable with the old score.
   const [changed] = scoreEvaluations({
     evaluations: [{ ...evaluationSet, sha256: 'gold-v2' }],
-    predictions: { [evaluationSet.path]: [[2], []] },
+    predictions: { [key]: [[2], []] },
     baseline: [perfect],
   });
   assert.equal(changed.regressed, false);
@@ -231,7 +234,7 @@ test('evaluation sets are scored, and an F1 drop on unchanged gold data regresse
 test('an evaluation regression or problem fails the gate and shows in the report', () => {
   const [worse] = scoreEvaluations({
     evaluations: [evaluationSet],
-    predictions: { [evaluationSet.path]: [[2], []] },
+    predictions: { [key]: [[2], []] },
     baseline: [
       {
         path: evaluationSet.path,
@@ -253,5 +256,28 @@ test('an evaluation regression or problem fails the gate and shows in the report
   assert.match(
     renderMarkdown({ ...analyze(), revision: 'abc', dirty: false }),
     /No evaluation sets are registered yet\./,
+  );
+});
+
+test('reference evaluators are reported but never regress or fail the gate', () => {
+  const reference = { ...evaluationSet, evaluator: 'icu', reference: true };
+  assert.equal(evaluationKey(reference), 'corpus/evaluation/words-v1.json#icu');
+  const [scored] = scoreEvaluations({
+    evaluations: [reference],
+    predictions: { [evaluationKey(reference)]: [[], []] },
+    baseline: [
+      {
+        path: reference.path,
+        evaluator: 'icu',
+        sha256: 'gold-v1',
+        scores: { f1: 1 },
+      },
+    ],
+  });
+  assert.equal(scored.reference, true);
+  assert.equal(scored.regressed, false);
+  assert.equal(
+    analyze([assertion], { evaluations: [scored] }).automatedGatePassed,
+    true,
   );
 });

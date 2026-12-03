@@ -55,9 +55,11 @@ tests is not a measured linguistic accuracy score or release approval.
 - Myanmar syllabification
 - Structural Burmese orthography validation
 - Myanmar-aware tokenization and Myanmar/Latin mixed-script reporting
+- Statistical Burmese word segmentation with the myWord word dictionaries;
+  [specification](docs/linguistic/word-segmentation.md)
 - Framework-independent application services with Unicode input limits
 - Ordered syllabification and transliteration batches with per-item failures
-- OpenAPI 3.2.1 contract for nine text-processing operations and health
+- OpenAPI 3.2.1 contract for ten text-processing operations and health
 - NestJS/Fastify HTTP adapter with authentication, rate limiting, and request
   validation
 - Repeatable application and in-memory HTTP performance benchmarks

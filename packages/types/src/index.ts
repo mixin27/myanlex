@@ -162,6 +162,26 @@ export interface TextToken extends TextSpan {
   readonly script: TextTokenScript;
 }
 
+/**
+ * A word segment: a Burmese word, one unknown Burmese syllable, or a
+ * non-Burmese token passed through with its token kind.
+ */
+export type WordSegmentKind =
+  'word' | 'unknown_word' | Exclude<TextTokenKind, 'burmese_syllable'>;
+
+export interface WordSegment extends TextSpan {
+  readonly kind: WordSegmentKind;
+  readonly text: string;
+  /** Burmese syllables in a word or unknown word; 0 otherwise. */
+  readonly syllables: number;
+}
+
+export interface WordSegmentationResult {
+  readonly input: string;
+  readonly profile: 'burmese-words-myword-v1';
+  readonly words: readonly WordSegment[];
+}
+
 export type DetectedTextScript = 'myanmar' | 'latin';
 
 export interface TextTokenizationResult {
