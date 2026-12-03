@@ -42,6 +42,7 @@
     "usage:cleanup": "tsx scripts/usage-cleanup.ts",
     "usage:alerts": "tsx scripts/usage-alerts.ts",
     "billing:plans": "tsx scripts/billing-plans.ts",
+    "words:build": "tsx scripts/build-word-data.ts",
     "billing:assign": "tsx scripts/billing-assign.ts",
     "billing:changes": "tsx scripts/billing-changes.ts",
     "billing:invoices": "tsx scripts/billing-invoices.ts",

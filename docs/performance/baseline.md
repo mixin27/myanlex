@@ -35,6 +35,8 @@ project plan, without relying on network timing.
 | application / transliterate / 100 KiB                 |         10 |   7.669ms |   9.272ms |   9.272ms |      124.7 | 101.4ms |  25.77 MiB |       3.08 MiB |
 | application / tokenize / 100 characters               |        500 |   0.015ms |   0.024ms |   0.031ms |    55569.2 |  18.0ms |  20.79 MiB |       0.02 MiB |
 | application / tokenize / 100 KiB                      |         10 |   4.771ms |   6.055ms |   6.055ms |      200.3 |  61.6ms |  72.49 MiB |       9.00 MiB |
+| application / segment words / 100 characters          |        500 |   0.107ms |   0.143ms |   0.180ms |     8538.5 |  81.4ms |  16.38 MiB |       0.02 MiB |
+| application / segment words / 100 KiB                 |         10 |  59.649ms |  63.667ms |  63.667ms |       17.0 | 737.2ms | 136.55 MiB |      56.95 MiB |
 | application / batch syllabify / 1 MB text             |          3 |  28.317ms |  29.809ms |  29.809ms |       35.5 |  97.7ms |  60.96 MiB |       5.63 MiB |
 | HTTP / syllabify / 100 characters                     |        125 |   0.184ms |   0.392ms |   0.523ms |     4601.8 |  45.2ms |  16.35 MiB |       0.28 MiB |
 | HTTP / syllabify / 1 KiB                              |         50 |   0.228ms |   0.357ms |   0.740ms |     3858.3 |  23.8ms |  12.63 MiB |       0.13 MiB |
@@ -60,6 +62,10 @@ step.
 | transliterate                         |   18ms |        11–16ms |
 | validate                              |    6ms | 6–10ms (noise) |
 | tokenize                              |    7ms | 9–12ms (noise) |
+
+Word segmentation was added later (December 2026, same machine); its 100 KiB
+case is one unbroken run of Burmese (no spaces), the slowest shape. The word
+data is decoded before timing, as the API does at startup (about 130 ms).
 
 Before, conversion of 100 KiB missed the 100 ms target. Validation and
 tokenization changed within run-to-run noise at this size.

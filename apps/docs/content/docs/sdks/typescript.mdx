@@ -45,9 +45,9 @@ try {
 ## Operations and lifecycle
 
 Methods: `health`, `detect`, `normalize`, `convert`, `syllabify`,
-`validateOrthography`, `transliterate`, `tokenize`, `batchSyllabify`, and
-`batchTransliterate`. Directions and schemes are explicit. Text is serialized
-unchanged; this is not a local linguistic engine.
+`validateOrthography`, `transliterate`, `tokenize`, `segment`, `batchSyllabify`,
+and `batchTransliterate`. Directions and schemes are explicit. Text is
+serialized unchanged; this is not a local linguistic engine.
 
 Methods accept `{ signal }` as the second argument. Deadlines include response
 body reading. `MyanLexApiError` preserves HTTP status, optional problem fields

@@ -40,6 +40,13 @@ Future<void> main() async {
       (await client.tokenize(text: 'က😀')).tokens.last.end == 2,
       'tokenize',
     );
+    check(
+      (await client.segment(text: 'ကျောင်းသွားသည်')).words
+              .map((word) => word.text)
+              .join(' ') ==
+          'ကျောင်း သွား သည်',
+      'segment',
+    );
     final batch = await client.batchSyllabify(
       items: [
         BatchItem(id: 'ok', text: 'က'),
@@ -76,7 +83,7 @@ Future<void> main() async {
       );
     }
     stdout.writeln(
-      'Dart SDK smoke test passed against all nine NestJS language routes.',
+      'Dart SDK smoke test passed against all ten NestJS language routes.',
     );
   } finally {
     client.close();

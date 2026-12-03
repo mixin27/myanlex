@@ -43,9 +43,10 @@ them at shutdown. Task cancellation propagates normally.
 ## Available methods
 
 `health`, `detect`, `normalize`, `convert`, `syllabify`, `validate_orthography`,
-`transliterate`, `tokenize`, `batch_syllabify` and `batch_transliterate`. Text
-methods accept `text=...`. Conversion uses `from_encoding`, `to_encoding` and
-optional `validate_source`. Transliteration accepts `scheme='ala-lc-2011'`.
+`transliterate`, `tokenize`, `segment`, `batch_syllabify` and
+`batch_transliterate`. Text methods accept `text=...`. Conversion uses
+`from_encoding`, `to_encoding` and optional `validate_source`. Transliteration
+accepts `scheme='ala-lc-2011'`.
 
 ```python
 from myanlex import BatchItem

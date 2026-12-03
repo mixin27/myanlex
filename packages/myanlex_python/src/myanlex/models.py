@@ -91,6 +91,14 @@ class TokenizationResult(TextResult):
     mixed_script: bool = Field(alias="mixedScript")
 
 
+class WordSegment(SyllableSegment):
+    syllables: int
+
+
+class WordSegmentationResult(TextResult):
+    words: tuple[WordSegment, ...]
+
+
 class BatchItem(Model):
     id: str
     text: str

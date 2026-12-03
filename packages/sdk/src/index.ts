@@ -12,4 +12,7 @@ export type {
   MyanmarTransliterationResult,
   NormalizationResult,
   TextTokenizationResult,
+  WordSegment,
+  WordSegmentKind,
+  WordSegmentationResult,
 } from '@myanlex/types';

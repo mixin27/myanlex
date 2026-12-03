@@ -20,6 +20,9 @@ upgrades review status or certifies linguistic accuracy.
 - `normalization/`
 - `transliteration/`
 - `tokenization/`
+- `word-segmentation/`
+- `evaluation/`: held-out gold sets scored by `pnpm quality:report`, never
+  regression cases
 
 Each area defines its JSON schema before accepting data. Every dataset must
 include provenance, redistribution terms, transformation history, and review

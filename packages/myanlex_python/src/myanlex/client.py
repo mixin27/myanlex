@@ -20,6 +20,7 @@ from .models import (
     SyllabificationResult,
     TokenizationResult,
     TransliterationResult,
+    WordSegmentationResult,
 )
 
 T = TypeVar("T", bound=Model)
@@ -119,6 +120,10 @@ class MyanLex:
 
     def tokenize(self, *, text: str) -> TokenizationResult:
         return self._request("tokenize", {"text": text}, TokenizationResult)
+
+    def segment(self, *, text: str) -> WordSegmentationResult:
+        """Burmese word segmentation (POST /v1/segment)."""
+        return self._request("segment", {"text": text}, WordSegmentationResult)
 
     def batch_syllabify(
         self, *, items: Sequence[BatchItem]
@@ -239,6 +244,10 @@ class AsyncMyanLex:
 
     async def tokenize(self, *, text: str) -> TokenizationResult:
         return await self._request("tokenize", {"text": text}, TokenizationResult)
+
+    async def segment(self, *, text: str) -> WordSegmentationResult:
+        """Burmese word segmentation (POST /v1/segment)."""
+        return await self._request("segment", {"text": text}, WordSegmentationResult)
 
     async def batch_syllabify(
         self, *, items: Sequence[BatchItem]

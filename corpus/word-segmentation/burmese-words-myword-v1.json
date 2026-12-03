@@ -1,0 +1,1043 @@
+{
+  "$schema": "../schema/word-segmentation.schema.json",
+  "schema_version": 1,
+  "unicode_version": "17.0.0",
+  "profile": "burmese-words-myword-v1",
+  "description": "Regression cases pinning the behaviour of Burmese word segmentation with the myWord v1 word data.",
+  "license": "MIT",
+  "sources": [
+    "https://github.com/ye-kyaw-thu/myWord/tree/cae7aa9d38c6283356dc2afc599c62416e8107d1/dict_ver1",
+    "https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-16/"
+  ],
+  "derivation": "Inputs were written by the project to exercise each rule in docs/linguistic/word-segmentation.md. Expected splits are the profile's output, checked by the project against the myWord dictionary entries; they pin behaviour and are not a gold standard. No natural-language corpus text was copied.",
+  "review_status": "source_verified",
+  "cases": [
+    {
+      "id": "empty-input",
+      "input": "",
+      "basis": "Empty input has no segments.",
+      "expected": {
+        "words": []
+      }
+    },
+    {
+      "id": "single-known-word",
+      "input": "မြန်မာ",
+      "basis": "A dictionary word of two syllables is one word.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "မြန်မာ",
+            "start": 0,
+            "end": 6,
+            "syllables": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "sentence-with-particles",
+      "input": "ကျွန်တော်ကျောင်းသွားသည်",
+      "basis": "A short sentence splits into words and the sentence-final particle.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "ကျွန်တော်",
+            "start": 0,
+            "end": 9,
+            "syllables": 2
+          },
+          {
+            "kind": "word",
+            "text": "ကျောင်း",
+            "start": 9,
+            "end": 16,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "သွား",
+            "start": 16,
+            "end": 20,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "သည်",
+            "start": 20,
+            "end": 23,
+            "syllables": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "country-name",
+      "input": "မြန်မာနိုင်ငံ",
+      "basis": "A run that is two dictionary words splits by the scores.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "မြန်မာ",
+            "start": 0,
+            "end": 6,
+            "syllables": 2
+          },
+          {
+            "kind": "word",
+            "text": "နိုင်ငံ",
+            "start": 6,
+            "end": 13,
+            "syllables": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "place-names",
+      "input": "ရန်ကုန်မြို့",
+      "basis": "A city name followed by the word for town.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "ရန်ကုန်",
+            "start": 0,
+            "end": 7,
+            "syllables": 2
+          },
+          {
+            "kind": "word",
+            "text": "မြို့",
+            "start": 7,
+            "end": 12,
+            "syllables": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "geography-sentence",
+      "input": "မြန်မာနိုင်ငံသည်အရှေ့တောင်အာရှတွင်ရှိသည်",
+      "basis": "A longer sentence: Asia stays one word.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "မြန်မာ",
+            "start": 0,
+            "end": 6,
+            "syllables": 2
+          },
+          {
+            "kind": "word",
+            "text": "နိုင်ငံ",
+            "start": 6,
+            "end": 13,
+            "syllables": 2
+          },
+          {
+            "kind": "word",
+            "text": "သည်",
+            "start": 13,
+            "end": 16,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "အရှေ့တောင်",
+            "start": 16,
+            "end": 26,
+            "syllables": 3
+          },
+          {
+            "kind": "word",
+            "text": "အာရှ",
+            "start": 26,
+            "end": 30,
+            "syllables": 2
+          },
+          {
+            "kind": "word",
+            "text": "တွင်",
+            "start": 30,
+            "end": 34,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "ရှိ",
+            "start": 34,
+            "end": 37,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "သည်",
+            "start": 37,
+            "end": 40,
+            "syllables": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "compound-noun",
+      "input": "ကျောင်းသား",
+      "basis": "A compound the dictionary lists as one word.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "ကျောင်းသား",
+            "start": 0,
+            "end": 10,
+            "syllables": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "kinzi-word",
+      "input": "အင်္ဂလိပ်",
+      "basis": "A word with kinzi is one word.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "အင်္ဂလိပ်",
+            "start": 0,
+            "end": 9,
+            "syllables": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "stacked-consonants",
+      "input": "ကုမ္ပဏီ",
+      "basis": "A word with a stacked consonant is one word.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "ကုမ္ပဏီ",
+            "start": 0,
+            "end": 7,
+            "syllables": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "great-sa",
+      "input": "ပြဿနာ",
+      "basis": "A word with great sa is one word.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "ပြဿနာ",
+            "start": 0,
+            "end": 5,
+            "syllables": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown-syllable",
+      "input": "ဗျွှ",
+      "basis": "A syllable the dictionary lacks is an unknown word.",
+      "expected": {
+        "words": [
+          {
+            "kind": "unknown_word",
+            "text": "ဗျွှ",
+            "start": 0,
+            "end": 4,
+            "syllables": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown-in-sentence",
+      "input": "ဗျွှသည်",
+      "basis": "An unknown syllable next to known words stays on its own.",
+      "expected": {
+        "words": [
+          {
+            "kind": "unknown_word",
+            "text": "ဗျွှ",
+            "start": 0,
+            "end": 4,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "သည်",
+            "start": 4,
+            "end": 7,
+            "syllables": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "whitespace-separates-runs",
+      "input": "မြန်မာ စာ",
+      "basis": "Whitespace passes through and words never span it.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "မြန်မာ",
+            "start": 0,
+            "end": 6,
+            "syllables": 2
+          },
+          {
+            "kind": "whitespace",
+            "text": " ",
+            "start": 6,
+            "end": 7,
+            "syllables": 0
+          },
+          {
+            "kind": "word",
+            "text": "စာ",
+            "start": 7,
+            "end": 9,
+            "syllables": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "myanmar-punctuation",
+      "input": "သွားသည်။",
+      "basis": "Myanmar full stop passes through as punctuation.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "သွား",
+            "start": 0,
+            "end": 4,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "သည်",
+            "start": 4,
+            "end": 7,
+            "syllables": 1
+          },
+          {
+            "kind": "punctuation",
+            "text": "။",
+            "start": 7,
+            "end": 8,
+            "syllables": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "section-mark",
+      "input": "ပြီး၊နောက်",
+      "basis": "Myanmar comma passes through as punctuation.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "ပြီး",
+            "start": 0,
+            "end": 4,
+            "syllables": 1
+          },
+          {
+            "kind": "punctuation",
+            "text": "၊",
+            "start": 4,
+            "end": 5,
+            "syllables": 0
+          },
+          {
+            "kind": "word",
+            "text": "နောက်",
+            "start": 5,
+            "end": 10,
+            "syllables": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "myanmar-digits",
+      "input": "၂၀၂၆ခုနှစ်",
+      "basis": "Myanmar digits are a number, not part of a word.",
+      "expected": {
+        "words": [
+          {
+            "kind": "number",
+            "text": "၂၀၂၆",
+            "start": 0,
+            "end": 4,
+            "syllables": 0
+          },
+          {
+            "kind": "word",
+            "text": "ခုနှစ်",
+            "start": 4,
+            "end": 10,
+            "syllables": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "ascii-digits",
+      "input": "အခန်း12",
+      "basis": "ASCII digits are a number.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "အခန်း",
+            "start": 0,
+            "end": 5,
+            "syllables": 2
+          },
+          {
+            "kind": "number",
+            "text": "12",
+            "start": 5,
+            "end": 7,
+            "syllables": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "latin-word",
+      "input": "Pythonဘာသာ",
+      "basis": "ASCII Latin passes through as a Latin word.",
+      "expected": {
+        "words": [
+          {
+            "kind": "latin_word",
+            "text": "Python",
+            "start": 0,
+            "end": 6,
+            "syllables": 0
+          },
+          {
+            "kind": "word",
+            "text": "ဘာသာ",
+            "start": 6,
+            "end": 10,
+            "syllables": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "emoji",
+      "input": "ပျော်တယ်😀",
+      "basis": "An emoji passes through.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "ပျော်",
+            "start": 0,
+            "end": 5,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "တယ်",
+            "start": 5,
+            "end": 8,
+            "syllables": 1
+          },
+          {
+            "kind": "emoji",
+            "text": "😀",
+            "start": 8,
+            "end": 9,
+            "syllables": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "nfc-variant",
+      "input": "ကြည့်",
+      "basis": "A syllable typed with asat before dot below matches its NFC dictionary entry; the output keeps the input characters.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "ကြည့်",
+            "start": 0,
+            "end": 5,
+            "syllables": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "shan-text",
+      "input": "ၵႃႈ",
+      "basis": "Shan text in Myanmar script passes through as unsupported Myanmar.",
+      "expected": {
+        "words": [
+          {
+            "kind": "unsupported_myanmar",
+            "text": "ၵႃႈ",
+            "start": 0,
+            "end": 3,
+            "syllables": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-script",
+      "input": "こんにちは",
+      "basis": "Other scripts pass through as other.",
+      "expected": {
+        "words": [
+          {
+            "kind": "other",
+            "text": "こんにちは",
+            "start": 0,
+            "end": 5,
+            "syllables": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "mixed-sentence",
+      "input": "ဒီနေ့ ကော်ဖီ ၂ ခွက် သောက်တယ်",
+      "basis": "Mixed words, numbers and spaces.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "ဒီ",
+            "start": 0,
+            "end": 2,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "နေ့",
+            "start": 2,
+            "end": 5,
+            "syllables": 1
+          },
+          {
+            "kind": "whitespace",
+            "text": " ",
+            "start": 5,
+            "end": 6,
+            "syllables": 0
+          },
+          {
+            "kind": "word",
+            "text": "ကော်ဖီ",
+            "start": 6,
+            "end": 12,
+            "syllables": 2
+          },
+          {
+            "kind": "whitespace",
+            "text": " ",
+            "start": 12,
+            "end": 13,
+            "syllables": 0
+          },
+          {
+            "kind": "number",
+            "text": "၂",
+            "start": 13,
+            "end": 14,
+            "syllables": 0
+          },
+          {
+            "kind": "whitespace",
+            "text": " ",
+            "start": 14,
+            "end": 15,
+            "syllables": 0
+          },
+          {
+            "kind": "word",
+            "text": "ခွက်",
+            "start": 15,
+            "end": 19,
+            "syllables": 1
+          },
+          {
+            "kind": "whitespace",
+            "text": " ",
+            "start": 19,
+            "end": 20,
+            "syllables": 0
+          },
+          {
+            "kind": "word",
+            "text": "သောက်",
+            "start": 20,
+            "end": 25,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "တယ်",
+            "start": 25,
+            "end": 28,
+            "syllables": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "repeated-word",
+      "input": "မြန်မြန်",
+      "basis": "A reduplicated adverb.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "မြန်",
+            "start": 0,
+            "end": 4,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "မြန်",
+            "start": 4,
+            "end": 8,
+            "syllables": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "verb-with-tense",
+      "input": "စားနေသည်",
+      "basis": "A verb with a progressive marker and final particle.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "စား",
+            "start": 0,
+            "end": 3,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "နေ",
+            "start": 3,
+            "end": 5,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "သည်",
+            "start": 5,
+            "end": 8,
+            "syllables": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "negation",
+      "input": "မသွားဘူး",
+      "basis": "Negation prefix, verb and negative final particle.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "မ",
+            "start": 0,
+            "end": 1,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "သွား",
+            "start": 1,
+            "end": 5,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "ဘူး",
+            "start": 5,
+            "end": 8,
+            "syllables": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "question",
+      "input": "ဘာလုပ်နေလဲ",
+      "basis": "A question with a final question particle.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "ဘာ",
+            "start": 0,
+            "end": 2,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "လုပ်",
+            "start": 2,
+            "end": 6,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "နေ",
+            "start": 6,
+            "end": 8,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "လဲ",
+            "start": 8,
+            "end": 10,
+            "syllables": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "polite-ending",
+      "input": "ကျေးဇူးတင်ပါတယ်",
+      "basis": "Thank you: a lexicalised phrase and polite ending.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "ကျေးဇူးတင်",
+            "start": 0,
+            "end": 10,
+            "syllables": 3
+          },
+          {
+            "kind": "word",
+            "text": "ပါ",
+            "start": 10,
+            "end": 12,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "တယ်",
+            "start": 12,
+            "end": 15,
+            "syllables": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "long-compound",
+      "input": "ပြည်ထောင်စုသမ္မတမြန်မာနိုင်ငံတော်",
+      "basis": "The country name in full.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "ပြည်ထောင်စု",
+            "start": 0,
+            "end": 11,
+            "syllables": 3
+          },
+          {
+            "kind": "word",
+            "text": "သမ္မတ",
+            "start": 11,
+            "end": 16,
+            "syllables": 2
+          },
+          {
+            "kind": "word",
+            "text": "မြန်မာ",
+            "start": 16,
+            "end": 22,
+            "syllables": 2
+          },
+          {
+            "kind": "word",
+            "text": "နိုင်ငံ",
+            "start": 22,
+            "end": 29,
+            "syllables": 2
+          },
+          {
+            "kind": "word",
+            "text": "တော်",
+            "start": 29,
+            "end": 33,
+            "syllables": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "university",
+      "input": "ရန်ကုန်တက္ကသိုလ်",
+      "basis": "A proper noun with a stacked consonant.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "ရန်ကုန်",
+            "start": 0,
+            "end": 7,
+            "syllables": 2
+          },
+          {
+            "kind": "word",
+            "text": "တက္ကသိုလ်",
+            "start": 7,
+            "end": 16,
+            "syllables": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "weather",
+      "input": "မိုးရွာနေသည်",
+      "basis": "A weather sentence.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "မိုးရွာ",
+            "start": 0,
+            "end": 7,
+            "syllables": 2
+          },
+          {
+            "kind": "word",
+            "text": "နေ",
+            "start": 7,
+            "end": 9,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "သည်",
+            "start": 9,
+            "end": 12,
+            "syllables": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "numbers-in-words",
+      "input": "တစ်ရာ",
+      "basis": "Number words written as Burmese words are words, not numbers.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "တစ်ရာ",
+            "start": 0,
+            "end": 5,
+            "syllables": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "dot-below-word",
+      "input": "ကြည့်",
+      "basis": "A syllable with dot below and asat in NFC order.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "ကြည့်",
+            "start": 0,
+            "end": 5,
+            "syllables": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "visarga-word",
+      "input": "ကောင်း",
+      "basis": "A syllable with visarga.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "ကောင်း",
+            "start": 0,
+            "end": 6,
+            "syllables": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "two-sentences",
+      "input": "သူလာသည်။ငါသွားသည်။",
+      "basis": "Two sentences separated by full stops.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "သူ",
+            "start": 0,
+            "end": 2,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "လာ",
+            "start": 2,
+            "end": 4,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "သည်",
+            "start": 4,
+            "end": 7,
+            "syllables": 1
+          },
+          {
+            "kind": "punctuation",
+            "text": "။",
+            "start": 7,
+            "end": 8,
+            "syllables": 0
+          },
+          {
+            "kind": "word",
+            "text": "ငါ",
+            "start": 8,
+            "end": 10,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "သွား",
+            "start": 10,
+            "end": 14,
+            "syllables": 1
+          },
+          {
+            "kind": "word",
+            "text": "သည်",
+            "start": 14,
+            "end": 17,
+            "syllables": 1
+          },
+          {
+            "kind": "punctuation",
+            "text": "။",
+            "start": 17,
+            "end": 18,
+            "syllables": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "independent-vowel",
+      "input": "ဥပမာ",
+      "basis": "A word starting with an independent vowel.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "ဥပမာ",
+            "start": 0,
+            "end": 4,
+            "syllables": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "symbol-standalone",
+      "input": "၎င်း",
+      "basis": "A word with the standalone symbol.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "၎င်း",
+            "start": 0,
+            "end": 4,
+            "syllables": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "ascii-punctuation",
+      "input": "စာ(က)",
+      "basis": "ASCII parentheses pass through.",
+      "expected": {
+        "words": [
+          {
+            "kind": "word",
+            "text": "စာ",
+            "start": 0,
+            "end": 2,
+            "syllables": 1
+          },
+          {
+            "kind": "punctuation",
+            "text": "(",
+            "start": 2,
+            "end": 3,
+            "syllables": 0
+          },
+          {
+            "kind": "word",
+            "text": "က",
+            "start": 3,
+            "end": 4,
+            "syllables": 1
+          },
+          {
+            "kind": "punctuation",
+            "text": ")",
+            "start": 4,
+            "end": 5,
+            "syllables": 0
+          }
+        ]
+      }
+    }
+  ]
+}

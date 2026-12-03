@@ -5,6 +5,7 @@ import type {
   MyanmarTransliterationResult,
   NormalizationResult,
   TextTokenizationResult,
+  WordSegmentationResult,
 } from '@myanlex/types';
 import type {
   MyanLexOptions,
@@ -73,6 +74,14 @@ export class MyanLex {
   tokenize(input: TextRequest, options?: RequestOptions) {
     return this.#http.request<TextTokenizationResult>(
       'tokenize',
+      input,
+      options,
+    );
+  }
+  /** Burmese word segmentation (POST /v1/segment). */
+  segment(input: TextRequest, options?: RequestOptions) {
+    return this.#http.request<WordSegmentationResult>(
+      'segment',
       input,
       options,
     );

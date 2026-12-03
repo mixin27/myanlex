@@ -1,3 +1,8 @@
+## Unreleased
+
+- Add `segment()` for Burmese word segmentation (`POST /v1/segment`), with
+  `WordSegmentationResult` and `WordSegment` models.
+
 ## 0.1.0-beta.0
 
 - Prepare the first public beta of the HTTP SDK with all nine language and batch

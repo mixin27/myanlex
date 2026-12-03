@@ -26,6 +26,11 @@ export const corpusRegistry = [
   ['encoding/conversion-v1', 'encoding-conversion', 'convertMyanmarEncoding'],
   ['transliteration/ala-lc-2011', 'transliteration', 'transliterateMyanmar'],
   ['tokenization/myanmar-script-tokens-v1', 'tokenization', 'tokenizeText'],
+  [
+    'word-segmentation/burmese-words-myword-v1',
+    'word-segmentation',
+    'segmentBurmeseWords',
+  ],
 ].map(([path, feature, suite]) => ({
   path: `corpus/${path}.json`,
   feature,
@@ -39,7 +44,24 @@ export const corpusRegistry = [
  * pass). Each entry names the evaluator `scripts/nlp-evaluate.ts` runs. Word
  * segmentation (E2) registers the first one.
  */
-export const evaluationRegistry = [];
+export const evaluationRegistry = [
+  {
+    path: 'corpus/evaluation/burmese-words-draft-v1.json',
+    feature: 'word-segmentation',
+    evaluator: 'segmentBurmeseWords',
+  },
+  // Node's ICU word breaker on the same gold data, for comparison only: its
+  // result depends on the runtime's ICU version and never gates.
+  {
+    path: 'corpus/evaluation/burmese-words-draft-v1.json',
+    feature: 'word-segmentation',
+    evaluator: 'icu',
+    reference: true,
+  },
+];
+
+/** The key of one evaluator's predictions for one evaluation set. */
+export const evaluationKey = ({ path, evaluator }) => `${path}#${evaluator}`;
 
 /**
  * Internal boundaries of a segmentation: the code-point offsets where one
@@ -107,9 +129,11 @@ export function boundaryScores(cases) {
  * order, the predicted internal boundaries.
  */
 export function scoreEvaluations({ evaluations, predictions, baseline }) {
-  return evaluations.map(({ path, feature, evaluator, sha256, data }) => {
+  return evaluations.map((entry) => {
+    const { path, feature, evaluator, sha256, data } = entry;
+    const reference = entry.reference === true;
     const issues = metadataIssues(data);
-    const predicted = predictions[path];
+    const predicted = predictions[evaluationKey(entry)];
     if (!Array.isArray(predicted) || predicted.length !== data.cases?.length)
       issues.push('Missing or incomplete predictions');
     const scores = boundaryScores(
@@ -118,11 +142,16 @@ export function scoreEvaluations({ evaluations, predictions, baseline }) {
         predicted: predicted?.[index] ?? [],
       })),
     );
-    const previous = baseline?.find((item) => item.path === path) ?? null;
+    const previous =
+      baseline?.find(
+        (item) =>
+          item.path === path && (item.evaluator ?? evaluator) === evaluator,
+      ) ?? null;
     return {
       path,
       feature,
       evaluator,
+      reference,
       sha256,
       profile: data.profile ?? null,
       license: data.license,
@@ -132,6 +161,7 @@ export function scoreEvaluations({ evaluations, predictions, baseline }) {
       baselineF1: previous?.scores?.f1 ?? null,
       // Only comparable when the gold data is unchanged.
       regressed:
+        !reference &&
         previous !== null &&
         previous.sha256 === sha256 &&
         scores.f1 < previous.scores.f1,
@@ -292,7 +322,9 @@ export function analyzeQuality({
       totals.failed === 0 &&
       totals.unverified === 0 &&
       summaries.every((item) => !item.issues.length) &&
-      evaluations.every((item) => !item.issues.length && !item.regressed) &&
+      evaluations.every(
+        (item) => item.reference || (!item.issues.length && !item.regressed),
+      ) &&
       !inventoryIssues.length &&
       !nonPassingTests.length,
     inventoryIssues,
@@ -344,7 +376,7 @@ export function renderMarkdown(report) {
           '| --- | ---: | ---: | ---: | ---: | ---: | --- |',
           ...report.evaluations.map(
             (item) =>
-              `| ${item.path} (${item.evaluator}) | ${item.scores.cases} | ${item.scores.precision} | ${item.scores.recall} | ${item.scores.f1} | ${item.baselineF1 ?? '—'}${item.regressed ? ' (regressed)' : ''} | ${item.reviewStatus} |`,
+              `| ${item.path} (${item.evaluator}${item.reference ? ', reference' : ''}) | ${item.scores.cases} | ${item.scores.precision} | ${item.scores.recall} | ${item.scores.f1} | ${item.baselineF1 ?? '—'}${item.regressed ? ' (regressed)' : ''} | ${item.reviewStatus} |`,
           ),
         ]
       : ['No evaluation sets are registered yet.']),

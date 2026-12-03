@@ -120,6 +120,27 @@ describe('MyanLex HTTP API', () => {
       payload: { text: 'Aက' },
       expected: { mixedScript: true, scripts: ['latin', 'myanmar'] },
     },
+    {
+      name: 'word segmentation',
+      url: '/v1/segment',
+      payload: { text: 'ကျွန်တော်ကျောင်းသွားသည်။' },
+      expected: {
+        profile: 'burmese-words-myword-v1',
+        words: [
+          { kind: 'word', text: 'ကျွန်တော်', start: 0, end: 9, syllables: 2 },
+          { kind: 'word', text: 'ကျောင်း', start: 9, end: 16, syllables: 1 },
+          { kind: 'word', text: 'သွား', start: 16, end: 20, syllables: 1 },
+          { kind: 'word', text: 'သည်', start: 20, end: 23, syllables: 1 },
+          {
+            kind: 'punctuation',
+            text: '။',
+            start: 23,
+            end: 24,
+            syllables: 0,
+          },
+        ],
+      },
+    },
   ] as const;
 
   it.each(cases)('implements $name', async ({ url, payload, expected }) => {

@@ -50,6 +50,35 @@ class ClientTests(unittest.TestCase):
         self.assertNotIn("authorization", seen[2].headers)
         self.assertEqual(seen[0].extensions["timeout"]["read"], 30)
 
+    def test_segment_words(self):
+        seen = []
+
+        def handle(request):
+            seen.append(request)
+            return httpx.Response(
+                200,
+                json={
+                    "input": "က",
+                    "profile": "burmese-words-myword-v1",
+                    "words": [
+                        {
+                            "kind": "word",
+                            "text": "က",
+                            "start": 0,
+                            "end": 1,
+                            "syllables": 1,
+                        }
+                    ],
+                },
+            )
+
+        result = self.client(handle).segment(text="က")
+        self.assertEqual(str(seen[0].url), "http://localhost:3000/prefix/v1/segment")
+        self.assertEqual(json.loads(seen[0].content), {"text": "က"})
+        self.assertEqual(result.profile, "burmese-words-myword-v1")
+        self.assertEqual(result.words[0].syllables, 1)
+        self.assertEqual(result.words[0].kind, "word")
+
     def test_convert_optional_flag_and_aliases(self):
         bodies = []
 

@@ -41,6 +41,8 @@ tags:
     description: Explicit Myanmar-to-Latin schemes
   - name: Tokenization
     description: Lossless lexical and script boundaries
+  - name: Word segmentation
+    description: Statistical Burmese word segmentation
   - name: Batch
     description: Ordered multi-item text processing with isolated item failures
 paths:
@@ -2854,6 +2856,41 @@ paths:
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/PlatformUnavailable'
+  /segment:
+    post:
+      operationId: segmentWords
+      summary: Split Burmese text into words
+      description: |
+        Splits each run of Burmese syllables into words with the myWord word
+        data (profile `burmese-words-myword-v1`); every other token passes
+        through with its tokenization kind. A statistical choice among
+        possible splits, deterministic for the same input; not a claim about
+        meaning, names or spelling. Spans are Unicode code points and
+        concatenating every `text` reconstructs the input.
+      tags: [Word segmentation]
+      requestBody:
+        $ref: '#/components/requestBodies/TextRequest'
+      responses:
+        '200':
+          description: The words and pass-through tokens, in order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WordSegmentationResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/PlatformUnavailable'
   /batch/syllabify:
     post:
       operationId: batchSyllabify
@@ -5022,6 +5059,52 @@ components:
         end:
           type: integer
           minimum: 0
+    WordSegment:
+      type: object
+      additionalProperties: false
+      required: [kind, text, start, end, syllables]
+      properties:
+        kind:
+          type: string
+          description:
+            word (dictionary word), unknown_word (one syllable the dictionary
+            lacks), or a tokenization kind passed through.
+          enum:
+            - word
+            - unknown_word
+            - latin_word
+            - number
+            - punctuation
+            - whitespace
+            - emoji
+            - unsupported_myanmar
+            - other
+        text:
+          type: string
+        start:
+          type: integer
+          minimum: 0
+        end:
+          type: integer
+          minimum: 0
+        syllables:
+          type: integer
+          minimum: 0
+          description: Burmese syllables in a word or unknown word; 0 otherwise.
+    WordSegmentationResult:
+      type: object
+      additionalProperties: false
+      required: [input, profile, words]
+      properties:
+        input:
+          type: string
+        profile:
+          type: string
+          const: burmese-words-myword-v1
+        words:
+          type: array
+          items:
+            $ref: '#/components/schemas/WordSegment'
     TokenizationResult:
       type: object
       additionalProperties: false

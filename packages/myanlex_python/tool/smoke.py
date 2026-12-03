@@ -21,6 +21,11 @@ def cases():
         ("transliterate", {"text": "က"}, lambda r: r.complete),
         ("tokenize", {"text": "က😀"}, lambda r: r.tokens[-1].end == 2),
         (
+            "segment",
+            {"text": "ကျောင်းသွားသည်"},
+            lambda r: [w.text for w in r.words] == ["ကျောင်း", "သွား", "သည်"],
+        ),
+        (
             "batch_syllabify",
             {
                 "items": [
@@ -72,7 +77,7 @@ async def main():
             assert error.status == 400
         try:
             await client.normalize(text="က")
-            raise AssertionError("Rate limit should reject request 21")
+            raise AssertionError("Rate limit should reject request 23")
         except MyanLexApiError as error:
             assert error.status == 429 and error.retry_after_seconds is not None
 
