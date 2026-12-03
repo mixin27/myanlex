@@ -211,7 +211,7 @@ describe.skipIf(!databaseUrl)('Billing-grade usage metering', () => {
         }),
       ).rejects.toThrow();
       await f.seedMonth(new Date('2026-08-01T00:00:00Z'), 1);
-      await f.ledger.closeFinishedMonths();
+      await f.ledger.closeFinishedMonths([f.organization.id]);
       await expect(
         f.client.usageStatement.updateMany({
           where: { organizationId: f.organization.id },
@@ -243,9 +243,8 @@ describe.skipIf(!databaseUrl)('Billing-grade usage metering', () => {
       await f.meter();
       const current = await f.ledger.currentMonth();
 
-      const closed = (await f.ledger.closeFinishedMonths()).filter(
-        (month) => month.organizationId === f.organization.id,
-      );
+      // Scoped: other suites' pending months in the shared database stay open.
+      const closed = await f.ledger.closeFinishedMonths([f.organization.id]);
       expect(closed).toEqual([
         {
           organizationId: f.organization.id,
@@ -258,11 +257,9 @@ describe.skipIf(!databaseUrl)('Billing-grade usage metering', () => {
           reconciled: false,
         },
       ]);
-      expect(
-        (await f.ledger.closeFinishedMonths()).filter(
-          (month) => month.organizationId === f.organization.id,
-        ),
-      ).toEqual([]);
+      expect(await f.ledger.closeFinishedMonths([f.organization.id])).toEqual(
+        [],
+      );
 
       expect(await f.ledger.statement(f.organization.id, august)).toMatchObject(
         {
@@ -318,7 +315,7 @@ describe.skipIf(!databaseUrl)('Billing-grade usage metering', () => {
       const recent = new Date('2026-09-01T00:00:00Z');
       await f.seedMonth(old, 3);
       await f.seedMonth(recent, 2);
-      await f.ledger.closeFinishedMonths();
+      await f.ledger.closeFinishedMonths([f.organization.id]);
       // An old month with no statement yet (counter row missing) is kept.
       await f.client.usageEvent.create({
         data: {
