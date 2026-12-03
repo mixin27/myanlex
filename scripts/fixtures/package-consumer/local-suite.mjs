@@ -22,6 +22,31 @@ export function localSuite(application, core) {
         ],
       },
     ],
+    [
+      'batchTransliterate',
+      {
+        items: [
+          { id: 'ok', text },
+          { id: 'bad', text: '\ud800' },
+        ],
+        scheme: 'ala-lc-2011',
+      },
+    ],
+    [
+      'convertText',
+      { text: 'က', from: 'unicode', to: 'zawgyi', validateSource: true },
+    ],
+    ['normalizeText', { text: '\ud800' }],
+    ['normalizeText', { text: 'x'.repeat(100_001) }],
+    [
+      'convertText',
+      { text: 'မြန်မာ', from: 'unicode', to: 'zawgyi', validateSource: true },
+    ],
+    [
+      'convertText',
+      { text: 'ျမန္မာ', from: 'zawgyi', to: 'unicode', validateSource: true },
+    ],
+    // Appended so the positions asserted in node.mjs stay put.
     ...[
       'batchDetect',
       'batchNormalize',
@@ -50,30 +75,6 @@ export function localSuite(application, core) {
           },
         ],
       },
-    ],
-    [
-      'batchTransliterate',
-      {
-        items: [
-          { id: 'ok', text },
-          { id: 'bad', text: '\ud800' },
-        ],
-        scheme: 'ala-lc-2011',
-      },
-    ],
-    [
-      'convertText',
-      { text: 'က', from: 'unicode', to: 'zawgyi', validateSource: true },
-    ],
-    ['normalizeText', { text: '\ud800' }],
-    ['normalizeText', { text: 'x'.repeat(100_001) }],
-    [
-      'convertText',
-      { text: 'မြန်မာ', from: 'unicode', to: 'zawgyi', validateSource: true },
-    ],
-    [
-      'convertText',
-      { text: 'ျမန္မာ', from: 'zawgyi', to: 'unicode', validateSource: true },
     ],
   ];
   return {
