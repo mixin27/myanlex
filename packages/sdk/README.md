@@ -61,8 +61,15 @@ argument `{ signal }` for caller cancellation.
 | `validateOrthography({ text })`                     | Diagnostics, not automatic repairs                              |
 | `transliterate({ text, scheme })`                   | Explicit `ala-lc-2011` scheme                                   |
 | `tokenize({ text })`                                | Lossless lexical/script spans                                   |
+| `segment({ text })`                                 | Burmese word segmentation                                       |
+| `batchDetect({ items })`                            | Ordered `{ id, text }` items                                    |
+| `batchNormalize({ items })`                         | Ordered `{ id, text }` items                                    |
+| `batchConvert({ items })`                           | Ordered `{ id, text, from, to, validateSource? }` items         |
 | `batchSyllabify({ items })`                         | Ordered `{ id, text }` items                                    |
+| `batchValidateOrthography({ items })`               | Ordered `{ id, text }` items                                    |
 | `batchTransliterate({ items, scheme })`             | Ordered items and explicit scheme                               |
+| `batchTokenize({ items })`                          | Ordered `{ id, text }` items                                    |
+| `batchSegment({ items })`                           | Ordered `{ id, text }` items                                    |
 
 Text is serialized as supplied, without normalization, segmentation, or other
 local linguistic processing. All returned offsets are **Unicode code points**,

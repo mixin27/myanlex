@@ -65,7 +65,11 @@ and redirect options and must not add cookies, retries, or secret-bearing logs.
   detected mixed, mismatched or uncertain sources; it does not repair them. Omit
   the flag for backward-compatible unchecked conversion.
 - `transliterate(text: ..., scheme: 'ala-lc-2011')` — explicit scheme.
-- `batchSyllabify(items: [BatchItem(id: 'a', text: 'က')])`.
+- `batchDetect`, `batchNormalize`, `batchSyllabify`, `batchValidateOrthography`,
+  `batchTokenize` and `batchSegment`, each with
+  `items: [BatchItem(id: 'a', text: 'က')]`.
+- `batchConvert(items: [BatchConvertItem(id: 'a', text: ..., from: 'zawgyi', to: 'unicode', validateSource: true)])`
+  — a direction per item.
 - `batchTransliterate(items: [...], scheme: 'ala-lc-2011')`.
 
 Results are typed, with immutable lists and preserved Unicode code-point offsets
@@ -132,9 +136,9 @@ dart test
 ```
 
 From the repository root, `pnpm dart:sdk:smoke` builds the API, runs the Dart
-client against an ephemeral loopback Nest server, then closes it. This tests all
-nine real language routes, code-point offsets, validation, batch failures, and
-rate limiting. No development database, hosted API, or browser automation is
+client against an ephemeral loopback Nest server, then closes it. This tests the
+real language and batch routes, code-point offsets, validation, batch failures,
+and rate limiting. No development database, hosted API, or browser automation is
 used.
 
 `example/myanlex_dart_example.dart` reads `MYANLEX_API_KEY` and optional

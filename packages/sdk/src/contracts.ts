@@ -18,10 +18,18 @@ export interface TransliterateRequest extends TextRequest {
 export interface BatchItem extends TextRequest {
   readonly id: string;
 }
-export interface BatchSyllabifyRequest {
+/** A batch of texts for one operation (detect, normalize, syllabify, ...). */
+export interface BatchTextRequest {
   readonly items: readonly BatchItem[];
 }
-export interface BatchTransliterateRequest extends BatchSyllabifyRequest {
+export type BatchSyllabifyRequest = BatchTextRequest;
+export interface BatchConvertItem extends ConvertRequest {
+  readonly id: string;
+}
+export interface BatchConvertRequest {
+  readonly items: readonly BatchConvertItem[];
+}
+export interface BatchTransliterateRequest extends BatchTextRequest {
   readonly scheme: MyanmarTransliterationScheme;
 }
 export interface SyllabificationResult {

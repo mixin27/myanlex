@@ -137,6 +137,35 @@ final class MyanLex {
     WordSegmentationResult.fromJson,
     cancellation,
   );
+  Future<BatchResult<DetectionResult>> batchDetect({
+    required List<BatchItem> items,
+    CancellationToken? cancellation,
+  }) => _request(
+    'batch/detect',
+    {'items': items.map((item) => item.toJson()).toList()},
+    (json) => BatchResult.fromJson(json, DetectionResult.fromJson),
+    cancellation,
+  );
+  Future<BatchResult<NormalizationResult>> batchNormalize({
+    required List<BatchItem> items,
+    CancellationToken? cancellation,
+  }) => _request(
+    'batch/normalize',
+    {'items': items.map((item) => item.toJson()).toList()},
+    (json) => BatchResult.fromJson(json, NormalizationResult.fromJson),
+    cancellation,
+  );
+
+  /// Each item carries its own `from`, `to` and `validateSource`.
+  Future<BatchResult<ConversionResult>> batchConvert({
+    required List<BatchConvertItem> items,
+    CancellationToken? cancellation,
+  }) => _request(
+    'batch/convert',
+    {'items': items.map((item) => item.toJson()).toList()},
+    (json) => BatchResult.fromJson(json, ConversionResult.fromJson),
+    cancellation,
+  );
   Future<BatchResult<SyllabificationResult>> batchSyllabify({
     required List<BatchItem> items,
     CancellationToken? cancellation,
@@ -144,6 +173,15 @@ final class MyanLex {
     'batch/syllabify',
     {'items': items.map((item) => item.toJson()).toList()},
     (json) => BatchResult.fromJson(json, SyllabificationResult.fromJson),
+    cancellation,
+  );
+  Future<BatchResult<OrthographyResult>> batchValidateOrthography({
+    required List<BatchItem> items,
+    CancellationToken? cancellation,
+  }) => _request(
+    'batch/validate',
+    {'items': items.map((item) => item.toJson()).toList()},
+    (json) => BatchResult.fromJson(json, OrthographyResult.fromJson),
     cancellation,
   );
   Future<BatchResult<TransliterationResult>> batchTransliterate({
@@ -154,6 +192,26 @@ final class MyanLex {
     'batch/transliterate',
     {'items': items.map((item) => item.toJson()).toList(), 'scheme': scheme},
     (json) => BatchResult.fromJson(json, TransliterationResult.fromJson),
+    cancellation,
+  );
+  Future<BatchResult<TokenizationResult>> batchTokenize({
+    required List<BatchItem> items,
+    CancellationToken? cancellation,
+  }) => _request(
+    'batch/tokenize',
+    {'items': items.map((item) => item.toJson()).toList()},
+    (json) => BatchResult.fromJson(json, TokenizationResult.fromJson),
+    cancellation,
+  );
+
+  /// Burmese word segmentation for many texts (POST /v1/batch/segment).
+  Future<BatchResult<WordSegmentationResult>> batchSegment({
+    required List<BatchItem> items,
+    CancellationToken? cancellation,
+  }) => _request(
+    'batch/segment',
+    {'items': items.map((item) => item.toJson()).toList()},
+    (json) => BatchResult.fromJson(json, WordSegmentationResult.fromJson),
     cancellation,
   );
 

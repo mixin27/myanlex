@@ -1,10 +1,20 @@
 import type {
+  BatchConvertRequest,
   BatchResult,
   BatchSyllabifyRequest,
+  BatchTextRequest,
   BatchTransliterateRequest,
   SyllabificationResult,
 } from '@myanlex/application';
-import type { MyanmarTransliterationResult } from '@myanlex/types';
+import type {
+  BurmeseOrthographyValidationResult,
+  MyanmarEncodingConversionResult,
+  MyanmarEncodingDetectionResult,
+  MyanmarTransliterationResult,
+  NormalizationResult,
+  TextTokenizationResult,
+  WordSegmentationResult,
+} from '@myanlex/types';
 import {
   Body,
   Controller,
@@ -18,7 +28,9 @@ import { RequirePermissions } from '../../common/auth/require-permissions.decora
 import { ZodBodyPipe } from '../../common/validation/zod-body.pipe.js';
 import { BatchService } from './batch.service.js';
 import {
+  batchConvertRequestSchema,
   batchSyllabifyRequestSchema,
+  batchTextRequestSchema,
   batchTransliterateRequestSchema,
 } from './dto/batch-request.schema.js';
 
@@ -29,6 +41,31 @@ export class BatchController {
     @Inject(BatchService) private readonly batchService: BatchService,
   ) {}
 
+  @Post('detect')
+  @HttpCode(HttpStatus.OK)
+  detect(
+    @Body(new ZodBodyPipe(batchTextRequestSchema)) request: BatchTextRequest,
+  ): BatchResult<MyanmarEncodingDetectionResult> {
+    return this.batchService.detect(request);
+  }
+
+  @Post('normalize')
+  @HttpCode(HttpStatus.OK)
+  normalize(
+    @Body(new ZodBodyPipe(batchTextRequestSchema)) request: BatchTextRequest,
+  ): BatchResult<NormalizationResult> {
+    return this.batchService.normalize(request);
+  }
+
+  @Post('convert')
+  @HttpCode(HttpStatus.OK)
+  convert(
+    @Body(new ZodBodyPipe(batchConvertRequestSchema))
+    request: BatchConvertRequest,
+  ): BatchResult<MyanmarEncodingConversionResult> {
+    return this.batchService.convert(request);
+  }
+
   @Post('syllabify')
   @HttpCode(HttpStatus.OK)
   syllabify(
@@ -38,6 +75,14 @@ export class BatchController {
     return this.batchService.syllabify(request);
   }
 
+  @Post('validate')
+  @HttpCode(HttpStatus.OK)
+  validateOrthography(
+    @Body(new ZodBodyPipe(batchTextRequestSchema)) request: BatchTextRequest,
+  ): BatchResult<BurmeseOrthographyValidationResult> {
+    return this.batchService.validateOrthography(request);
+  }
+
   @Post('transliterate')
   @HttpCode(HttpStatus.OK)
   transliterate(
@@ -45,5 +90,21 @@ export class BatchController {
     request: BatchTransliterateRequest,
   ): BatchResult<MyanmarTransliterationResult> {
     return this.batchService.transliterate(request);
+  }
+
+  @Post('tokenize')
+  @HttpCode(HttpStatus.OK)
+  tokenize(
+    @Body(new ZodBodyPipe(batchTextRequestSchema)) request: BatchTextRequest,
+  ): BatchResult<TextTokenizationResult> {
+    return this.batchService.tokenize(request);
+  }
+
+  @Post('segment')
+  @HttpCode(HttpStatus.OK)
+  segment(
+    @Body(new ZodBodyPipe(batchTextRequestSchema)) request: BatchTextRequest,
+  ): BatchResult<WordSegmentationResult> {
+    return this.batchService.segmentWords(request);
   }
 }

@@ -3,7 +3,13 @@
 import asyncio
 import os
 
-from myanlex import AsyncMyanLex, BatchItem, MyanLex, MyanLexApiError
+from myanlex import (
+    AsyncMyanLex,
+    BatchConvertItem,
+    BatchItem,
+    MyanLex,
+    MyanLexApiError,
+)
 
 
 def cases():
@@ -39,6 +45,25 @@ def cases():
             "batch_transliterate",
             {"items": [BatchItem(id="ok", text="က")]},
             lambda r: r.results[0].success,
+        ),
+        (
+            "batch_convert",
+            {
+                "items": [
+                    BatchConvertItem(
+                        id="zg",
+                        text="ျမန္မာ",
+                        from_encoding="zawgyi",
+                        to_encoding="unicode",
+                    )
+                ]
+            },
+            lambda r: r.results[0].result.output == "မြန်မာ",
+        ),
+        (
+            "batch_segment",
+            {"items": [BatchItem(id="ok", text="ကျောင်းသွားသည်")]},
+            lambda r: len(r.results[0].result.words) == 3,
         ),
     ]
 
@@ -77,7 +102,7 @@ async def main():
             assert error.status == 400
         try:
             await client.normalize(text="က")
-            raise AssertionError("Rate limit should reject request 23")
+            raise AssertionError("Rate limit should reject request 27")
         except MyanLexApiError as error:
             assert error.status == 429 and error.retry_after_seconds is not None
 

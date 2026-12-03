@@ -55,8 +55,9 @@ Future<void> main() async {
 
 ## Lifecycle and safety
 
-All ten language operations plus `health()` have typed results. Batch items use
-`BatchItem` inputs and sealed `BatchSuccess<T>` / `BatchFailure<T>` outputs.
+All sixteen language and batch operations plus `health()` have typed results.
+Batch items use `BatchItem` inputs (`BatchConvertItem` for `batchConvert`, with
+its own direction) and sealed `BatchSuccess<T>` / `BatchFailure<T>` outputs.
 HTTP success does not mean every batch item succeeded.
 
 Pass `cancellation: token` with a `CancellationToken` and call `token.cancel()`

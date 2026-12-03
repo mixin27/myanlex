@@ -41,8 +41,9 @@ limiter is admission protection, not a financial accounting system.
   bypass is inappropriate for your deployment.
 - An organization shares its monthly request and character allowances across all
   projects and keys. Replacing or revoking a key does not reset consumption.
-- A batch reserves one request and the sum of submitted Unicode code points. A
-  single operation reserves one request and its submitted code points.
+- A batch (any `/v1/batch/*` route) reserves one request and the sum of
+  submitted Unicode code points. A single operation reserves one request and its
+  submitted code points.
 - Reservations happen after authentication/permission and burst-limit guards,
   before validation/handler execution. Later validation errors, processing
   errors, or disconnects are not refunded. Missing/non-string text contributes

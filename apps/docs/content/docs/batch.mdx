@@ -3,8 +3,23 @@ title: Batch operations
 description: Process ordered items and handle partial failures explicitly.
 ---
 
-Use `POST /v1/batch/syllabify` or `POST /v1/batch/transliterate`.
-Transliteration also requires the top-level `scheme: "ala-lc-2011"`.
+Every language operation has a batch route that runs it on up to 1,000 texts in
+one request. Each item gets the same result the single route would give.
+
+| Batch route                    | Single route               | Request                                            |
+| ------------------------------ | -------------------------- | -------------------------------------------------- |
+| `POST /v1/batch/detect`        | `/v1/text/detect`          | `items: [{ id, text }]`                            |
+| `POST /v1/batch/normalize`     | `/v1/text/normalize`       | `items: [{ id, text }]`                            |
+| `POST /v1/batch/convert`       | `/v1/text/convert`         | `items: [{ id, text, from, to, validateSource? }]` |
+| `POST /v1/batch/syllabify`     | `/v1/syllabify`            | `items: [{ id, text }]`                            |
+| `POST /v1/batch/validate`      | `/v1/orthography/validate` | `items: [{ id, text }]`                            |
+| `POST /v1/batch/transliterate` | `/v1/transliterate`        | `items: [{ id, text }]` and `scheme`               |
+| `POST /v1/batch/tokenize`      | `/v1/tokenize`             | `items: [{ id, text }]`                            |
+| `POST /v1/batch/segment`       | `/v1/segment`              | `items: [{ id, text }]`                            |
+
+Transliteration takes one top-level `scheme: "ala-lc-2011"` for every item.
+Conversion is the other way round: each item carries its own `from`, `to` and
+optional `validateSource`, so one batch can mix directions.
 
 ```json title="Syllabification request"
 {
@@ -19,6 +34,26 @@ The escaped lone surrogate deliberately demonstrates `invalid_unicode`. The
 response is HTTP 200 with the first item successful and the second failed.
 Always inspect each item's `success`, `result` or `error`. Results retain input
 order and IDs. Do not retry successful items when a batch partially fails.
+
+```json title="Conversion request"
+{
+  "items": [
+    { "id": "legacy", "text": "ျမန္မာ", "from": "zawgyi", "to": "unicode" },
+    {
+      "id": "checked",
+      "text": "မြန်မာ",
+      "from": "zawgyi",
+      "to": "unicode",
+      "validateSource": true
+    }
+  ]
+}
+```
+
+The second item claims to be Zawgyi but is already Unicode, so its source check
+fails it with `encoding_mismatch`; the first item still converts. Item errors
+are `invalid_unicode`, `text_too_long` and, for conversion with
+`validateSource`, `encoding_mixed`, `encoding_mismatch` or `encoding_uncertain`.
 
 ## Limits
 

@@ -9,6 +9,7 @@ import httpx
 from ._transport import Configuration, decode
 from .errors import MyanLexRequestError
 from .models import (
+    BatchConvertItem,
     BatchItem,
     BatchResult,
     ConversionResult,
@@ -143,6 +144,66 @@ class MyanLex:
             BatchResult[TransliterationResult],
         )
 
+    def batch_detect(
+        self, *, items: Sequence[BatchItem]
+    ) -> BatchResult[DetectionResult]:
+        return self._request(
+            "batch/detect",
+            {"items": [item.model_dump() for item in items]},
+            BatchResult[DetectionResult],
+        )
+
+    def batch_normalize(
+        self, *, items: Sequence[BatchItem]
+    ) -> BatchResult[NormalizationResult]:
+        return self._request(
+            "batch/normalize",
+            {"items": [item.model_dump() for item in items]},
+            BatchResult[NormalizationResult],
+        )
+
+    def batch_validate_orthography(
+        self, *, items: Sequence[BatchItem]
+    ) -> BatchResult[OrthographyResult]:
+        return self._request(
+            "batch/validate",
+            {"items": [item.model_dump() for item in items]},
+            BatchResult[OrthographyResult],
+        )
+
+    def batch_tokenize(
+        self, *, items: Sequence[BatchItem]
+    ) -> BatchResult[TokenizationResult]:
+        return self._request(
+            "batch/tokenize",
+            {"items": [item.model_dump() for item in items]},
+            BatchResult[TokenizationResult],
+        )
+
+    def batch_segment(
+        self, *, items: Sequence[BatchItem]
+    ) -> BatchResult[WordSegmentationResult]:
+        """Burmese word segmentation for many texts (POST /v1/batch/segment)."""
+        return self._request(
+            "batch/segment",
+            {"items": [item.model_dump() for item in items]},
+            BatchResult[WordSegmentationResult],
+        )
+
+    def batch_convert(
+        self, *, items: Sequence[BatchConvertItem]
+    ) -> BatchResult[ConversionResult]:
+        """Each item carries its own direction and optional source check."""
+        return self._request(
+            "batch/convert",
+            {
+                "items": [
+                    item.model_dump(by_alias=True, exclude_none=True) for item in items
+                ]
+            },
+            BatchResult[ConversionResult],
+        )
+
 
 class AsyncMyanLex:
     """Owns its HTTP client and supplied transport. Use a context manager."""
@@ -265,4 +326,64 @@ class AsyncMyanLex:
             "batch/transliterate",
             {"items": [item.model_dump() for item in items], "scheme": scheme},
             BatchResult[TransliterationResult],
+        )
+
+    async def batch_detect(
+        self, *, items: Sequence[BatchItem]
+    ) -> BatchResult[DetectionResult]:
+        return await self._request(
+            "batch/detect",
+            {"items": [item.model_dump() for item in items]},
+            BatchResult[DetectionResult],
+        )
+
+    async def batch_normalize(
+        self, *, items: Sequence[BatchItem]
+    ) -> BatchResult[NormalizationResult]:
+        return await self._request(
+            "batch/normalize",
+            {"items": [item.model_dump() for item in items]},
+            BatchResult[NormalizationResult],
+        )
+
+    async def batch_validate_orthography(
+        self, *, items: Sequence[BatchItem]
+    ) -> BatchResult[OrthographyResult]:
+        return await self._request(
+            "batch/validate",
+            {"items": [item.model_dump() for item in items]},
+            BatchResult[OrthographyResult],
+        )
+
+    async def batch_tokenize(
+        self, *, items: Sequence[BatchItem]
+    ) -> BatchResult[TokenizationResult]:
+        return await self._request(
+            "batch/tokenize",
+            {"items": [item.model_dump() for item in items]},
+            BatchResult[TokenizationResult],
+        )
+
+    async def batch_segment(
+        self, *, items: Sequence[BatchItem]
+    ) -> BatchResult[WordSegmentationResult]:
+        """Burmese word segmentation for many texts (POST /v1/batch/segment)."""
+        return await self._request(
+            "batch/segment",
+            {"items": [item.model_dump() for item in items]},
+            BatchResult[WordSegmentationResult],
+        )
+
+    async def batch_convert(
+        self, *, items: Sequence[BatchConvertItem]
+    ) -> BatchResult[ConversionResult]:
+        """Each item carries its own direction and optional source check."""
+        return await self._request(
+            "batch/convert",
+            {
+                "items": [
+                    item.model_dump(by_alias=True, exclude_none=True) for item in items
+                ]
+            },
+            BatchResult[ConversionResult],
         )

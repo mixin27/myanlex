@@ -1,11 +1,13 @@
 import asyncio
 import json
 import unittest
+from pathlib import Path
 
 import httpx
 
 from myanlex import (
     AsyncMyanLex,
+    BatchConvertItem,
     BatchItem,
     MyanLex,
     MyanLexApiError,
@@ -78,6 +80,65 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(result.profile, "burmese-words-myword-v1")
         self.assertEqual(result.words[0].syllables, 1)
         self.assertEqual(result.words[0].kind, "word")
+
+    def test_batch_routes(self):
+        seen = []
+
+        def handle(request):
+            seen.append(request)
+            return httpx.Response(200, json={"results": []})
+
+        client = self.client(handle)
+        items = [BatchItem(id="a", text="က")]
+        client.batch_detect(items=items)
+        client.batch_normalize(items=items)
+        client.batch_validate_orthography(items=items)
+        client.batch_tokenize(items=items)
+        client.batch_segment(items=items)
+        client.batch_convert(
+            items=[
+                BatchConvertItem(
+                    id="a", text="က", from_encoding="zawgyi", to_encoding="unicode"
+                ),
+                BatchConvertItem(
+                    id="b",
+                    text="က",
+                    from_encoding="unicode",
+                    to_encoding="zawgyi",
+                    validate_source=True,
+                ),
+            ]
+        )
+        contract = (
+            Path(__file__).resolve().parents[3] / "openapi" / "openapi.yaml"
+        ).read_text("utf-8")
+        paths = [request.url.path.removeprefix("/prefix/v1") for request in seen]
+        self.assertEqual(
+            paths,
+            [
+                "/batch/detect",
+                "/batch/normalize",
+                "/batch/validate",
+                "/batch/tokenize",
+                "/batch/segment",
+                "/batch/convert",
+            ],
+        )
+        for path in paths:
+            self.assertIn(f"  {path}:\n    post:", contract)
+        self.assertEqual(
+            json.loads(seen[-1].content)["items"],
+            [
+                {"id": "a", "text": "က", "from": "zawgyi", "to": "unicode"},
+                {
+                    "id": "b",
+                    "text": "က",
+                    "from": "unicode",
+                    "to": "zawgyi",
+                    "validateSource": True,
+                },
+            ],
+        )
 
     def test_convert_optional_flag_and_aliases(self):
         bodies = []

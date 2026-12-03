@@ -171,6 +171,26 @@ final class BatchItem {
   Json toJson() => {'id': id, 'text': text};
 }
 
+/// A conversion batch item: its own direction and optional source check.
+final class BatchConvertItem {
+  final String id, text, from, to;
+  final bool? validateSource;
+  const BatchConvertItem({
+    required this.id,
+    required this.text,
+    required this.from,
+    required this.to,
+    this.validateSource,
+  });
+  Json toJson() => {
+    'id': id,
+    'text': text,
+    'from': from,
+    'to': to,
+    'validateSource': ?validateSource,
+  };
+}
+
 sealed class BatchItemResult<T> {
   final String id;
   const BatchItemResult(this.id);

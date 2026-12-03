@@ -22,7 +22,7 @@ const app = await createApiApplication({
   apiKey,
   logger: false,
   quotasEnabled: false,
-  rateLimitMaxRequests: 11,
+  rateLimitMaxRequests: 13,
   rateLimitWindowMs: 60_000,
 });
 try {
@@ -74,6 +74,22 @@ try {
     ).results[0].success,
     true,
   );
+  assert.equal(
+    (
+      await client.batchConvert({
+        items: [{ id: 'zg', text: 'ျမန္မာ', from: 'zawgyi', to: 'unicode' }],
+      })
+    ).results[0].result.output,
+    'မြန်မာ',
+  );
+  assert.equal(
+    (
+      await client.batchSegment({
+        items: [{ id: 'a', text: 'ကျောင်းသွားသည်' }],
+      })
+    ).results[0].result.words.length,
+    3,
+  );
   await assert.rejects(
     client.normalize({ text: 123 }),
     (error) => error instanceof MyanLexApiError && error.status === 400,
@@ -87,7 +103,7 @@ try {
       error.retryAfterSeconds > 0,
   );
   log(
-    'SDK smoke test passed against all ten NestJS language routes, validation and rate limiting.',
+    'SDK smoke test passed against the NestJS language and batch routes, validation and rate limiting.',
   );
 } finally {
   await app.close();

@@ -2,6 +2,9 @@
 
 - Add `segment()` for Burmese word segmentation (`POST /v1/segment`), with
   `WordSegmentationResult` and `WordSegment` models.
+- Add `batchDetect()`, `batchNormalize()`, `batchConvert()` (with
+  `BatchConvertItem`), `batchValidateOrthography()`, `batchTokenize()` and
+  `batchSegment()` for the new batch routes.
 
 ## 0.1.0-beta.0
 

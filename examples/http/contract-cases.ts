@@ -59,6 +59,23 @@ export const languageExamples = [
     body: { items: [{ id: 'first', text: 'က' }], scheme: 'ala-lc-2011' },
     note: 'One explicit scheme applies to all items. Inspect every result instead of treating HTTP success as complete batch success.',
   },
+  {
+    path: '/batch/convert',
+    title: 'Batch conversion',
+    body: {
+      items: [
+        { id: 'legacy', text: 'ျမန္မာ', from: 'zawgyi', to: 'unicode' },
+        {
+          id: 'checked',
+          text: 'မြန်မာ',
+          from: 'zawgyi',
+          to: 'unicode',
+          validateSource: true,
+        },
+      ],
+    },
+    note: 'Each item carries its own direction and source check. The second item fails with encoding_mismatch because its source is already Unicode; the first still converts.',
+  },
 ] as const;
 
 export const firstRequest = `# Set MYANLEX_API_KEY securely in your environment first.

@@ -22,6 +22,35 @@ export function localSuite(application, core) {
         ],
       },
     ],
+    ...[
+      'batchDetect',
+      'batchNormalize',
+      'batchValidateOrthography',
+      'batchTokenize',
+    ].map((method) => [
+      method,
+      {
+        items: [
+          { id: 'ok', text },
+          { id: 'bad', text: '\ud800' },
+        ],
+      },
+    ]),
+    [
+      'batchConvert',
+      {
+        items: [
+          { id: 'zg', text: 'ျမန္မာ', from: 'zawgyi', to: 'unicode' },
+          {
+            id: 'checked',
+            text: 'မြန်မာ',
+            from: 'zawgyi',
+            to: 'unicode',
+            validateSource: true,
+          },
+        ],
+      },
+    ],
     [
       'batchTransliterate',
       {

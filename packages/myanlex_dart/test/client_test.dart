@@ -104,7 +104,7 @@ void main() {
   );
 
   test(
-    'all ten language routes match OpenAPI and decode typed results',
+    'all sixteen language routes match OpenAPI and decode typed results',
     () async {
       final contract = File('../../openapi/openapi.yaml').readAsStringSync();
       final seen = <String>[];
@@ -183,6 +183,20 @@ void main() {
               ],
             },
             '/batch/transliterate': {'results': []},
+            '/batch/detect': {'results': []},
+            '/batch/normalize': {'results': []},
+            '/batch/convert': {
+              'results': [
+                {
+                  'id': 'a',
+                  'success': true,
+                  'result': {...normalized, 'from': 'zawgyi', 'to': 'unicode'},
+                },
+              ],
+            },
+            '/batch/validate': {'results': []},
+            '/batch/tokenize': {'results': []},
+            '/batch/segment': {'results': []},
           };
           return json(values[path]!);
         }),
@@ -216,7 +230,27 @@ void main() {
       expect(batch.results.last, isA<BatchSuccess<SyllabificationResult>>());
       expect(() => batch.results.clear(), throwsUnsupportedError);
       await client.batchTransliterate(items: [], scheme: 'ala-lc-2011');
-      expect(seen.toSet(), hasLength(10));
+      await client.batchDetect(items: []);
+      await client.batchNormalize(items: []);
+      final converted = await client.batchConvert(
+        items: [
+          BatchConvertItem(
+            id: 'a',
+            text: 'ျမန္မာ',
+            from: 'zawgyi',
+            to: 'unicode',
+            validateSource: true,
+          ),
+        ],
+      );
+      expect(
+        (converted.results.single as BatchSuccess<ConversionResult>).result.to,
+        'unicode',
+      );
+      await client.batchValidateOrthography(items: []);
+      await client.batchTokenize(items: []);
+      await client.batchSegment(items: []);
+      expect(seen.toSet(), hasLength(16));
       client.close();
     },
   );
