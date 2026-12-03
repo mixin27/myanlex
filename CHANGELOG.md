@@ -21,6 +21,8 @@
   dictionaries (MIT), 1.06 MB gzipped in a separate entry point. Scored in
   `pnpm quality:report` against a 197-sentence draft evaluation set (F1 0.965;
   Node's ICU 0.924 for reference).
+- Playground word segmentation: local and API modes on the same build; local
+  mode loads the word data only when the operation is first run.
 - Engine speed: Zawgyi↔Unicode conversion is linear instead of quadratic (100
   KiB in about 20–30 ms instead of 124–143 ms) with byte-identical output, and
   validation, transliteration and tokenization scan each input once. Benchmarks

@@ -18,6 +18,15 @@ local execution. Input and options changes label earlier results stale. Applying
 output back to the editor is an explicit action. Detection shows uncertainty;
 tokenization means syllable/script segmentation, not dictionary words.
 
+**Word segmentation** splits Burmese text into dictionary words with the
+[word segmentation](/docs/language/word-segmentation) profile
+`burmese-words-myword-v1`, the same engine as `POST /v1/segment`. Its word data
+is large (about 1 MB compressed), so local mode downloads it the first time you
+run this operation; the other operations never load it. Each row shows the word,
+its kind (`word`, `unknown_word` or a passed-through token kind), its syllable
+count and its code-point span. A split is a statistical choice, not a claim
+about meaning, names or spelling.
+
 ## API mode
 
 Run sends text to the server only after selecting API mode and explicitly

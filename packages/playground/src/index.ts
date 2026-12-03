@@ -39,6 +39,7 @@ export const executionSchema = z.discriminatedUnion('operation', [
     })
     .strict(),
   z.object({ operation: z.literal('tokenize'), payload: text }).strict(),
+  z.object({ operation: z.literal('segment'), payload: text }).strict(),
   z
     .object({
       operation: z.literal('batch_syllabify'),
@@ -101,6 +102,12 @@ export const operations: Record<
     method: 'tokenizeText',
     note: 'Syllable/script boundaries, not dictionary word segmentation.',
   },
+  segment: {
+    label: 'Word segmentation',
+    path: 'segment',
+    method: 'segmentWords',
+    note: 'Statistical Burmese word boundaries; not a claim about meaning, names or spelling. Local mode downloads about 1 MB of word data on first use.',
+  },
   batch_syllabify: {
     label: 'Batch syllabification',
     path: 'batch/syllabify',
@@ -122,6 +129,7 @@ export type OperationResults = {
   orthography: ReturnType<MyanLexApplication['validateOrthography']>;
   transliterate: ReturnType<MyanLexApplication['transliterateText']>;
   tokenize: ReturnType<MyanLexApplication['tokenizeText']>;
+  segment: ReturnType<MyanLexApplication['segmentWords']>;
   batch_syllabify: ReturnType<MyanLexApplication['batchSyllabify']>;
   batch_transliterate: ReturnType<MyanLexApplication['batchTransliterate']>;
 };
@@ -152,6 +160,8 @@ export function dispatch(
       return application.transliterateText(request.payload);
     case 'tokenize':
       return application.tokenizeText(request.payload);
+    case 'segment':
+      return application.segmentWords(request.payload);
     case 'batch_syllabify':
       return application.batchSyllabify(request.payload);
     case 'batch_transliterate':
@@ -232,6 +242,12 @@ export const resultSchemas = {
     mixedScript: z.boolean(),
     scripts: z.array(z.string()),
     tokens: z.array(segment.safeExtend({ script: z.string() })),
+  }),
+  segment: z.strictObject({
+    ...base,
+    words: z.array(
+      segment.safeExtend({ syllables: z.number().int().nonnegative() }),
+    ),
   }),
   batch_syllabify: batch(syllables),
   batch_transliterate: batch(transliteration),

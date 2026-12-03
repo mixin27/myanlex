@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { createMyanLexApplication } from '@myanlex/application';
+import { segmentBurmeseWords } from '@myanlex/application/words';
 import { executeLocal, operations } from '@myanlex/playground';
 import type { ExecutionRequest } from '@myanlex/playground';
 import {
@@ -97,14 +98,19 @@ describe('playground HTTP admission', () => {
       headers: { cookie: 'valid', origin, ...headers },
       payload,
     });
-  it('matches local and API results for all nine operations on the same build', async () => {
-    const application = createMyanLexApplication();
+  it('matches local and API results for every operation on the same build', async () => {
+    // The browser worker injects the word segmenter only for `segment`.
+    const application = createMyanLexApplication({
+      wordSegmenter: segmentBurmeseWords,
+    });
     for (const operation of Object.keys(
       operations,
     ) as ExecutionRequest['operation'][]) {
       const payload = operation.startsWith('batch_')
         ? { items: [{ id: 'one', text: 'က😀' }] }
-        : { text: 'က😀' };
+        : operation === 'segment'
+          ? { text: 'မြန်မာနိုင်ငံ 2026 😀' }
+          : { text: 'က😀' };
       const parsed = {
         operation,
         payload: {
@@ -123,6 +129,7 @@ describe('playground HTTP admission', () => {
       expect(response.json().result).toEqual(local.result);
       expect(response.json().profiles).toEqual(local.profiles);
     }
+    expect(Object.keys(operations)).toContain('segment');
   });
   it('validates explicit saves without execution and rechecks creator access on owned reads', async () => {
     const snapshot = executeLocal(
