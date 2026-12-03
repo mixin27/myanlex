@@ -37,6 +37,12 @@ export const languageExamples = [
     note: 'The scheme is required. This deterministic mapping produces mranʻmā, not a translation or pronunciation guide. Unsupported spans are preserved and complete becomes false. Contextual cataloging decisions are outside this profile.',
   },
   {
+    path: '/transliterate',
+    title: 'Romanize a place name (BGN/PCGN)',
+    body: { text: 'ရန်ကုန်', scheme: 'bgn-pcgn-1970' },
+    note: 'Produces yan-gôn: sounds rather than letters, voicing inside the word and a hyphen between n and g. Each run of Burmese syllables is one word, so romanize one name at a time.',
+  },
+  {
     path: '/tokenize',
     title: 'Tokenize mixed text',
     body: { text: 'က😀' },

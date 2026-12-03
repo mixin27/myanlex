@@ -1,19 +1,50 @@
 ---
 title: Transliteration
-description: Deterministic ALA-LC mapping, not pronunciation or translation.
+description: ALA-LC transliteration and BGN/PCGN place-name romanization.
 ---
 
-`POST /v1/transliterate` requires the scheme `ala-lc-2011`.
+`POST /v1/transliterate` takes an explicit `scheme`. There is no default.
+
+| Scheme          | Profile                    | What it gives                                         |
+| --------------- | -------------------------- | ----------------------------------------------------- |
+| `ala-lc-2011`   | `ala-lc-2011-mapping-v1`   | Library of Congress transliteration, letter by letter |
+| `bgn-pcgn-1970` | `bgn-pcgn-1970-mapping-v1` | BGN/PCGN romanization for geographical names          |
+
+## ALA-LC 2011
 
 ```json
 { "text": "မြန်မာ", "scheme": "ala-lc-2011" }
 ```
 
-The output is `mranʻmā`, using profile `ala-lc-2011-mapping-v1`. This is an
-orthographic mapping, not an English spelling or a pronunciation guide. It
-preserves spacing and does not infer cataloging word divisions or contextual
-capitalization. Other schemes and reverse transliteration are not implemented.
+The output is `mranʻmā`. This is an orthographic mapping, not an English
+spelling or a pronunciation guide. It preserves spacing and does not infer
+cataloging word divisions or contextual capitalization.
+
+## BGN/PCGN 1970
+
+```json
+{ "text": "ရန်ကုန်", "scheme": "bgn-pcgn-1970" }
+```
+
+The output is `yan-gôn`. BGN/PCGN writes sounds rather than letters: `က` and `ခ`
+are both `k`, finals are written as spoken, tones are dropped, and consonants
+voice inside a word (`k` becomes `g` after a vowel or nasal). The hyphen keeps
+`n` + `g` apart from `ng`.
+
+Voicing and hyphens need word boundaries, and Burmese has no spaces between
+words, so each run of Burmese syllables is treated as one word. Romanize one
+place name at a time; for running text, split words first with
+[word segmentation](/docs/language/word-segmentation). A final `ည်` (read `i`,
+`in` or `e` depending on the word) is left unromanized and makes `complete`
+false. Output is lowercase.
+
+The table comes from the UN working group's copy of the BGN/PCGN 1970 system.
+MLCTS is not available: no openly published primary table for it was found.
+
+## Segments
 
 Segments are `transliterated`, `preserved`, or `unsupported`. Unsupported spans
 are retained and make `complete` false. Segment offsets refer to the original
-input, not the Latin output. Explicitly convert known Zawgyi input first.
+input, not the Latin output. In BGN/PCGN, a final written as its own syllable
+(`သင်္ချို` + `င်း`) joins the segment before it. Reverse transliteration is not
+implemented. Explicitly convert known Zawgyi input first.

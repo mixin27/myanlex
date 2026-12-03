@@ -21,6 +21,12 @@ result.output; // 'mranʻmā'
 The profile accepts standard Unicode Burmese. It does not detect or convert
 Zawgyi; callers must perform an explicit Zawgyi-to-Unicode conversion first.
 
+Both schemes share one syllable analysis
+(`packages/core/src/transliteration/syllable-structure.ts`); each maps it with
+its own tables. This profile's output did not change when the analysis was
+shared: a test compares it with the previous mapper on every corpus input and on
+50,000 random sequences.
+
 ## Mechanical mapping boundary
 
 ALA-LC also specifies lexical word division and contextual capitalization for
@@ -75,7 +81,8 @@ Version 1 does not:
 - infer pronunciation, voicing, schwa reduction, or exceptional readings;
 - transliterate Latin output back to Myanmar;
 - normalize malformed text automatically; or
-- implement MLCTS, BGN/PCGN, IPA, or a simplified `myanma`-style scheme.
+- implement MLCTS, IPA, or a simplified `myanma`-style scheme. BGN/PCGN 1970 is
+  a separate profile: [BGN/PCGN 1970 romanization](transliteration-bgn-pcgn.md).
 
 Additional schemes require their own specification, identifier, corpus, and
 review. They must not silently change this profile.

@@ -1,0 +1,989 @@
+{
+  "$schema": "../schema/transliteration.schema.json",
+  "schema_version": 1,
+  "scheme": "bgn-pcgn-1970",
+  "profile": "bgn-pcgn-1970-mapping-v1",
+  "description": "BGN/PCGN 1970 romanization of Burmese, applied mechanically with each run of Burmese syllables read as one word.",
+  "license": "MIT",
+  "sources": [
+    "https://unstats.un.org/unsd/ungegn/working_groups/wg5/documents/wgrr4burmese.pdf",
+    "https://www.gov.uk/government/publications/romanization-systems"
+  ],
+  "derivation": "Table rows and examples were transcribed from the UNGEGN Working Group on Romanization Systems report on Burmese (version 4.0, September 2013), which reproduces the BGN/PCGN 1970 system; expected outputs for project-authored cases apply the source notes by hand. Output is lowercase and keeps input spacing. See docs/linguistic/transliteration-bgn-pcgn.md.",
+  "review_status": "source_verified",
+  "cases": [
+    {
+      "id": "consonant-ka",
+      "input": "က",
+      "expected": "ka",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-kha",
+      "input": "ခ",
+      "expected": "ka",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-ga",
+      "input": "ဂ",
+      "expected": "ga",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-gha",
+      "input": "ဃ",
+      "expected": "ga",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-nga",
+      "input": "င",
+      "expected": "nga",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-ca",
+      "input": "စ",
+      "expected": "sa",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-cha",
+      "input": "ဆ",
+      "expected": "sa",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-ja",
+      "input": "ဇ",
+      "expected": "za",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-jha",
+      "input": "ဈ",
+      "expected": "za",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-nya",
+      "input": "ည",
+      "expected": "nya",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-tta",
+      "input": "ဋ",
+      "expected": "ta",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-ttha",
+      "input": "ဌ",
+      "expected": "ta",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-dda",
+      "input": "ဍ",
+      "expected": "da",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-ddha",
+      "input": "ဎ",
+      "expected": "da",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-nna",
+      "input": "ဏ",
+      "expected": "na",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-ta",
+      "input": "တ",
+      "expected": "ta",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-tha",
+      "input": "ထ",
+      "expected": "ta",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-da",
+      "input": "ဒ",
+      "expected": "da",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-dha",
+      "input": "ဓ",
+      "expected": "da",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-na",
+      "input": "န",
+      "expected": "na",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-pa",
+      "input": "ပ",
+      "expected": "pa",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-pha",
+      "input": "ဖ",
+      "expected": "pa",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-ba",
+      "input": "ဗ",
+      "expected": "ba",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-bha",
+      "input": "ဘ",
+      "expected": "ba",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-ma",
+      "input": "မ",
+      "expected": "ma",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-ya",
+      "input": "ယ",
+      "expected": "ya",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-ra",
+      "input": "ရ",
+      "expected": "ya",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-la",
+      "input": "လ",
+      "expected": "la",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-wa",
+      "input": "ဝ",
+      "expected": "wa",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-sa",
+      "input": "သ",
+      "expected": "tha",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-ha",
+      "input": "ဟ",
+      "expected": "ha",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-lla",
+      "input": "ဠ",
+      "expected": "la",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-a",
+      "input": "အ",
+      "expected": "a",
+      "complete": true,
+      "basis": "Source table I (consonant characters)."
+    },
+    {
+      "id": "consonant-nya-variant",
+      "input": "ဉ",
+      "expected": "nya",
+      "complete": true,
+      "basis": "Source table I, footnote B: ဉ is the syllable-final variant of ည."
+    },
+    {
+      "id": "independent-i",
+      "input": "ဣ",
+      "expected": "i",
+      "complete": true,
+      "basis": "Source table II (independent vowel characters)."
+    },
+    {
+      "id": "independent-ii",
+      "input": "ဤ",
+      "expected": "i",
+      "complete": true,
+      "basis": "Source table II (independent vowel characters)."
+    },
+    {
+      "id": "independent-u",
+      "input": "ဥ",
+      "expected": "u",
+      "complete": true,
+      "basis": "Source table II (independent vowel characters)."
+    },
+    {
+      "id": "independent-uu",
+      "input": "ဦ",
+      "expected": "u",
+      "complete": true,
+      "basis": "Source table II (independent vowel characters)."
+    },
+    {
+      "id": "independent-e",
+      "input": "ဧ",
+      "expected": "e",
+      "complete": true,
+      "basis": "Source table II (independent vowel characters)."
+    },
+    {
+      "id": "independent-e-abbreviation",
+      "input": "၏",
+      "expected": "e",
+      "complete": true,
+      "basis": "Source table II (independent vowel characters)."
+    },
+    {
+      "id": "independent-o",
+      "input": "ဩ",
+      "expected": "aw",
+      "complete": true,
+      "basis": "Source table II (independent vowel characters)."
+    },
+    {
+      "id": "independent-au",
+      "input": "ဪ",
+      "expected": "aw",
+      "complete": true,
+      "basis": "Source table II (independent vowel characters)."
+    },
+    {
+      "id": "vowel-anusvara",
+      "input": "ကံ",
+      "expected": "kan",
+      "complete": true,
+      "basis": "Source table III (abbreviated vowel characters)."
+    },
+    {
+      "id": "vowel-aa",
+      "input": "ကာ",
+      "expected": "ka",
+      "complete": true,
+      "basis": "Source table III (abbreviated vowel characters)."
+    },
+    {
+      "id": "vowel-i",
+      "input": "ကိ",
+      "expected": "ki",
+      "complete": true,
+      "basis": "Source table III (abbreviated vowel characters)."
+    },
+    {
+      "id": "vowel-ii",
+      "input": "ကီ",
+      "expected": "ki",
+      "complete": true,
+      "basis": "Source table III (abbreviated vowel characters)."
+    },
+    {
+      "id": "vowel-u",
+      "input": "ကု",
+      "expected": "ku",
+      "complete": true,
+      "basis": "Source table III (abbreviated vowel characters)."
+    },
+    {
+      "id": "vowel-uu",
+      "input": "ကူ",
+      "expected": "ku",
+      "complete": true,
+      "basis": "Source table III (abbreviated vowel characters)."
+    },
+    {
+      "id": "vowel-ai",
+      "input": "ကဲ",
+      "expected": "kè",
+      "complete": true,
+      "basis": "Source table III (abbreviated vowel characters)."
+    },
+    {
+      "id": "vowel-aw",
+      "input": "ကော",
+      "expected": "kaw",
+      "complete": true,
+      "basis": "Source table III (abbreviated vowel characters)."
+    },
+    {
+      "id": "vowel-aw-asat",
+      "input": "ကော်",
+      "expected": "kaw",
+      "complete": true,
+      "basis": "Source table III (abbreviated vowel characters)."
+    },
+    {
+      "id": "vowel-o",
+      "input": "ကို",
+      "expected": "ko",
+      "complete": true,
+      "basis": "Source table III (abbreviated vowel characters)."
+    },
+    {
+      "id": "vowel-e",
+      "input": "ကေ",
+      "expected": "ke",
+      "complete": true,
+      "basis": "Source table III (abbreviated vowel characters)."
+    },
+    {
+      "id": "vowel-tall-aa",
+      "input": "ခါ",
+      "expected": "ka",
+      "complete": true,
+      "basis": "Source table III, footnote A example."
+    },
+    {
+      "id": "vowel-tall-aw",
+      "input": "ခေါ်",
+      "expected": "kaw",
+      "complete": true,
+      "basis": "Source table III, footnote A example."
+    },
+    {
+      "id": "vowel-kyu",
+      "input": "ကျူ",
+      "expected": "kyu",
+      "complete": true,
+      "basis": "Source table III, footnote B example."
+    },
+    {
+      "id": "vowel-myo",
+      "input": "မျိုး",
+      "expected": "myo",
+      "complete": true,
+      "basis": "Source table III, footnote B example; the tone mark is not romanized (note 7)."
+    },
+    {
+      "id": "medial-ra",
+      "input": "ကြ",
+      "expected": "kya",
+      "complete": true,
+      "basis": "Source table IV.1."
+    },
+    {
+      "id": "medial-ya",
+      "input": "ကျ",
+      "expected": "kya",
+      "complete": true,
+      "basis": "Source table IV.2."
+    },
+    {
+      "id": "medial-wa",
+      "input": "ကွ",
+      "expected": "kwa",
+      "complete": true,
+      "basis": "Source table IV.3."
+    },
+    {
+      "id": "medial-ha",
+      "input": "မှ",
+      "expected": "hma",
+      "complete": true,
+      "basis": "Source table IV.4, footnote C example."
+    },
+    {
+      "id": "medial-kh-ra",
+      "input": "ခြ",
+      "expected": "cha",
+      "complete": true,
+      "basis": "Source table IV.1, footnote A exception."
+    },
+    {
+      "id": "medial-kh-ya",
+      "input": "ချ",
+      "expected": "cha",
+      "complete": true,
+      "basis": "Source table IV.2, footnote B exception."
+    },
+    {
+      "id": "medial-ra-ha",
+      "input": "ရှ",
+      "expected": "sha",
+      "complete": true,
+      "basis": "Source table IV.4, footnote C exception."
+    },
+    {
+      "id": "medial-ra-wa",
+      "input": "ကြွ",
+      "expected": "kywa",
+      "complete": true,
+      "basis": "Source table IV, combinations."
+    },
+    {
+      "id": "medial-ya-wa",
+      "input": "ကျွ",
+      "expected": "kywa",
+      "complete": true,
+      "basis": "Source table IV, combinations."
+    },
+    {
+      "id": "ending-1",
+      "input": "ကက်",
+      "expected": "ket",
+      "complete": true,
+      "basis": "Source table V, entry 1, with initial က."
+    },
+    {
+      "id": "ending-2",
+      "input": "ကိုက်",
+      "expected": "kaik",
+      "complete": true,
+      "basis": "Source table V, entry 2, with initial က."
+    },
+    {
+      "id": "ending-3",
+      "input": "ကောက်",
+      "expected": "kauk",
+      "complete": true,
+      "basis": "Source table V, entry 3, with initial က."
+    },
+    {
+      "id": "ending-4",
+      "input": "ကင်",
+      "expected": "kin",
+      "complete": true,
+      "basis": "Source table V, entry 4, with initial က."
+    },
+    {
+      "id": "ending-5",
+      "input": "ကိုင်",
+      "expected": "kaing",
+      "complete": true,
+      "basis": "Source table V, entry 5, with initial က."
+    },
+    {
+      "id": "ending-6",
+      "input": "ကောင်",
+      "expected": "kaung",
+      "complete": true,
+      "basis": "Source table V, entry 6, with initial က."
+    },
+    {
+      "id": "ending-7",
+      "input": "ကစ်",
+      "expected": "kit",
+      "complete": true,
+      "basis": "Source table V, entry 7, with initial က."
+    },
+    {
+      "id": "ending-10",
+      "input": "ကတ်",
+      "expected": "kat",
+      "complete": true,
+      "basis": "Source table V, entry 10, with initial က."
+    },
+    {
+      "id": "ending-11",
+      "input": "ကိတ်",
+      "expected": "keik",
+      "complete": true,
+      "basis": "Source table V, entry 11, with initial က."
+    },
+    {
+      "id": "ending-12",
+      "input": "ကုတ်",
+      "expected": "kôk",
+      "complete": true,
+      "basis": "Source table V, entry 12, with initial က."
+    },
+    {
+      "id": "ending-13",
+      "input": "ကွတ်",
+      "expected": "kut",
+      "complete": true,
+      "basis": "Source table V, entry 13, with initial က."
+    },
+    {
+      "id": "ending-14",
+      "input": "ဝတ်",
+      "expected": "wut",
+      "complete": true,
+      "basis": "Source table V, entry 14, with initial က."
+    },
+    {
+      "id": "ending-15",
+      "input": "ကေတ်",
+      "expected": "kit",
+      "complete": true,
+      "basis": "Source table V, entry 15, with initial က."
+    },
+    {
+      "id": "ending-16",
+      "input": "ကန်",
+      "expected": "kan",
+      "complete": true,
+      "basis": "Source table V, entry 16, with initial က."
+    },
+    {
+      "id": "ending-17",
+      "input": "ကိန်",
+      "expected": "kein",
+      "complete": true,
+      "basis": "Source table V, entry 17, with initial က."
+    },
+    {
+      "id": "ending-18",
+      "input": "ကုန်",
+      "expected": "kôn",
+      "complete": true,
+      "basis": "Source table V, entry 18, with initial က."
+    },
+    {
+      "id": "ending-19",
+      "input": "ကွန်",
+      "expected": "kun",
+      "complete": true,
+      "basis": "Source table V, entry 19, with initial က."
+    },
+    {
+      "id": "ending-20",
+      "input": "ဝန်",
+      "expected": "wun",
+      "complete": true,
+      "basis": "Source table V, entry 20, with initial က."
+    },
+    {
+      "id": "ending-21",
+      "input": "ကပ်",
+      "expected": "kat",
+      "complete": true,
+      "basis": "Source table V, entry 21, with initial က."
+    },
+    {
+      "id": "ending-22",
+      "input": "ကိပ်",
+      "expected": "keik",
+      "complete": true,
+      "basis": "Source table V, entry 22, with initial က."
+    },
+    {
+      "id": "ending-23",
+      "input": "ကုပ်",
+      "expected": "kôk",
+      "complete": true,
+      "basis": "Source table V, entry 23, with initial က."
+    },
+    {
+      "id": "ending-24",
+      "input": "ကွပ်",
+      "expected": "kut",
+      "complete": true,
+      "basis": "Source table V, entry 24, with initial က."
+    },
+    {
+      "id": "ending-25",
+      "input": "ကမ်",
+      "expected": "kan",
+      "complete": true,
+      "basis": "Source table V, entry 25, with initial က."
+    },
+    {
+      "id": "ending-26",
+      "input": "ကိမ်",
+      "expected": "kein",
+      "complete": true,
+      "basis": "Source table V, entry 26, with initial က."
+    },
+    {
+      "id": "ending-27",
+      "input": "ကုမ်",
+      "expected": "kôn",
+      "complete": true,
+      "basis": "Source table V, entry 27, with initial က."
+    },
+    {
+      "id": "ending-28",
+      "input": "ကွမ်",
+      "expected": "kun",
+      "complete": true,
+      "basis": "Source table V, entry 28, with initial က."
+    },
+    {
+      "id": "ending-29",
+      "input": "ဝမ်",
+      "expected": "wun",
+      "complete": true,
+      "basis": "Source table V, entry 29, with initial က."
+    },
+    {
+      "id": "ending-30",
+      "input": "ကယ်",
+      "expected": "kè",
+      "complete": true,
+      "basis": "Source table V, entry 30, with initial က."
+    },
+    {
+      "id": "ending-31",
+      "input": "ကဉ်",
+      "expected": "kin",
+      "complete": true,
+      "basis": "Source table V, entry 31, with initial က."
+    },
+    {
+      "id": "ending-33",
+      "input": "ကိံ",
+      "expected": "kein",
+      "complete": true,
+      "basis": "Source table V, entry 33, with initial က."
+    },
+    {
+      "id": "ending-34",
+      "input": "ကုံ",
+      "expected": "kôn",
+      "complete": true,
+      "basis": "Source table V, entry 34, with initial က."
+    },
+    {
+      "id": "ending-35",
+      "input": "ဝံ",
+      "expected": "wun",
+      "complete": true,
+      "basis": "Source table V, entry 35, with initial က."
+    },
+    {
+      "id": "ending-9-ambiguous",
+      "input": "ကည်",
+      "expected": "ကည်",
+      "complete": false,
+      "basis": "Source table V, entry 9: i, in or e by actual pronunciation, which the spelling does not show; not romanized."
+    },
+    {
+      "id": "note-2-madama",
+      "input": "မဒမ",
+      "expected": "madama",
+      "complete": true,
+      "basis": "Source note 2 example."
+    },
+    {
+      "id": "note-3-aga",
+      "input": "အကာ",
+      "expected": "aga",
+      "complete": true,
+      "basis": "Source note 3 example."
+    },
+    {
+      "id": "note-3-obe",
+      "input": "အိုဘဲ့",
+      "expected": "obè",
+      "complete": true,
+      "basis": "Source note 3 example."
+    },
+    {
+      "id": "note-3-at",
+      "input": "အပ်",
+      "expected": "at",
+      "complete": true,
+      "basis": "Source note 3 example."
+    },
+    {
+      "id": "note-3-ma-u",
+      "input": "မအူ",
+      "expected": "ma-u",
+      "complete": true,
+      "basis": "Source note 3 example."
+    },
+    {
+      "id": "note-3-thibin-aing",
+      "input": "သီးပင်အိုင်",
+      "expected": "thibin-aing",
+      "complete": true,
+      "basis": "Source note 3 example."
+    },
+    {
+      "id": "note-4-kye-e",
+      "input": "ကြေဧ",
+      "expected": "kye-e",
+      "complete": true,
+      "basis": "Source note 4 example."
+    },
+    {
+      "id": "note-5-panyza",
+      "input": "ပဉ္ဇ",
+      "expected": "panyza",
+      "complete": true,
+      "basis": "Source note 5 example."
+    },
+    {
+      "id": "note-5-andimabawa",
+      "input": "အန္တိမဘဝ",
+      "expected": "andimabawa",
+      "complete": true,
+      "basis": "Source note 5 example."
+    },
+    {
+      "id": "note-5-thetta",
+      "input": "သေတ္တာ",
+      "expected": "thetta",
+      "complete": true,
+      "basis": "Source note 5 example."
+    },
+    {
+      "id": "note-5-missa",
+      "input": "မိစ္ဆာ",
+      "expected": "missa",
+      "complete": true,
+      "basis": "Source note 5 example."
+    },
+    {
+      "id": "note-6-in-gut",
+      "input": "အင်းကွတ်",
+      "expected": "in-gut",
+      "complete": true,
+      "basis": "Source note 6 example."
+    },
+    {
+      "id": "note-6-shwengan",
+      "input": "ရွှေငန်",
+      "expected": "shwengan",
+      "complete": true,
+      "basis": "Source note 6 example."
+    },
+    {
+      "id": "kinzi-bin-gala-aw",
+      "input": "ဘင်္ဂလား အော်",
+      "expected": "bin-gala aw",
+      "complete": true,
+      "basis": "Source table IV.5, footnote D example; MyanLex keeps the input space and does not capitalize."
+    },
+    {
+      "id": "word-yangon",
+      "input": "ရန်ကုန်",
+      "expected": "yan-gôn",
+      "complete": true,
+      "basis": "Note 1 voicing after a nasal, then note 6: a hyphen between final n and g; table V entries 16 and 18."
+    },
+    {
+      "id": "word-myanma",
+      "input": "မြန်မာ",
+      "expected": "myanma",
+      "complete": true,
+      "basis": "Table IV.1 and table V entry 16; no voicing for m."
+    },
+    {
+      "id": "voicing-ch",
+      "input": "မချ",
+      "expected": "magya",
+      "complete": true,
+      "basis": "Note 1: ch > gy after a vowel."
+    },
+    {
+      "id": "voicing-k",
+      "input": "မက",
+      "expected": "maga",
+      "complete": true,
+      "basis": "Note 1: k > g after a vowel."
+    },
+    {
+      "id": "voicing-p",
+      "input": "မပ",
+      "expected": "maba",
+      "complete": true,
+      "basis": "Note 1: p > b after a vowel."
+    },
+    {
+      "id": "voicing-s",
+      "input": "မစ",
+      "expected": "maza",
+      "complete": true,
+      "basis": "Note 1: s > z after a vowel."
+    },
+    {
+      "id": "voicing-t",
+      "input": "မတ",
+      "expected": "mada",
+      "complete": true,
+      "basis": "Note 1: t > d after a vowel."
+    },
+    {
+      "id": "voicing-ky",
+      "input": "မကျ",
+      "expected": "magya",
+      "complete": true,
+      "basis": "Note 1: k > g, medial y kept."
+    },
+    {
+      "id": "no-voicing-after-stop",
+      "input": "ကတ်ကာ",
+      "expected": "katka",
+      "complete": true,
+      "basis": "Note 1 applies only after a vowel or nasal."
+    },
+    {
+      "id": "no-voicing-th",
+      "input": "မသ",
+      "expected": "matha",
+      "complete": true,
+      "basis": "Note 1 lists ch, k, p, s and t only; th is unchanged."
+    },
+    {
+      "id": "voicing-after-ng",
+      "input": "ကောင်းကင်",
+      "expected": "kaunggin",
+      "complete": true,
+      "basis": "Note 1 after the nasal ng; note 6 hyphen only after a final n."
+    },
+    {
+      "id": "hyphen-n-y",
+      "input": "ကန်ယ",
+      "expected": "kan-ya",
+      "complete": true,
+      "basis": "Note 6: n before y."
+    },
+    {
+      "id": "hyphen-t-h",
+      "input": "ကတ်ဟ",
+      "expected": "kat-ha",
+      "complete": true,
+      "basis": "Note 6: t before h."
+    },
+    {
+      "id": "kinzi-voicing",
+      "input": "သင်္ချိုင်း",
+      "expected": "thin-gyaing",
+      "complete": true,
+      "basis": "Table IV.5 kinzi, note 1 voicing and note 6 hyphen."
+    },
+    {
+      "id": "tone-marks",
+      "input": "မ့ကား",
+      "expected": "maga",
+      "complete": true,
+      "basis": "Note 7: tone marks are not romanized; note 1 voicing."
+    },
+    {
+      "id": "separate-words",
+      "input": "ကုန် ကုန်",
+      "expected": "kôn kôn",
+      "complete": true,
+      "basis": "A space ends the word (MyanLex word rule): no voicing across it."
+    },
+    {
+      "id": "medial-w-final",
+      "input": "ကွက်",
+      "expected": "kwet",
+      "complete": true,
+      "basis": "Table IV.3 with table V entry 1: w is kept before finals other than t, n, p and m."
+    },
+    {
+      "id": "anusvara-w",
+      "input": "ကွံ",
+      "expected": "kun",
+      "complete": true,
+      "basis": "Table V entries 19, 28 and 35: ံ follows န် and မ် after w (MyanLex reading)."
+    },
+    {
+      "id": "digits",
+      "input": "၁၉၇၀",
+      "expected": "1970",
+      "complete": true,
+      "basis": "MyanLex extension: Myanmar digits as ASCII digits, as in ala-lc-2011."
+    },
+    {
+      "id": "punctuation",
+      "input": "ကာ။",
+      "expected": "ka.",
+      "complete": true,
+      "basis": "MyanLex extension: ။ as a full stop, as in ala-lc-2011."
+    },
+    {
+      "id": "mixed-latin",
+      "input": "A ရန်ကုန်",
+      "expected": "A yan-gôn",
+      "complete": true,
+      "basis": "Non-Myanmar text is preserved."
+    },
+    {
+      "id": "unsupported-final",
+      "input": "ဂုဏ်",
+      "expected": "ဂုဏ်",
+      "complete": false,
+      "basis": "ဏ် is not a final in table V; kept as written."
+    },
+    {
+      "id": "unsupported-great-sa",
+      "input": "ဿ",
+      "expected": "ဿ",
+      "complete": false,
+      "basis": "ဿ is not mapped; kept as written."
+    },
+    {
+      "id": "unsupported-abbreviation",
+      "input": "၍",
+      "expected": "၍",
+      "complete": false,
+      "basis": "The abbreviation ၍ is not in the source tables."
+    },
+    {
+      "id": "unsupported-ends-word",
+      "input": "ကည်ကာ",
+      "expected": "ကည်ka",
+      "complete": false,
+      "basis": "An unromanized syllable ends the word: the next starts a new word, without voicing."
+    },
+    {
+      "id": "independent-vowel-tone",
+      "input": "ပြင်ဦးလွင်",
+      "expected": "pyin-ulwin",
+      "complete": true,
+      "basis": "Note 4 (hyphen before a later independent vowel) and note 7 (tone marks are not romanized); no note adds a hyphen before l."
+    }
+  ]
+}

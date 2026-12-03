@@ -24,10 +24,10 @@
       "const": 1
     },
     "scheme": {
-      "const": "ala-lc-2011"
+      "enum": ["ala-lc-2011", "bgn-pcgn-1970"]
     },
     "profile": {
-      "const": "ala-lc-2011-mapping-v1"
+      "enum": ["ala-lc-2011-mapping-v1", "bgn-pcgn-1970-mapping-v1"]
     },
     "description": {
       "type": "string",

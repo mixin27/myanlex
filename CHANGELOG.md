@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- BGN/PCGN 1970 romanization (`bgn-pcgn-1970`, profile
+  `bgn-pcgn-1970-mapping-v1`) for `/v1/transliterate` and its batch, from the
+  UNGEGN copy of the system: sounds rather than letters, voicing and hyphens
+  within a word (each run of Burmese syllables), no tones. Final `ည်` is left
+  unromanized. ALA-LC now shares one syllable analysis with it, with
+  byte-identical output. MLCTS is not implemented: no openly published primary
+  table was found.
 - Versioned language operations: detection, explicit Unicode/Zawgyi conversion,
   safe NFC normalization, Burmese orthographic syllabification and validation,
   ALA-LC mapping transliteration, and mixed-script tokenization.

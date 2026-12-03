@@ -3,7 +3,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { InputEditor } from './input-editor';
-import { runShortcut } from './workbench';
+import { executionRequest, runShortcut } from './workbench';
 import { ResultView } from './result-view';
 import { executeLocal } from '@myanlex/playground';
 import { createMyanLexApplication } from '@myanlex/application';
@@ -51,6 +51,57 @@ describe('playground DOM and keyboard safety', () => {
     await act(async () => checkbox.click());
     expect(setGuarded).toHaveBeenCalledWith(false);
     expect(node.querySelector('select')).not.toBeNull();
+    await act(async () => root.unmount());
+  });
+  it('lets transliteration choose its scheme', async () => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    const node = document.createElement('div');
+    document.body.append(node);
+    const root = createRoot(node);
+    const setScheme = vi.fn();
+    await act(async () =>
+      root.render(
+        <InputEditor
+          operation="transliterate"
+          text="ရန်ကုန်"
+          setText={vi.fn()}
+          rows={[]}
+          setRows={vi.fn()}
+          from="unicode"
+          to="zawgyi"
+          setFrom={vi.fn()}
+          setTo={vi.fn()}
+          guarded={true}
+          setGuarded={vi.fn()}
+          scheme="ala-lc-2011"
+          setScheme={setScheme}
+        />,
+      ),
+    );
+    const select = node.querySelector('select')!;
+    expect(Array.from(select.options).map((option) => option.value)).toEqual([
+      'ala-lc-2011',
+      'bgn-pcgn-1970',
+    ]);
+    await act(async () => {
+      select.value = 'bgn-pcgn-1970';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(setScheme).toHaveBeenCalledWith('bgn-pcgn-1970');
+    expect(
+      executionRequest(
+        'transliterate',
+        'ရန်ကုန်',
+        [],
+        'unicode',
+        'zawgyi',
+        true,
+        'bgn-pcgn-1970',
+      ),
+    ).toEqual({
+      operation: 'transliterate',
+      payload: { text: 'ရန်ကုန်', scheme: 'bgn-pcgn-1970' },
+    });
     await act(async () => root.unmount());
   });
   it('preserves IME composition and supports both platform run shortcuts', () => {

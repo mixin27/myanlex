@@ -5061,7 +5061,12 @@ components:
           maxLength: 100000
         scheme:
           type: string
-          enum: [ala-lc-2011]
+          enum: [ala-lc-2011, bgn-pcgn-1970]
+          description:
+            '`ala-lc-2011`: Library of Congress transliteration (profile
+            `ala-lc-2011-mapping-v1`). `bgn-pcgn-1970`: BGN/PCGN
+            geographical-name romanization, with each run of Burmese syllables
+            treated as one word (profile `bgn-pcgn-1970-mapping-v1`).'
     ConversionEncoding:
       type: string
       enum: [unicode, zawgyi]
@@ -5239,10 +5244,10 @@ components:
           type: string
         scheme:
           type: string
-          enum: [ala-lc-2011]
+          enum: [ala-lc-2011, bgn-pcgn-1970]
         profile:
           type: string
-          const: ala-lc-2011-mapping-v1
+          enum: [ala-lc-2011-mapping-v1, bgn-pcgn-1970-mapping-v1]
         complete:
           type: boolean
         segments:
@@ -5430,7 +5435,12 @@ components:
           description: Combined item text is limited to 1,000,000 UTF-8 bytes.
         scheme:
           type: string
-          enum: [ala-lc-2011]
+          enum: [ala-lc-2011, bgn-pcgn-1970]
+          description:
+            '`ala-lc-2011`: Library of Congress transliteration (profile
+            `ala-lc-2011-mapping-v1`). `bgn-pcgn-1970`: BGN/PCGN
+            geographical-name romanization, with each run of Burmese syllables
+            treated as one word (profile `bgn-pcgn-1970-mapping-v1`).'
     BatchItemError:
       type: object
       additionalProperties: false

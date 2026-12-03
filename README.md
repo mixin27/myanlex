@@ -23,15 +23,16 @@ normalization, Burmese orthographic syllabification, linguistic specifications,
 structural orthography validation, corpus formats, and the core package
 boundary. It also provides conservative standard Unicode and Zawgyi detection
 and explicit conversion in both directions, plus source-preserving ALA-LC 2011
-Myanmar-to-Latin transliteration and lossless Myanmar-aware tokenization with
-mixed-script reporting. A framework-independent application-service boundary and
-linted OpenAPI 3.2.1 contract now expose those capabilities for future HTTP
-adapters. The first adapter is a NestJS 12 and Fastify 5 API with bearer-key
-authentication, rate limiting, strict request validation, batch processing, and
-RFC 9457 problem responses. The developer-platform foundation now adds a
-PostgreSQL/Prisma schema, dynamic roles and permissions, hashed project API
-keys, privacy-safe usage records, Swagger and Scalar documentation, and a
-Next.js developer portal shell.
+Myanmar-to-Latin transliteration, BGN/PCGN 1970 place-name romanization, and
+lossless Myanmar-aware tokenization with mixed-script reporting. A
+framework-independent application-service boundary and linted OpenAPI 3.2.1
+contract now expose those capabilities for future HTTP adapters. The first
+adapter is a NestJS 12 and Fastify 5 API with bearer-key authentication, rate
+limiting, strict request validation, batch processing, and RFC 9457 problem
+responses. The developer-platform foundation now adds a PostgreSQL/Prisma
+schema, dynamic roles and permissions, hashed project API keys, privacy-safe
+usage records, Swagger and Scalar documentation, and a Next.js developer portal
+shell.
 
 Do not use the API or package interfaces as stable production contracts yet.
 
@@ -51,6 +52,8 @@ tests is not a measured linguistic accuracy score or release approval.
 - Myanmar Unicode and Zawgyi detection
 - Explicit Unicode and Zawgyi conversion
 - ALA-LC 2011 Myanmar-to-Latin transliteration
+- BGN/PCGN 1970 romanization of Burmese place names;
+  [specification](docs/linguistic/transliteration-bgn-pcgn.md)
 - Unicode normalization
 - Myanmar syllabification
 - Structural Burmese orthography validation

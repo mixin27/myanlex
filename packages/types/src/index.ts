@@ -119,7 +119,11 @@ export interface MyanmarEncodingConversionResult extends MyanmarEncodingConversi
   readonly profile: 'cldr-zawgyi-v1';
 }
 
-export type MyanmarTransliterationScheme = 'ala-lc-2011';
+export type MyanmarTransliterationScheme = 'ala-lc-2011' | 'bgn-pcgn-1970';
+
+/** The versioned profile each scheme is implemented by. */
+export type MyanmarTransliterationProfile =
+  'ala-lc-2011-mapping-v1' | 'bgn-pcgn-1970-mapping-v1';
 
 export interface MyanmarTransliterationOptions {
   readonly scheme: MyanmarTransliterationScheme;
@@ -138,7 +142,7 @@ export interface MyanmarTransliterationResult {
   readonly input: string;
   readonly output: string;
   readonly scheme: MyanmarTransliterationScheme;
-  readonly profile: 'ala-lc-2011-mapping-v1';
+  readonly profile: MyanmarTransliterationProfile;
   readonly complete: boolean;
   readonly segments: readonly MyanmarTransliterationSegment[];
 }

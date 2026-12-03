@@ -45,7 +45,10 @@ try {
     const result = await response.json();
     if (example.path === '/syllabify') assert.deepEqual(result, firstResponse);
     if (example.path === '/transliterate')
-      assert.equal(result.output, 'mranʻmā');
+      assert.equal(
+        result.output,
+        example.body.scheme === 'bgn-pcgn-1970' ? 'yan-gôn' : 'mranʻmā',
+      );
     if (example.path === '/batch/syllabify') {
       assert.equal(result.results[0].success, true);
       assert.equal(result.results[1].error.code, 'invalid_unicode');

@@ -43,6 +43,7 @@ export {
 
 export {
   MYANMAR_TRANSLITERATION_PROFILE,
+  MYANMAR_TRANSLITERATION_PROFILES,
   transliterateMyanmar,
 } from './transliteration/transliterate-myanmar.js';
 
