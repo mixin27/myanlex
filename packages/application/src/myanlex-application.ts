@@ -19,9 +19,12 @@ import type {
 } from '@myanlex/types';
 
 import type {
+  BatchConvertRequest,
+  BatchItem,
   BatchItemResult,
   BatchResult,
   BatchSyllabifyRequest,
+  BatchTextRequest,
   BatchTransliterateRequest,
   ConvertTextRequest,
   MyanLexApplication,
@@ -132,35 +135,84 @@ export class DefaultMyanLexApplication implements MyanLexApplication {
   }
 
   segmentWords({ text }: TextRequest): WordSegmentationResult {
-    if (!this.#wordSegmenter)
-      throw new Error(
-        'Word segmentation is not configured: pass wordSegmenter from @myanlex/application/words.',
-      );
+    const segmenter = this.#requireWordSegmenter();
     this.#assertText(text);
-    return this.#wordSegmenter(text);
+    return segmenter(text);
+  }
+
+  batchDetect({
+    items,
+  }: BatchTextRequest): BatchResult<MyanmarEncodingDetectionResult> {
+    return this.#batch(items, (item) => this.detectText(item));
+  }
+
+  batchNormalize({
+    items,
+  }: BatchTextRequest): BatchResult<NormalizationResult> {
+    return this.#batch(items, (item) => this.normalizeText(item));
+  }
+
+  batchConvert({
+    items,
+  }: BatchConvertRequest): BatchResult<MyanmarEncodingConversionResult> {
+    return this.#batch(items, (item) => this.convertText(item));
   }
 
   batchSyllabify({
     items,
   }: BatchSyllabifyRequest): BatchResult<SyllabificationResult> {
-    this.#assertBatch(items);
-    return {
-      results: items.map(({ id, text }) =>
-        this.#executeBatchItem(id, () => this.syllabifyText({ text })),
-      ),
-    };
+    return this.#batch(items, (item) => this.syllabifyText(item));
+  }
+
+  batchValidateOrthography({
+    items,
+  }: BatchTextRequest): BatchResult<BurmeseOrthographyValidationResult> {
+    return this.#batch(items, (item) => this.validateOrthography(item));
+  }
+
+  batchTokenize({
+    items,
+  }: BatchTextRequest): BatchResult<TextTokenizationResult> {
+    return this.#batch(items, (item) => this.tokenizeText(item));
+  }
+
+  batchSegmentWords({
+    items,
+  }: BatchTextRequest): BatchResult<WordSegmentationResult> {
+    // A configuration error fails the whole request, never one item.
+    this.#requireWordSegmenter();
+    return this.#batch(items, (item) => this.segmentWords(item));
   }
 
   batchTransliterate({
     items,
     scheme,
   }: BatchTransliterateRequest): BatchResult<MyanmarTransliterationResult> {
+    return this.#batch(items, ({ text }) =>
+      this.transliterateText({ text, scheme }),
+    );
+  }
+
+  #requireWordSegmenter(): (text: string) => WordSegmentationResult {
+    if (!this.#wordSegmenter)
+      throw new Error(
+        'Word segmentation is not configured: pass wordSegmenter from @myanlex/application/words.',
+      );
+    return this.#wordSegmenter;
+  }
+
+  /**
+   * Checks the batch-wide limits, then runs `operation` on each item in
+   * order. An item's input error fails only that item.
+   */
+  #batch<Item extends BatchItem, Result>(
+    items: readonly Item[],
+    operation: (item: Item) => Result,
+  ): BatchResult<Result> {
     this.#assertBatch(items);
     return {
-      results: items.map(({ id, text }) =>
-        this.#executeBatchItem(id, () =>
-          this.transliterateText({ text, scheme }),
-        ),
+      results: items.map((item) =>
+        this.#executeBatchItem(item.id, () => operation(item)),
       ),
     };
   }
@@ -169,7 +221,7 @@ export class DefaultMyanLexApplication implements MyanLexApplication {
     assertValidTextInput(text, this.#maximumTextCodePoints);
   }
 
-  #assertBatch(items: BatchSyllabifyRequest['items']): void {
+  #assertBatch(items: readonly BatchItem[]): void {
     assertValidBatchInput(
       items,
       this.#maximumBatchItems,

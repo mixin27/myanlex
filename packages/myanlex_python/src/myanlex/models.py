@@ -104,6 +104,16 @@ class BatchItem(Model):
     text: str
 
 
+class BatchConvertItem(Model):
+    """A conversion batch item: its own direction and optional source check."""
+
+    id: str
+    text: str
+    from_encoding: str = Field(alias="from")
+    to_encoding: str = Field(alias="to")
+    validate_source: bool | None = Field(default=None, alias="validateSource")
+
+
 class BatchError(Model):
     code: str
     message: str

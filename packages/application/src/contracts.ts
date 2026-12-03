@@ -29,8 +29,22 @@ export interface BatchItem extends TextRequest {
   readonly id: string;
 }
 
-export interface BatchSyllabifyRequest {
+/** A batch whose items carry only text: one operation applied to each. */
+export interface BatchTextRequest {
   readonly items: readonly BatchItem[];
+}
+
+export type BatchSyllabifyRequest = BatchTextRequest;
+
+/** A conversion item carries its own direction and source check. */
+export interface BatchConvertItem extends BatchItem {
+  readonly validateSource?: boolean;
+  readonly from: MyanmarConversionEncoding;
+  readonly to: MyanmarConversionEncoding;
+}
+
+export interface BatchConvertRequest {
+  readonly items: readonly BatchConvertItem[];
 }
 
 export interface BatchTransliterateRequest {
@@ -84,12 +98,27 @@ export interface MyanLexApplication {
    * word data; otherwise it throws.
    */
   segmentWords(request: TextRequest): WordSegmentationResult;
+  batchDetect(
+    request: BatchTextRequest,
+  ): BatchResult<MyanmarEncodingDetectionResult>;
+  batchNormalize(request: BatchTextRequest): BatchResult<NormalizationResult>;
+  batchConvert(
+    request: BatchConvertRequest,
+  ): BatchResult<MyanmarEncodingConversionResult>;
   batchSyllabify(
     request: BatchSyllabifyRequest,
   ): BatchResult<SyllabificationResult>;
+  batchValidateOrthography(
+    request: BatchTextRequest,
+  ): BatchResult<BurmeseOrthographyValidationResult>;
   batchTransliterate(
     request: BatchTransliterateRequest,
   ): BatchResult<MyanmarTransliterationResult>;
+  batchTokenize(request: BatchTextRequest): BatchResult<TextTokenizationResult>;
+  /** Like `segmentWords`: only when a `wordSegmenter` was configured. */
+  batchSegmentWords(
+    request: BatchTextRequest,
+  ): BatchResult<WordSegmentationResult>;
 }
 
 export type ApplicationInputErrorCode =

@@ -46,6 +46,36 @@ export function localSuite(application, core) {
       'convertText',
       { text: 'ျမန္မာ', from: 'zawgyi', to: 'unicode', validateSource: true },
     ],
+    // Appended so the positions asserted in node.mjs stay put.
+    ...[
+      'batchDetect',
+      'batchNormalize',
+      'batchValidateOrthography',
+      'batchTokenize',
+    ].map((method) => [
+      method,
+      {
+        items: [
+          { id: 'ok', text },
+          { id: 'bad', text: '\ud800' },
+        ],
+      },
+    ]),
+    [
+      'batchConvert',
+      {
+        items: [
+          { id: 'zg', text: 'ျမန္မာ', from: 'zawgyi', to: 'unicode' },
+          {
+            id: 'checked',
+            text: 'မြန်မာ',
+            from: 'zawgyi',
+            to: 'unicode',
+            validateSource: true,
+          },
+        ],
+      },
+    ],
   ];
   return {
     core: core.normalizeUnicode('ဦ'),

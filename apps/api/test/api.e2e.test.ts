@@ -293,6 +293,66 @@ describe('MyanLex HTTP API', () => {
     });
   });
 
+  const batchRoutes: Record<string, string> = {
+    '/v1/text/detect': '/v1/batch/detect',
+    '/v1/text/normalize': '/v1/batch/normalize',
+    '/v1/text/convert': '/v1/batch/convert',
+    '/v1/syllabify': '/v1/batch/syllabify',
+    '/v1/orthography/validate': '/v1/batch/validate',
+    '/v1/tokenize': '/v1/batch/tokenize',
+    '/v1/segment': '/v1/batch/segment',
+  };
+
+  it.each(cases.filter(({ url }) => url in batchRoutes))(
+    'batches $name with the single route’s result per item',
+    async ({ url, payload }) => {
+      const single = await application.inject({
+        method: 'POST',
+        url,
+        headers: { authorization: `Bearer ${API_KEY}` },
+        payload,
+      });
+      const response = await application.inject({
+        method: 'POST',
+        url: batchRoutes[url]!,
+        headers: { authorization: `Bearer ${API_KEY}` },
+        payload: {
+          items: [
+            { id: 'one', ...payload },
+            { id: 'bad', ...payload, text: '\ud800' },
+          ],
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toEqual({
+        results: [
+          { id: 'one', success: true, result: single.json() },
+          {
+            id: 'bad',
+            success: false,
+            error: {
+              code: 'invalid_unicode',
+              message: expect.any(String),
+            },
+          },
+        ],
+      });
+    },
+  );
+
+  it('rejects a conversion batch item without a direction', async () => {
+    const response = await application.inject({
+      method: 'POST',
+      url: '/v1/batch/convert',
+      headers: { authorization: `Bearer ${API_KEY}` },
+      payload: { items: [{ id: 'a', text: 'က', from: 'zawgyi' }] },
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: 'invalid_request' });
+  });
+
   it('isolates batch item failures', async () => {
     const response = await application.inject({
       method: 'POST',

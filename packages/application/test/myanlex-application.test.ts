@@ -94,6 +94,104 @@ describe('DefaultMyanLexApplication', () => {
     });
   });
 
+  it('runs every single-text operation as a batch, item for item', () => {
+    const items = [
+      { id: 'a', text: 'မြန်မာ' },
+      { id: 'b', text: 'Aက့်' },
+    ];
+    const cases = [
+      [
+        application.batchDetect({ items }),
+        application.detectText.bind(application),
+      ],
+      [
+        application.batchNormalize({ items }),
+        application.normalizeText.bind(application),
+      ],
+      [
+        application.batchValidateOrthography({ items }),
+        application.validateOrthography.bind(application),
+      ],
+      [
+        application.batchTokenize({ items }),
+        application.tokenizeText.bind(application),
+      ],
+    ] as const;
+    for (const [batch, single] of cases)
+      expect(batch.results).toEqual(
+        items.map(({ id, text }) => ({
+          id,
+          success: true,
+          result: single({ text }),
+        })),
+      );
+  });
+
+  it('converts batches with a direction per item', () => {
+    expect(
+      application.batchConvert({
+        items: [
+          { id: 'zg', text: 'ျမန္မာ', from: 'zawgyi', to: 'unicode' },
+          { id: 'uni', text: 'မြန်မာ', from: 'unicode', to: 'zawgyi' },
+        ],
+      }),
+    ).toMatchObject({
+      results: [
+        { id: 'zg', success: true, result: { output: 'မြန်မာ' } },
+        { id: 'uni', success: true, result: { output: 'ျမန္မာ' } },
+      ],
+    });
+  });
+
+  it('fails only the item whose source check fails in a conversion batch', () => {
+    const { results } = application.batchConvert({
+      items: [
+        {
+          id: 'mismatch',
+          text: 'မြန်မာနိုင်ငံ',
+          from: 'zawgyi',
+          to: 'unicode',
+          validateSource: true,
+        },
+        { id: 'ok', text: 'ျမန္မာ', from: 'zawgyi', to: 'unicode' },
+      ],
+    });
+    expect(results[0]).toMatchObject({
+      id: 'mismatch',
+      success: false,
+      error: { code: 'encoding_mismatch' },
+    });
+    expect(results[1]).toMatchObject({ id: 'ok', success: true });
+  });
+
+  it('applies the batch-wide limits to every batch operation', () => {
+    const limited = createMyanLexApplication({ maximumBatchItems: 1 });
+    const items = [
+      { id: 'one', text: 'က' },
+      { id: 'two', text: 'ခ' },
+    ];
+    for (const run of [
+      () => limited.batchDetect({ items }),
+      () => limited.batchNormalize({ items }),
+      () =>
+        limited.batchConvert({
+          items: items.map((item) => ({
+            ...item,
+            from: 'unicode' as const,
+            to: 'zawgyi' as const,
+          })),
+        }),
+      () => limited.batchValidateOrthography({ items }),
+      () => limited.batchTokenize({ items }),
+    ])
+      expect(run).toThrowError(
+        expect.objectContaining({ code: 'batch_too_many_items' }),
+      );
+    expect(() => application.batchTokenize({ items: [] })).toThrowError(
+      expect.objectContaining({ code: 'batch_empty' }),
+    );
+  });
+
   it('isolates input failures to their batch item', () => {
     const limited = createMyanLexApplication({ maximumTextCodePoints: 1 });
 

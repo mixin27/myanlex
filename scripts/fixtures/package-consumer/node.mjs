@@ -46,6 +46,13 @@ assert.equal(results.results[7].result.results[1].success, false);
 assert.equal(results.results[8].result.results[1].success, false);
 assert.equal(results.results[12].result.changed, true);
 assert.equal(results.results[13].result.changed, true);
+// Batch detect, normalize, validate and tokenize: the lone surrogate fails.
+for (const index of [14, 15, 16, 17])
+  assert.equal(results.results[index].result.results[1].success, false);
+assert.deepEqual(
+  results.results[18].result.results.map((item) => item.success),
+  [true, false],
+);
 await assert.rejects(
   new MyanLex({
     apiKey: 'fixture-only',
@@ -59,5 +66,5 @@ assert.equal(
   'HTTP SDK must fail explicitly without local fallback or retry',
 );
 process.stdout.write(
-  'Installed ESM/types, all nine local operations, limits and explicit SDK failure passed.\n',
+  'Installed ESM/types, all local and batch operations, limits and explicit SDK failure passed.\n',
 );

@@ -60,6 +60,7 @@ describe('MyanLex SDK transport', () => {
   it('maps every language operation to the published OpenAPI route', async () => {
     const fetch = vi.fn().mockImplementation(async () => json({}));
     const client = new MyanLex({ apiKey: key, fetch });
+    const items = [{ id: 'a', text: 'က' }];
     const cases = [
       ['text/detect', () => client.detect({ text: 'က' })],
       ['text/normalize', () => client.normalize({ text: 'က' })],
@@ -75,10 +76,22 @@ describe('MyanLex SDK transport', () => {
       ],
       ['tokenize', () => client.tokenize({ text: 'က' })],
       ['segment', () => client.segment({ text: 'က' })],
+      ['batch/detect', () => client.batchDetect({ items })],
+      ['batch/normalize', () => client.batchNormalize({ items })],
+      [
+        'batch/convert',
+        () =>
+          client.batchConvert({
+            items: [{ id: 'a', text: 'က', from: 'zawgyi', to: 'unicode' }],
+          }),
+      ],
       [
         'batch/syllabify',
         () => client.batchSyllabify({ items: [{ id: 'a', text: 'က' }] }),
       ],
+      ['batch/validate', () => client.batchValidateOrthography({ items })],
+      ['batch/tokenize', () => client.batchTokenize({ items })],
+      ['batch/segment', () => client.batchSegment({ items })],
       [
         'batch/transliterate',
         () =>

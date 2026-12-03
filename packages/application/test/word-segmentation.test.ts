@@ -39,4 +39,31 @@ describe('application word segmentation', () => {
       createMyanLexApplication().segmentWords({ text: 'မြန်မာ' }),
     ).toThrow(/not configured/);
   });
+
+  it('segments batches and fails only the bad item', () => {
+    const { results } = app.batchSegmentWords({
+      items: [
+        { id: 'ok', text: 'ကျောင်းသွားသည်' },
+        { id: 'long', text: 'က'.repeat(41) },
+      ],
+    });
+    expect(results[0]).toEqual({
+      id: 'ok',
+      success: true,
+      result: app.segmentWords({ text: 'ကျောင်းသွားသည်' }),
+    });
+    expect(results[1]).toMatchObject({
+      id: 'long',
+      success: false,
+      error: { code: 'text_too_long' },
+    });
+  });
+
+  it('refuses a batch when no segmenter was configured', () => {
+    expect(() =>
+      createMyanLexApplication().batchSegmentWords({
+        items: [{ id: 'a', text: 'က' }],
+      }),
+    ).toThrow(/not configured/);
+  });
 });

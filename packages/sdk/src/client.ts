@@ -14,7 +14,9 @@ import type {
   ConvertRequest,
   TransliterateRequest,
   SyllabificationResult,
+  BatchConvertRequest,
   BatchSyllabifyRequest,
+  BatchTextRequest,
   BatchTransliterateRequest,
   BatchResult,
   HealthResult,
@@ -86,9 +88,38 @@ export class MyanLex {
       options,
     );
   }
+  batchDetect(input: BatchTextRequest, options?: RequestOptions) {
+    return this.#http.request<BatchResult<MyanmarEncodingDetectionResult>>(
+      'batch/detect',
+      input,
+      options,
+    );
+  }
+  batchNormalize(input: BatchTextRequest, options?: RequestOptions) {
+    return this.#http.request<BatchResult<NormalizationResult>>(
+      'batch/normalize',
+      input,
+      options,
+    );
+  }
+  /** Each item carries its own `from`, `to` and `validateSource`. */
+  batchConvert(input: BatchConvertRequest, options?: RequestOptions) {
+    return this.#http.request<BatchResult<MyanmarEncodingConversionResult>>(
+      'batch/convert',
+      input,
+      options,
+    );
+  }
   batchSyllabify(input: BatchSyllabifyRequest, options?: RequestOptions) {
     return this.#http.request<BatchResult<SyllabificationResult>>(
       'batch/syllabify',
+      input,
+      options,
+    );
+  }
+  batchValidateOrthography(input: BatchTextRequest, options?: RequestOptions) {
+    return this.#http.request<BatchResult<BurmeseOrthographyValidationResult>>(
+      'batch/validate',
       input,
       options,
     );
@@ -99,6 +130,21 @@ export class MyanLex {
   ) {
     return this.#http.request<BatchResult<MyanmarTransliterationResult>>(
       'batch/transliterate',
+      input,
+      options,
+    );
+  }
+  batchTokenize(input: BatchTextRequest, options?: RequestOptions) {
+    return this.#http.request<BatchResult<TextTokenizationResult>>(
+      'batch/tokenize',
+      input,
+      options,
+    );
+  }
+  /** Burmese word segmentation for many texts (POST /v1/batch/segment). */
+  batchSegment(input: BatchTextRequest, options?: RequestOptions) {
+    return this.#http.request<BatchResult<WordSegmentationResult>>(
+      'batch/segment',
       input,
       options,
     );

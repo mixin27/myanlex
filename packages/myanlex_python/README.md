@@ -50,8 +50,13 @@ and closes its HTTPX client and any explicitly supplied transport.
   `validate_orthography(text=...)`, `tokenize(text=...)`.
 - `convert(text=..., from_encoding='zawgyi', to_encoding='unicode', validate_source=True)`.
 - `transliterate(text=..., scheme='ala-lc-2011')`.
-- `batch_syllabify(items=[BatchItem(id='a', text='က')])` and
-  `batch_transliterate(items=..., scheme='ala-lc-2011')`.
+- `segment(text=...)` for Burmese word segmentation.
+- `batch_detect`, `batch_normalize`, `batch_syllabify`,
+  `batch_validate_orthography`, `batch_tokenize` and `batch_segment`, each with
+  `items=[BatchItem(id='a', text='က')]`.
+- `batch_convert(items=[BatchConvertItem(id='a', text=..., from_encoding='zawgyi', to_encoding='unicode', validate_source=True)])`,
+  a direction per item.
+- `batch_transliterate(items=..., scheme='ala-lc-2011')`.
 
 Results are frozen Pydantic models, with immutable tuples for arrays. Full model
 types are available under `myanlex.models`. Python attributes use snake_case;

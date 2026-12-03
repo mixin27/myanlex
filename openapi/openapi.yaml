@@ -2891,6 +2891,115 @@ paths:
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/PlatformUnavailable'
+  /batch/detect:
+    post:
+      operationId: batchDetect
+      summary: Detect the encoding of multiple Myanmar texts
+      description: |
+        Processes items in request order, each as the single-text route (`/text/detect`)
+        would. Invalid Unicode or overlong text fails only the affected item.
+        Batch-wide limit violations fail the request.
+      tags: [Batch]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BatchTextRequest'
+      responses:
+        '200':
+          description: Ordered detection results.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchDetectResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/PlatformUnavailable'
+  /batch/normalize:
+    post:
+      operationId: batchNormalize
+      summary: Normalize multiple texts
+      description: |
+        Processes items in request order, each as the single-text route (`/text/normalize`)
+        would. Invalid Unicode or overlong text fails only the affected item.
+        Batch-wide limit violations fail the request.
+      tags: [Batch]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BatchTextRequest'
+      responses:
+        '200':
+          description: Ordered normalization results.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchNormalizeResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/PlatformUnavailable'
+  /batch/convert:
+    post:
+      operationId: batchConvert
+      summary: Convert multiple texts between Zawgyi and Unicode
+      description: |
+        Each item carries its own `from`, `to` and optional `validateSource`,
+        as `/text/convert` takes them, and items are processed in request order.
+        Invalid Unicode, overlong text or a failed source check fails only the
+        affected item. Batch-wide limit violations fail the request.
+      tags: [Batch]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BatchConvertRequest'
+      responses:
+        '200':
+          description: Ordered conversion results.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchConvertResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/PlatformUnavailable'
   /batch/syllabify:
     post:
       operationId: batchSyllabify
@@ -2927,6 +3036,42 @@ paths:
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/PlatformUnavailable'
+  /batch/validate:
+    post:
+      operationId: batchValidateOrthography
+      summary: Validate the Burmese orthography of multiple texts
+      description: |
+        Processes items in request order, each as the single-text route (`/orthography/validate`)
+        would. Invalid Unicode or overlong text fails only the affected item.
+        Batch-wide limit violations fail the request.
+      tags: [Batch]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BatchTextRequest'
+      responses:
+        '200':
+          description: Ordered validation results.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchValidateResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/PlatformUnavailable'
   /batch/transliterate:
     post:
       operationId: batchTransliterate
@@ -2948,6 +3093,78 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BatchTransliterateResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/PlatformUnavailable'
+  /batch/tokenize:
+    post:
+      operationId: batchTokenize
+      summary: Tokenize multiple texts
+      description: |
+        Processes items in request order, each as the single-text route (`/tokenize`)
+        would. Invalid Unicode or overlong text fails only the affected item.
+        Batch-wide limit violations fail the request.
+      tags: [Batch]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BatchTextRequest'
+      responses:
+        '200':
+          description: Ordered tokenization results.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchTokenizeResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/PlatformUnavailable'
+  /batch/segment:
+    post:
+      operationId: batchSegmentWords
+      summary: Split multiple Burmese texts into words
+      description: |
+        Processes items in request order, each as the single-text route (`/segment`)
+        would. Invalid Unicode or overlong text fails only the affected item.
+        Batch-wide limit violations fail the request.
+      tags: [Batch]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BatchTextRequest'
+      responses:
+        '200':
+          description: Ordered word segmentation results.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchSegmentResult'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5141,6 +5358,52 @@ components:
           type: string
           maxLength: 100000
           description: Well-formed Unicode text, limited by Unicode code points.
+    BatchTextRequest:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          minItems: 1
+          maxItems: 1000
+          items:
+            $ref: '#/components/schemas/BatchItem'
+          description: Combined item text is limited to 1,000,000 UTF-8 bytes.
+    BatchConvertItem:
+      type: object
+      additionalProperties: false
+      required: [id, text, from, to]
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        text:
+          type: string
+          maxLength: 100000
+          description: Well-formed Unicode text, limited by Unicode code points.
+        validateSource:
+          type: boolean
+          default: false
+          description:
+            As in `/text/convert`. A failed check fails only this item.
+        from:
+          $ref: '#/components/schemas/ConversionEncoding'
+        to:
+          $ref: '#/components/schemas/ConversionEncoding'
+    BatchConvertRequest:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          minItems: 1
+          maxItems: 1000
+          items:
+            $ref: '#/components/schemas/BatchConvertItem'
+          description: Combined item text is limited to 1,000,000 UTF-8 bytes.
     BatchSyllabifyRequest:
       type: object
       additionalProperties: false
@@ -5175,7 +5438,15 @@ components:
       properties:
         code:
           type: string
-          enum: [invalid_unicode, text_too_long]
+          enum:
+            - invalid_unicode
+            - text_too_long
+            - encoding_mixed
+            - encoding_mismatch
+            - encoding_uncertain
+          description:
+            The `encoding_*` codes come only from conversion items with
+            `validateSource`.
         message:
           type: string
     BatchItemFailure:
@@ -5235,6 +5506,144 @@ components:
           items:
             oneOf:
               - $ref: '#/components/schemas/BatchTransliterateSuccess'
+              - $ref: '#/components/schemas/BatchItemFailure'
+    BatchDetectSuccess:
+      type: object
+      additionalProperties: false
+      required: [id, success, result]
+      properties:
+        id:
+          type: string
+        success:
+          type: boolean
+          const: true
+        result:
+          $ref: '#/components/schemas/EncodingDetectionResult'
+    BatchDetectResult:
+      type: object
+      additionalProperties: false
+      required: [results]
+      properties:
+        results:
+          type: array
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/BatchDetectSuccess'
+              - $ref: '#/components/schemas/BatchItemFailure'
+    BatchNormalizeSuccess:
+      type: object
+      additionalProperties: false
+      required: [id, success, result]
+      properties:
+        id:
+          type: string
+        success:
+          type: boolean
+          const: true
+        result:
+          $ref: '#/components/schemas/NormalizationResult'
+    BatchNormalizeResult:
+      type: object
+      additionalProperties: false
+      required: [results]
+      properties:
+        results:
+          type: array
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/BatchNormalizeSuccess'
+              - $ref: '#/components/schemas/BatchItemFailure'
+    BatchConvertSuccess:
+      type: object
+      additionalProperties: false
+      required: [id, success, result]
+      properties:
+        id:
+          type: string
+        success:
+          type: boolean
+          const: true
+        result:
+          $ref: '#/components/schemas/EncodingConversionResult'
+    BatchConvertResult:
+      type: object
+      additionalProperties: false
+      required: [results]
+      properties:
+        results:
+          type: array
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/BatchConvertSuccess'
+              - $ref: '#/components/schemas/BatchItemFailure'
+    BatchValidateSuccess:
+      type: object
+      additionalProperties: false
+      required: [id, success, result]
+      properties:
+        id:
+          type: string
+        success:
+          type: boolean
+          const: true
+        result:
+          $ref: '#/components/schemas/OrthographyValidationResult'
+    BatchValidateResult:
+      type: object
+      additionalProperties: false
+      required: [results]
+      properties:
+        results:
+          type: array
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/BatchValidateSuccess'
+              - $ref: '#/components/schemas/BatchItemFailure'
+    BatchTokenizeSuccess:
+      type: object
+      additionalProperties: false
+      required: [id, success, result]
+      properties:
+        id:
+          type: string
+        success:
+          type: boolean
+          const: true
+        result:
+          $ref: '#/components/schemas/TokenizationResult'
+    BatchTokenizeResult:
+      type: object
+      additionalProperties: false
+      required: [results]
+      properties:
+        results:
+          type: array
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/BatchTokenizeSuccess'
+              - $ref: '#/components/schemas/BatchItemFailure'
+    BatchSegmentSuccess:
+      type: object
+      additionalProperties: false
+      required: [id, success, result]
+      properties:
+        id:
+          type: string
+        success:
+          type: boolean
+          const: true
+        result:
+          $ref: '#/components/schemas/WordSegmentationResult'
+    BatchSegmentResult:
+      type: object
+      additionalProperties: false
+      required: [results]
+      properties:
+        results:
+          type: array
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/BatchSegmentSuccess'
               - $ref: '#/components/schemas/BatchItemFailure'
     Problem:
       type: object

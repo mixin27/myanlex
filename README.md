@@ -58,8 +58,8 @@ tests is not a measured linguistic accuracy score or release approval.
 - Statistical Burmese word segmentation with the myWord word dictionaries;
   [specification](docs/linguistic/word-segmentation.md)
 - Framework-independent application services with Unicode input limits
-- Ordered syllabification and transliteration batches with per-item failures
-- OpenAPI 3.2.1 contract for ten text-processing operations and health
+- Ordered batches for every language operation, with per-item failures
+- OpenAPI 3.2.1 contract for sixteen text-processing operations and health
 - NestJS/Fastify HTTP adapter with authentication, rate limiting, and request
   validation
 - Repeatable application and in-memory HTTP performance benchmarks

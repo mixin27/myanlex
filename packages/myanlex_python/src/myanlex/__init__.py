@@ -1,6 +1,6 @@
 from .client import AsyncMyanLex, MyanLex
 from .errors import MyanLexApiError, MyanLexError, MyanLexRequestError
-from .models import BatchItem
+from .models import BatchConvertItem, BatchItem
 
 __all__ = [
     "AsyncMyanLex",
@@ -8,5 +8,6 @@ __all__ = [
     "MyanLexApiError",
     "MyanLexError",
     "MyanLexRequestError",
+    "BatchConvertItem",
     "BatchItem",
 ]

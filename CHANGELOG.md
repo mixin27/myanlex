@@ -15,6 +15,12 @@
 - Unpublished TypeScript and Dart HTTP SDKs with cancellation and typed errors.
 - Dedicated public MDX site with search, code highlighting, language tabs,
   generated OpenAPI reference, and executable request examples.
+- Batch routes for every language operation:
+  `POST /v1/batch/{detect, normalize,convert,validate,tokenize,segment}`
+  alongside the existing syllabify and transliterate batches, with matching
+  application methods and TS, Dart and Python SDK methods. Conversion items
+  carry their own direction and source check. Same limits and quota as existing
+  batches.
 - Burmese word segmentation (`burmese-words-myword-v1`): `POST /v1/segment`,
   `segmentWords` in the application (`@myanlex/application/words`) and `segment`
   in the TS, Dart and Python SDKs. Viterbi over syllables with the myWord word

@@ -65,6 +65,27 @@ Future<void> main() async {
           is BatchSuccess,
       'batch transliterate',
     );
+    check(
+      (await client.batchConvert(
+            items: [
+              BatchConvertItem(
+                id: 'a',
+                text: 'ျမန္မာ',
+                from: 'zawgyi',
+                to: 'unicode',
+              ),
+            ],
+          )).results.single
+          is BatchSuccess<ConversionResult>,
+      'batch convert',
+    );
+    check(
+      (await client.batchSegment(
+            items: [BatchItem(id: 'a', text: 'ကျောင်းသွားသည်')],
+          )).results.single
+          is BatchSuccess<WordSegmentationResult>,
+      'batch segment',
+    );
     try {
       await client.convert(text: 'က', from: 'invalid', to: 'unicode');
       throw StateError('Missing validation');
@@ -83,7 +104,7 @@ Future<void> main() async {
       );
     }
     stdout.writeln(
-      'Dart SDK smoke test passed against all ten NestJS language routes.',
+      'Dart SDK smoke test passed against twelve NestJS language and batch routes.',
     );
   } finally {
     client.close();
