@@ -116,9 +116,11 @@ function Readable({ result }: { result: OperationResult }) {
       ? result.diagnostics
       : 'tokens' in result
         ? result.tokens
-        : 'segments' in result
-          ? result.segments
-          : [];
+        : 'words' in result
+          ? result.words
+          : 'segments' in result
+            ? result.segments
+            : [];
   return (
     <div className="space-y-3">
       {'encoding' in result && (
@@ -147,6 +149,15 @@ function Readable({ result }: { result: OperationResult }) {
         <p>
           Recognized scripts: {result.scripts.join(', ') || 'none'} · Mixed
           script: {String(result.mixedScript)}
+        </p>
+      )}
+      {'words' in result && (
+        <p>
+          {result.words.filter((row) => row.kind === 'word').length} dictionary
+          words ·{' '}
+          {result.words.filter((row) => row.kind === 'unknown_word').length}{' '}
+          unknown syllables. A statistical split, not a claim about meaning,
+          names or spelling.
         </p>
       )}
       {'complete' in result && (
@@ -193,6 +204,7 @@ function Readable({ result }: { result: OperationResult }) {
             encoding?: string;
             zawgyiProbability?: number | null;
             script?: string;
+            syllables?: number;
           };
           return (
             <button
@@ -221,6 +233,13 @@ function Readable({ result }: { result: OperationResult }) {
               )}
               {row.script && (
                 <span className="text-xs">Script: {row.script}</span>
+              )}
+              {!!row.syllables && (
+                <span className="text-xs">
+                  {row.syllables === 1
+                    ? '1 syllable'
+                    : `${row.syllables} syllables`}
+                </span>
               )}
             </button>
           );

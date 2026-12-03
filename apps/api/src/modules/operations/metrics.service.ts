@@ -38,6 +38,7 @@ export class MetricsService {
       'orthography',
       'transliterate',
       'tokenize',
+      'segment',
       'batch_syllabify',
       'batch_transliterate',
     ]);

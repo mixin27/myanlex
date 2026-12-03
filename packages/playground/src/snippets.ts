@@ -11,6 +11,7 @@ const methods = {
   orthography: 'validateOrthography',
   transliterate: 'transliterate',
   tokenize: 'tokenize',
+  segment: 'segment',
   batch_syllabify: 'batchSyllabify',
   batch_transliterate: 'batchTransliterate',
 };

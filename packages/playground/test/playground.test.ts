@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createMyanLexApplication } from '@myanlex/application';
+import { segmentBurmeseWords } from '@myanlex/application/words';
 import { spawnSync } from 'node:child_process';
 import {
   compareText,
@@ -15,7 +16,7 @@ import {
 } from '../src/index.js';
 import type { ExecutionRequest } from '../src/index.js';
 
-const app = createMyanLexApplication();
+const app = createMyanLexApplication({ wordSegmenter: segmentBurmeseWords });
 const requests: ExecutionRequest[] = [
   ...(
     ['detect', 'normalize', 'syllabify', 'orthography', 'tokenize'] as const
@@ -33,6 +34,7 @@ const requests: ExecutionRequest[] = [
     operation: 'transliterate',
     payload: { text: 'က😀', scheme: 'ala-lc-2011' },
   },
+  { operation: 'segment', payload: { text: 'မြန်မာစာ 😀' } },
   {
     operation: 'batch_syllabify',
     payload: { items: [{ id: 'one', text: 'က😀' }] },
@@ -205,6 +207,40 @@ describe('playground contract', () => {
       limited: true,
     });
     expect(visibleText('\u202E<script>\n')).toBe('\\u{202E}<script>\\u{A}');
+  });
+  it('segments words through the injected segmenter and fails closed without it', () => {
+    const run = executeLocal(
+      app,
+      { operation: 'segment', payload: { text: 'မြန်မာစာ 😀' } },
+      'test',
+      () => 0,
+    );
+    expect(run.profiles).toEqual(['burmese-words-myword-v1']);
+    expect(runSchema.safeParse(run).success).toBe(true);
+    expect(
+      executeLocal(
+        createMyanLexApplication(),
+        { operation: 'segment', payload: { text: 'မြန်မာ' } },
+        'test',
+        () => 0,
+      ).error,
+    ).toEqual({
+      code: 'local_failure',
+      message: 'Local processing failed. Retry explicitly.',
+    });
+  });
+  it('generates segment calls for every SDK', () => {
+    const request = {
+      operation: 'segment',
+      payload: { text: 'မြန်မာ' },
+    } as const;
+    expect(snippet(request, 'curl')).toContain('$MYANLEX_API_URL/segment"');
+    expect(snippet(request, 'typescript')).toContain('client.segment({');
+    expect(snippet(request, 'python')).toContain('client.segment(text=');
+    expect(snippet(request, 'python_async')).toContain(
+      'await client.segment(text=',
+    );
+    expect(snippet(request, 'dart')).toContain('client.segment(text: ');
   });
   it('exports text only after explicit selection', () => {
     const run = executeLocal(app, requests[0], 'test', () => 0);
