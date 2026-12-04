@@ -47,6 +47,24 @@ Future<void> main() async {
           'ကျောင်း သွား သည်',
       'segment',
     );
+    check(
+      (await client.formatNumber(value: '12345', style: 'digits')).output ==
+          '၁၂,၃၄၅',
+      'format number',
+    );
+    check(
+      (await client.parseNumber(text: 'ဆယ့်ငါး')).value == '15',
+      'parse number',
+    );
+    check(
+      (await client.formatDate(date: '2026-12-04', style: 'long')).output ==
+          '၂၀၂၆ ဒီဇင်ဘာ ၄',
+      'format date',
+    );
+    check(
+      (await client.parseDate(text: '၄/၁၂/၂၆')).value == null,
+      'parse date',
+    );
     final batch = await client.batchSyllabify(
       items: [
         BatchItem(id: 'ok', text: 'က'),
@@ -104,7 +122,7 @@ Future<void> main() async {
       );
     }
     stdout.writeln(
-      'Dart SDK smoke test passed against twelve NestJS language and batch routes.',
+      'Dart SDK smoke test passed against sixteen NestJS language, number, date and batch routes.',
     );
   } finally {
     client.close();

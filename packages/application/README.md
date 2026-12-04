@@ -19,12 +19,13 @@ lifecycle management, storage, telemetry, automatic API fallback, or a service
 worker/PWA.
 
 Methods: `detectText`, `normalizeText`, `convertText`, `syllabifyText`,
-`validateOrthography`, `transliterateText`, `tokenizeText`, `batchSyllabify`,
-and `batchTransliterate`. Pass an explicit transliteration scheme (`ala-lc-2011`
-or `bgn-pcgn-1970`). Use `validateSource: true` with explicit conversion
-directions for untrusted text; omission preserves the existing unchecked
-behavior for compatibility. Mixed and uncertain inputs can be rejected; no
-automatic repair is performed.
+`validateOrthography`, `transliterateText`, `tokenizeText`, `formatNumber`,
+`parseNumber`, `formatDate`, `parseDate`, `batchSyllabify`, and
+`batchTransliterate`. Pass an explicit transliteration scheme (`ala-lc-2011` or
+`bgn-pcgn-1970`). Use `validateSource: true` with explicit conversion directions
+for untrusted text; omission preserves the existing unchecked behavior for
+compatibility. Mixed and uncertain inputs can be rejected; no automatic repair
+is performed.
 
 Defaults: 100,000 code points per text, 1,000 batch items, and 1,000,000
 aggregate UTF-8 text bytes. These resource bounds are not performance

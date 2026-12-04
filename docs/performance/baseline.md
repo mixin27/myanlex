@@ -39,6 +39,10 @@ project plan, without relying on network timing.
 | application / tokenize / 100 KiB                      |         10 |   4.771ms |   6.055ms |   6.055ms |      200.3 |  61.6ms |  72.49 MiB |       9.00 MiB |
 | application / segment words / 100 characters          |        500 |   0.107ms |   0.143ms |   0.180ms |     8538.5 |  81.4ms |  16.38 MiB |       0.02 MiB |
 | application / segment words / 100 KiB                 |         10 |  59.649ms |  63.667ms |  63.667ms |       17.0 | 737.2ms | 136.55 MiB |      56.95 MiB |
+| application / parse number / 100 characters           |        500 |   0.006ms |   0.007ms |   0.010ms |   129582.6 |  16.6ms |   2.83 MiB |       0.00 MiB |
+| application / parse number / 100 KiB                  |         10 |   0.635ms |   0.678ms |   0.678ms |     1550.6 |  17.5ms |  10.42 MiB |       2.66 MiB |
+| application / parse date / 100 characters             |        500 |   0.002ms |   0.002ms |   0.007ms |   252244.0 |   8.2ms |   1.88 MiB |       0.00 MiB |
+| application / parse date / 100 KiB                    |         10 |   0.635ms |   0.770ms |   0.770ms |     1476.8 |  17.8ms |  10.42 MiB |       2.66 MiB |
 | application / batch syllabify / 1 MB text             |          3 |  28.317ms |  29.809ms |  29.809ms |       35.5 |  97.7ms |  60.96 MiB |       5.63 MiB |
 | HTTP / syllabify / 100 characters                     |        125 |   0.184ms |   0.392ms |   0.523ms |     4601.8 |  45.2ms |  16.35 MiB |       0.28 MiB |
 | HTTP / syllabify / 1 KiB                              |         50 |   0.228ms |   0.357ms |   0.740ms |     3858.3 |  23.8ms |  12.63 MiB |       0.13 MiB |
@@ -68,6 +72,11 @@ step.
 BGN/PCGN romanization was added later (December 2026, same machine), measured on
 the same text; ALA-LC ran at 8.8ms p95 in the same run, unchanged by the shared
 syllable analysis.
+
+Number and date parsing were added later (December 2026, same machine), measured
+on the same Burmese text, which is neither: the worst case, reading the whole
+input. Time is mostly the NFC pass; number parsing stops at once on text longer
+than any number it writes.
 
 Word segmentation was added later (December 2026, same machine); its 100 KiB
 case is one unbroken run of Burmese (no spaces), the slowest shape. The word

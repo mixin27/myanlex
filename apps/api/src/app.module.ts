@@ -14,7 +14,9 @@ import { RuntimeConfigModule } from './common/runtime/runtime-config.module.js';
 import { UsageModule } from './common/usage/usage.module.js';
 import { DatabaseModule } from './infrastructure/database/database.module.js';
 import { BatchModule } from './modules/batch/batch.module.js';
+import { DatesModule } from './modules/dates/dates.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { NumbersModule } from './modules/numbers/numbers.module.js';
 import { OrthographyModule } from './modules/orthography/orthography.module.js';
 import { SyllabifyModule } from './modules/syllabify/syllabify.module.js';
 import { TextModule } from './modules/text/text.module.js';
@@ -52,7 +54,9 @@ export class AppModule {
         UsageModule,
         ErrorsModule,
         BatchModule,
+        DatesModule,
         HealthModule,
+        NumbersModule,
         MetricsModule,
         TextModule,
         SyllabifyModule,

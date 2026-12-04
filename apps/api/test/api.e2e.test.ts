@@ -152,6 +152,49 @@ describe('MyanLex HTTP API', () => {
         ],
       },
     },
+    {
+      name: 'number formatting',
+      url: '/v1/numbers/format',
+      payload: { value: '12345', style: 'words' },
+      expected: {
+        value: '12345',
+        style: 'words',
+        profile: 'burmese-numbers-v1',
+        output: 'တစ်သောင်းနှစ်ထောင့်သုံးရာ့လေးဆယ်ငါး',
+      },
+    },
+    {
+      name: 'number parsing',
+      url: '/v1/numbers/parse',
+      payload: { text: '၁၂,၃၄၅' },
+      expected: {
+        input: '၁၂,၃၄၅',
+        profile: 'burmese-numbers-v1',
+        value: '12345',
+        form: 'digits',
+      },
+    },
+    {
+      name: 'date formatting',
+      url: '/v1/dates/format',
+      payload: { date: '2026-12-04', style: 'full' },
+      expected: {
+        date: '2026-12-04',
+        style: 'full',
+        profile: 'burmese-gregorian-dates-v1',
+        output: '၂၀၂၆ ဒီဇင်ဘာ ၄၊ သောကြာ',
+      },
+    },
+    {
+      name: 'date parsing',
+      url: '/v1/dates/parse',
+      payload: { text: '၂၀၂၆ ဒီဇင်ဘာ ၄' },
+      expected: {
+        input: '၂၀၂၆ ဒီဇင်ဘာ ၄',
+        profile: 'burmese-gregorian-dates-v1',
+        value: '2026-12-04',
+      },
+    },
   ] as const;
 
   it.each(cases)('implements $name', async ({ url, payload, expected }) => {
@@ -164,6 +207,36 @@ describe('MyanLex HTTP API', () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.json()).toMatchObject(expected);
+  });
+
+  it.each([
+    ['/v1/numbers/format', { value: '1.50', style: 'words' }],
+    ['/v1/numbers/format', { value: '1'.repeat(19), style: 'digits' }],
+    ['/v1/numbers/format', { value: 12345, style: 'words' }],
+    ['/v1/numbers/format', { value: '1', style: 'ordinal' }],
+    ['/v1/dates/format', { date: '2026-02-30', style: 'long' }],
+    ['/v1/dates/format', { date: '2026-12-04', style: 'iso' }],
+  ])('refuses an invalid %s request', async (url, payload) => {
+    const response = await application.inject({
+      method: 'POST',
+      url,
+      headers: { authorization: `Bearer ${API_KEY}` },
+      payload,
+    });
+    expect(response.statusCode).toBe(400);
+  });
+
+  it('reports text that is not a number or date as null', async () => {
+    for (const url of ['/v1/numbers/parse', '/v1/dates/parse']) {
+      const response = await application.inject({
+        method: 'POST',
+        url,
+        headers: { authorization: `Bearer ${API_KEY}` },
+        payload: { text: 'မြန်မာ' },
+      });
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toMatchObject({ value: null });
+    }
   });
 
   it('rejects unknown request properties', async () => {

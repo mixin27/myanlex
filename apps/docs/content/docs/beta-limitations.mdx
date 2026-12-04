@@ -24,6 +24,7 @@ broader evaluation remain outstanding.
 | Transliteration   | Mechanical ALA-LC 2011 mapping, and BGN/PCGN 1970 place-name romanization; unsupported text preserved and reported                   | Not translation, lexical word division or capitalization. BGN/PCGN treats each run of Burmese syllables as one word and leaves final `ည်` unromanized; no MLCTS. |
 | Tokenization      | Lossless supported script/lexical groups with code-point spans                                                                       | Burmese tokens are written syllables, not words. Script reporting and emoji grouping are scoped, not comprehensive language/grapheme detection.                  |
 | Word segmentation | Deterministic statistical split of Burmese into words, following the myWord dictionaries; other text passes through                  | Not a claim about meaning, names or spelling. Conventions differ between tools and people. Its evaluation set is a project-written draft, not reviewed.          |
+| Numbers and dates | Burmese numbers (Myanmar digits and words) and Gregorian dates written and read per CLDR `my`; unreadable text gives `null`          | Reads only the forms it writes: no other spellings, ASCII digits, ordinals, Myanmar calendar or values inside running text. Short dates are not read.            |
 
 ## Safe integration
 

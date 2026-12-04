@@ -81,6 +81,65 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(result.words[0].syllables, 1)
         self.assertEqual(result.words[0].kind, "word")
 
+    def test_numbers_and_dates(self):
+        seen = []
+        replies = [
+            {
+                "value": "15",
+                "style": "words",
+                "profile": "burmese-numbers-v1",
+                "output": "ဆယ့်ငါး",
+            },
+            {
+                "input": "x",
+                "profile": "burmese-numbers-v1",
+                "value": None,
+                "form": None,
+            },
+            {
+                "date": "2026-12-04",
+                "style": "long",
+                "profile": "burmese-gregorian-dates-v1",
+                "output": "၂၀၂၆ ဒီဇင်ဘာ ၄",
+            },
+            {
+                "input": "၂၀၂၆ ဒီ ၄",
+                "profile": "burmese-gregorian-dates-v1",
+                "value": "2026-12-04",
+            },
+        ]
+
+        def handle(request):
+            seen.append(request)
+            return httpx.Response(200, json=replies[len(seen) - 1])
+
+        client = self.client(handle)
+        self.assertEqual(
+            client.format_number(value="15", style="words").output, "ဆယ့်ငါး"
+        )
+        parsed = client.parse_number(text="x")
+        self.assertIsNone(parsed.value)
+        self.assertIsNone(parsed.form)
+        self.assertEqual(
+            client.format_date(date="2026-12-04", style="long").output,
+            "၂၀၂၆ ဒီဇင်ဘာ ၄",
+        )
+        self.assertEqual(client.parse_date(text="၂၀၂၆ ဒီ ၄").value, "2026-12-04")
+        contract = (
+            Path(__file__).resolve().parents[3] / "openapi" / "openapi.yaml"
+        ).read_text("utf-8")
+        paths = [request.url.path.removeprefix("/prefix/v1") for request in seen]
+        self.assertEqual(
+            paths,
+            ["/numbers/format", "/numbers/parse", "/dates/format", "/dates/parse"],
+        )
+        for path in paths:
+            self.assertIn(f"  {path}:\n    post:", contract)
+        self.assertEqual(json.loads(seen[0].content), {"value": "15", "style": "words"})
+        self.assertEqual(
+            json.loads(seen[2].content), {"date": "2026-12-04", "style": "long"}
+        )
+
     def test_batch_routes(self):
         seen = []
 

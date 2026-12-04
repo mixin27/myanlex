@@ -9,6 +9,7 @@
     "transliteration",
     "tokenization",
     "word-segmentation",
+    "numbers-and-dates",
     "offsets"
   ]
 }

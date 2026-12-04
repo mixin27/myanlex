@@ -37,6 +37,12 @@ export const corpusRegistry = [
     'word-segmentation',
     'segmentBurmeseWords',
   ],
+  ['numbers/burmese-numbers-v1', 'burmese-numbers', 'burmese numbers'],
+  [
+    'dates/burmese-gregorian-dates-v1',
+    'burmese-dates',
+    'burmese gregorian dates',
+  ],
 ].map(([path, feature, suite, testFile = `${feature}.test.ts`]) => ({
   path: `corpus/${path}.json`,
   feature,

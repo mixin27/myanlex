@@ -195,3 +195,56 @@ export interface TextTokenizationResult {
   readonly scripts: readonly DetectedTextScript[];
   readonly mixedScript: boolean;
 }
+
+/**
+ * A number as a decimal string (`-1234.5`): no leading zeros, no trailing
+ * fraction zeros, at most 18 integer and 18 fraction digits.
+ */
+export type BurmeseNumberValue = string;
+
+/** `digits`: Myanmar digits (`၁၂,၃၄၅`); `words`: spelled out. */
+export type BurmeseNumberStyle = 'digits' | 'words';
+
+export interface BurmeseNumberFormatOptions {
+  readonly style: BurmeseNumberStyle;
+}
+
+export interface BurmeseNumberFormatResult {
+  readonly value: BurmeseNumberValue;
+  readonly style: BurmeseNumberStyle;
+  readonly profile: 'burmese-numbers-v1';
+  readonly output: string;
+}
+
+export interface BurmeseNumberParseResult {
+  readonly input: string;
+  readonly profile: 'burmese-numbers-v1';
+  /** The number read, or `null` when the text is not one. */
+  readonly value: BurmeseNumberValue | null;
+  /** The form read, or `null` when the text is not a number. */
+  readonly form: BurmeseNumberStyle | null;
+}
+
+/** A calendar date, ISO 8601 `YYYY-MM-DD`, years 0001 to 9999. */
+export type IsoCalendarDate = string;
+
+/** CLDR `my` date format lengths. */
+export type BurmeseDateStyle = 'full' | 'long' | 'medium' | 'short';
+
+export interface BurmeseDateFormatOptions {
+  readonly style: BurmeseDateStyle;
+}
+
+export interface BurmeseDateFormatResult {
+  readonly date: IsoCalendarDate;
+  readonly style: BurmeseDateStyle;
+  readonly profile: 'burmese-gregorian-dates-v1';
+  readonly output: string;
+}
+
+export interface BurmeseDateParseResult {
+  readonly input: string;
+  readonly profile: 'burmese-gregorian-dates-v1';
+  /** The date read, or `null` when the text is not a date. */
+  readonly value: IsoCalendarDate | null;
+}

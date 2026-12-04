@@ -58,6 +58,15 @@ describe('usage measurement', () => {
     expect(countRequestCharacters({ text: 'က😀' })).toBe(2);
   });
 
+  it('counts the value or date of number and date formatting', () => {
+    expect(countRequestCharacters({ value: '-1234.5', style: 'words' })).toBe(
+      7,
+    );
+    expect(countRequestCharacters({ date: '2026-12-04', style: 'full' })).toBe(
+      10,
+    );
+  });
+
   it('counts batch item text without retaining request content', () => {
     expect(
       countRequestCharacters({

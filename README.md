@@ -60,9 +60,13 @@ tests is not a measured linguistic accuracy score or release approval.
 - Myanmar-aware tokenization and Myanmar/Latin mixed-script reporting
 - Statistical Burmese word segmentation with the myWord word dictionaries;
   [specification](docs/linguistic/word-segmentation.md)
+- Burmese numbers in Myanmar digits and words, written and read back;
+  [specification](docs/linguistic/burmese-numbers.md)
+- Gregorian dates in Burmese, written and read back;
+  [specification](docs/linguistic/burmese-gregorian-dates.md)
 - Framework-independent application services with Unicode input limits
 - Ordered batches for every language operation, with per-item failures
-- OpenAPI 3.2.1 contract for sixteen text-processing operations and health
+- OpenAPI 3.2.1 contract for twenty text-processing operations and health
 - NestJS/Fastify HTTP adapter with authentication, rate limiting, and request
   validation
 - Repeatable application and in-memory HTTP performance benchmarks

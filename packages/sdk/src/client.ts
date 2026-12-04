@@ -1,4 +1,8 @@
 import type {
+  BurmeseDateFormatResult,
+  BurmeseDateParseResult,
+  BurmeseNumberFormatResult,
+  BurmeseNumberParseResult,
   BurmeseOrthographyValidationResult,
   MyanmarEncodingConversionResult,
   MyanmarEncodingDetectionResult,
@@ -12,6 +16,8 @@ import type {
   RequestOptions,
   TextRequest,
   ConvertRequest,
+  FormatDateRequest,
+  FormatNumberRequest,
   TransliterateRequest,
   SyllabificationResult,
   BatchConvertRequest,
@@ -84,6 +90,38 @@ export class MyanLex {
   segment(input: TextRequest, options?: RequestOptions) {
     return this.#http.request<WordSegmentationResult>(
       'segment',
+      input,
+      options,
+    );
+  }
+  /** Writes a number in Myanmar digits or words (POST /v1/numbers/format). */
+  formatNumber(input: FormatNumberRequest, options?: RequestOptions) {
+    return this.#http.request<BurmeseNumberFormatResult>(
+      'numbers/format',
+      input,
+      options,
+    );
+  }
+  /** Reads a Burmese number; `value` is null if it is not one (POST /v1/numbers/parse). */
+  parseNumber(input: TextRequest, options?: RequestOptions) {
+    return this.#http.request<BurmeseNumberParseResult>(
+      'numbers/parse',
+      input,
+      options,
+    );
+  }
+  /** Writes a Gregorian date in Burmese (POST /v1/dates/format). */
+  formatDate(input: FormatDateRequest, options?: RequestOptions) {
+    return this.#http.request<BurmeseDateFormatResult>(
+      'dates/format',
+      input,
+      options,
+    );
+  }
+  /** Reads a Burmese date; `value` is null if it is not one (POST /v1/dates/parse). */
+  parseDate(input: TextRequest, options?: RequestOptions) {
+    return this.#http.request<BurmeseDateParseResult>(
+      'dates/parse',
       input,
       options,
     );

@@ -66,6 +66,9 @@ and redirect options and must not add cookies, retries, or secret-bearing logs.
   the flag for backward-compatible unchecked conversion.
 - `transliterate(text: ..., scheme: 'ala-lc-2011')` — explicit scheme:
   `ala-lc-2011` or `bgn-pcgn-1970` (BGN/PCGN place-name romanization).
+- `formatNumber(value: '12345', style: 'words')`, `parseNumber(text: ...)`,
+  `formatDate(date: '2026-12-04', style: 'full')` and `parseDate(text: ...)`;
+  parsing gives a null `value` for text that is not a number or date.
 - `batchDetect`, `batchNormalize`, `batchSyllabify`, `batchValidateOrthography`,
   `batchTokenize` and `batchSegment`, each with
   `items: [BatchItem(id: 'a', text: 'က')]`.

@@ -43,6 +43,8 @@ tags:
     description: Lossless lexical and script boundaries
   - name: Word segmentation
     description: Statistical Burmese word segmentation
+  - name: Numbers and dates
+    description: Burmese numbers and Gregorian dates, written and read (CLDR my)
   - name: Batch
     description: Ordered multi-item text processing with isolated item failures
 paths:
@@ -2891,6 +2893,147 @@ paths:
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/PlatformUnavailable'
+  /numbers/format:
+    post:
+      operationId: formatNumber
+      summary: Write a number in Burmese
+      description: |
+        Writes a decimal value in Myanmar digits (`၁၂,၃၄၅`) or spelled out
+        (`တစ်သောင်းနှစ်ထောင့်သုံးရာ့လေးဆယ်ငါး`), following the CLDR `my`
+        spellout rules and number symbols (profile `burmese-numbers-v1`).
+        Values are never rounded; a value outside the limits is a 400.
+      tags: [Numbers and dates]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FormatNumberRequest'
+      responses:
+        '200':
+          description: The written number.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BurmeseNumberFormatResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/PlatformUnavailable'
+  /numbers/parse:
+    post:
+      operationId: parseNumber
+      summary: Read a Burmese number
+      description: |
+        Reads text that is one number in Myanmar digits (grouped or not) or
+        in the spelled-out form `/numbers/format` writes. The text is
+        normalized to NFC and trimmed first. `value` and `form` are null when
+        the text is not such a number; other spellings are not guessed.
+      tags: [Numbers and dates]
+      requestBody:
+        $ref: '#/components/requestBodies/TextRequest'
+      responses:
+        '200':
+          description: The number read, or nulls.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BurmeseNumberParseResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/PlatformUnavailable'
+  /dates/format:
+    post:
+      operationId: formatDate
+      summary: Write a Gregorian date in Burmese
+      description: |
+        Writes an ISO 8601 date (0001-01-01 to 9999-12-31, proleptic
+        Gregorian) with the CLDR `my` full, long, medium or short pattern,
+        month and weekday names and Myanmar digits (profile
+        `burmese-gregorian-dates-v1`). A date that does not exist is a 400.
+      tags: [Numbers and dates]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FormatDateRequest'
+      responses:
+        '200':
+          description: The written date.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BurmeseDateFormatResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/PlatformUnavailable'
+  /dates/parse:
+    post:
+      operationId: parseDate
+      summary: Read a Gregorian date in Burmese
+      description: |
+        Reads text that is one date in the full, long or medium style
+        `/dates/format` writes (full also without the `၊` of earlier CLDR
+        releases). The weekday of a full date must match. `value` is null when
+        the text is not such a date; the short style's two-digit year is
+        never read.
+      tags: [Numbers and dates]
+      requestBody:
+        $ref: '#/components/requestBodies/TextRequest'
+      responses:
+        '200':
+          description: The ISO date read, or null.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BurmeseDateParseResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/PlatformUnavailable'
   /batch/detect:
     post:
       operationId: batchDetect
@@ -5313,6 +5456,104 @@ components:
           type: integer
           minimum: 0
           description: Burmese syllables in a word or unknown word; 0 otherwise.
+    FormatNumberRequest:
+      type: object
+      additionalProperties: false
+      required: [value, style]
+      properties:
+        value:
+          $ref: '#/components/schemas/BurmeseNumberValue'
+        style:
+          $ref: '#/components/schemas/BurmeseNumberStyle'
+    BurmeseNumberValue:
+      type: string
+      description:
+        A decimal string with no leading zeros, no trailing fraction zeros, no
+        `-0`, and at most 18 integer and 18 fraction digits.
+      pattern: '^-?(0|[1-9][0-9]{0,17})(\.[0-9]{0,17}[1-9])?$'
+      examples: ['12345', '-1234.5']
+    BurmeseNumberStyle:
+      type: string
+      enum: [digits, words]
+      description:
+        '`digits`: Myanmar digits with grouping. `words`: spelled out.'
+    BurmeseNumberFormatResult:
+      type: object
+      additionalProperties: false
+      required: [value, style, profile, output]
+      properties:
+        value:
+          $ref: '#/components/schemas/BurmeseNumberValue'
+        style:
+          $ref: '#/components/schemas/BurmeseNumberStyle'
+        profile:
+          type: string
+          const: burmese-numbers-v1
+        output:
+          type: string
+    BurmeseNumberParseResult:
+      type: object
+      additionalProperties: false
+      required: [input, profile, value, form]
+      properties:
+        input:
+          type: string
+        profile:
+          type: string
+          const: burmese-numbers-v1
+        value:
+          oneOf:
+            - $ref: '#/components/schemas/BurmeseNumberValue'
+            - type: 'null'
+        form:
+          oneOf:
+            - $ref: '#/components/schemas/BurmeseNumberStyle'
+            - type: 'null'
+    FormatDateRequest:
+      type: object
+      additionalProperties: false
+      required: [date, style]
+      properties:
+        date:
+          type: string
+          format: date
+          description: ISO 8601 `YYYY-MM-DD`, from 0001-01-01 to 9999-12-31.
+        style:
+          $ref: '#/components/schemas/BurmeseDateStyle'
+    BurmeseDateStyle:
+      type: string
+      enum: [full, long, medium, short]
+      description: The CLDR `my` date format length.
+    BurmeseDateFormatResult:
+      type: object
+      additionalProperties: false
+      required: [date, style, profile, output]
+      properties:
+        date:
+          type: string
+          format: date
+        style:
+          $ref: '#/components/schemas/BurmeseDateStyle'
+        profile:
+          type: string
+          const: burmese-gregorian-dates-v1
+        output:
+          type: string
+    BurmeseDateParseResult:
+      type: object
+      additionalProperties: false
+      required: [input, profile, value]
+      properties:
+        input:
+          type: string
+        profile:
+          type: string
+          const: burmese-gregorian-dates-v1
+        value:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
     WordSegmentationResult:
       type: object
       additionalProperties: false

@@ -23,6 +23,19 @@ retrieved from that official URL on 2026-09-30 is bundled in
 `licenses/Unicode-3.0.txt`; the data's original copyright notice above is
 retained.
 
+## Unicode CLDR locale data
+
+The compiled package includes Burmese (`my`) locale data from the Unicode Common
+Locale Data Repository (CLDR), release 49: the number spellout rules
+(`common/rbnf/my.xml`), and the Gregorian month and weekday names and date
+patterns (`common/main/my.xml`, with inherited values from
+`common/main/root.xml`), in `dist/numbers/burmese-numbers.js` and
+`dist/dates/burmese-gregorian-dates.js`.
+
+Copyright © 2001–2026 Unicode, Inc. Distributed under the
+[Unicode License v3](https://www.unicode.org/license.txt); the full text is
+bundled in `licenses/Unicode-3.0.txt`.
+
 ## myWord word dictionaries
 
 The `words` entry point (`dist/segmentation/myword-v1-data.js`) includes word

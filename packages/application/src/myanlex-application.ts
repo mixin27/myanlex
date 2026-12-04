@@ -1,6 +1,10 @@
 import {
   convertMyanmarEncoding,
   detectMyanmarEncoding,
+  formatBurmeseDate,
+  formatBurmeseNumber,
+  parseBurmeseDate,
+  parseBurmeseNumber,
   normalizeUnicode,
   segmentBurmeseSyllables,
   SYLLABIFICATION_PROFILE,
@@ -9,6 +13,10 @@ import {
   validateBurmeseOrthography,
 } from '@myanlex/core';
 import type {
+  BurmeseDateFormatResult,
+  BurmeseDateParseResult,
+  BurmeseNumberFormatResult,
+  BurmeseNumberParseResult,
   BurmeseOrthographyValidationResult,
   MyanmarEncodingConversionResult,
   MyanmarEncodingDetectionResult,
@@ -27,6 +35,8 @@ import type {
   BatchTextRequest,
   BatchTransliterateRequest,
   ConvertTextRequest,
+  FormatDateRequest,
+  FormatNumberRequest,
   MyanLexApplication,
   SyllabificationResult,
   TextRequest,
@@ -132,6 +142,27 @@ export class DefaultMyanLexApplication implements MyanLexApplication {
   tokenizeText({ text }: TextRequest): TextTokenizationResult {
     this.#assertText(text);
     return tokenizeText(text);
+  }
+
+  formatNumber({
+    value,
+    style,
+  }: FormatNumberRequest): BurmeseNumberFormatResult {
+    return formatBurmeseNumber(value, { style });
+  }
+
+  parseNumber({ text }: TextRequest): BurmeseNumberParseResult {
+    this.#assertText(text);
+    return parseBurmeseNumber(text);
+  }
+
+  formatDate({ date, style }: FormatDateRequest): BurmeseDateFormatResult {
+    return formatBurmeseDate(date, { style });
+  }
+
+  parseDate({ text }: TextRequest): BurmeseDateParseResult {
+    this.#assertText(text);
+    return parseBurmeseDate(text);
   }
 
   segmentWords({ text }: TextRequest): WordSegmentationResult {

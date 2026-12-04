@@ -1,4 +1,10 @@
 import type {
+  BurmeseDateFormatResult,
+  BurmeseDateParseResult,
+  BurmeseDateStyle,
+  BurmeseNumberFormatResult,
+  BurmeseNumberParseResult,
+  BurmeseNumberStyle,
   WordSegmentationResult,
   BurmeseOrthographyValidationResult,
   BurmeseSyllableSegment,
@@ -23,6 +29,18 @@ export interface ConvertTextRequest extends TextRequest {
 
 export interface TransliterateTextRequest extends TextRequest {
   readonly scheme: MyanmarTransliterationScheme;
+}
+
+/** A number to write: a decimal string (`-1234.5`), see `BurmeseNumberValue`. */
+export interface FormatNumberRequest {
+  readonly value: string;
+  readonly style: BurmeseNumberStyle;
+}
+
+/** A date to write: ISO 8601 `YYYY-MM-DD`, years 0001 to 9999. */
+export interface FormatDateRequest {
+  readonly date: string;
+  readonly style: BurmeseDateStyle;
 }
 
 export interface BatchItem extends TextRequest {
@@ -98,6 +116,17 @@ export interface MyanLexApplication {
    * word data; otherwise it throws.
    */
   segmentWords(request: TextRequest): WordSegmentationResult;
+  /**
+   * Writes a number in Myanmar digits or words. Throws `RangeError` for a
+   * value that is not a canonical decimal string within the profile's limits.
+   */
+  formatNumber(request: FormatNumberRequest): BurmeseNumberFormatResult;
+  /** Reads a Burmese number; `value` is `null` when the text is not one. */
+  parseNumber(request: TextRequest): BurmeseNumberParseResult;
+  /** Writes a date in Burmese. Throws `RangeError` for an invalid date. */
+  formatDate(request: FormatDateRequest): BurmeseDateFormatResult;
+  /** Reads a Burmese date; `value` is `null` when the text is not one. */
+  parseDate(request: TextRequest): BurmeseDateParseResult;
   batchDetect(
     request: BatchTextRequest,
   ): BatchResult<MyanmarEncodingDetectionResult>;

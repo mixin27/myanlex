@@ -104,7 +104,7 @@ void main() {
   );
 
   test(
-    'all sixteen language routes match OpenAPI and decode typed results',
+    'all twenty language routes match OpenAPI and decode typed results',
     () async {
       final contract = File('../../openapi/openapi.yaml').readAsStringSync();
       final seen = <String>[];
@@ -168,6 +168,20 @@ void main() {
                 },
               ],
             },
+            '/numbers/format': {
+              'value': '15',
+              'style': 'words',
+              'profile': 'burmese-numbers-v1',
+              'output': 'ဆယ့်ငါး',
+            },
+            '/numbers/parse': {...base, 'value': null, 'form': null},
+            '/dates/format': {
+              'date': '2026-12-04',
+              'style': 'long',
+              'profile': 'burmese-gregorian-dates-v1',
+              'output': '၂၀၂၆ ဒီဇင်ဘာ ၄',
+            },
+            '/dates/parse': {...base, 'value': '2026-12-04'},
             '/batch/syllabify': {
               'results': [
                 {
@@ -220,6 +234,18 @@ void main() {
       final words = (await client.segment(text: 'က')).words;
       expect(words.single.kind, 'word');
       expect(words.single.syllables, 1);
+      expect(
+        (await client.formatNumber(value: '15', style: 'words')).output,
+        'ဆယ့်ငါး',
+      );
+      final number = await client.parseNumber(text: 'က');
+      expect(number.value, isNull);
+      expect(number.form, isNull);
+      expect(
+        (await client.formatDate(date: '2026-12-04', style: 'long')).output,
+        '၂၀၂၆ ဒီဇင်ဘာ ၄',
+      );
+      expect((await client.parseDate(text: 'က')).value, '2026-12-04');
       final batch = await client.batchSyllabify(
         items: [
           BatchItem(id: 'bad', text: '\ud800'),
@@ -250,7 +276,7 @@ void main() {
       await client.batchValidateOrthography(items: []);
       await client.batchTokenize(items: []);
       await client.batchSegment(items: []);
-      expect(seen.toSet(), hasLength(16));
+      expect(seen.toSet(), hasLength(20));
       client.close();
     },
   );

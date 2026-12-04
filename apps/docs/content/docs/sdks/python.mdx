@@ -50,7 +50,10 @@ them at shutdown. Task cancellation propagates normally.
 `items=[BatchItem(...)]`, and `batch_convert` takes `BatchConvertItem` with its
 own direction. Conversion uses `from_encoding`, `to_encoding` and optional
 `validate_source`. Transliteration accepts `scheme='ala-lc-2011'` or
-`scheme='bgn-pcgn-1970'`.
+`scheme='bgn-pcgn-1970'`. `format_number(value=..., style=...)`,
+`parse_number(text=...)`, `format_date(date=..., style=...)` and
+`parse_date(text=...)` cover
+[numbers and dates](/docs/language/numbers-and-dates).
 
 ```python
 from myanlex import BatchItem

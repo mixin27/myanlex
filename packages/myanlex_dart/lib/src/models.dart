@@ -158,6 +158,47 @@ final class WordSegmentationResult {
       words = objects(json, 'words', WordSegment.fromJson);
 }
 
+/// A number written in Burmese (profile `burmese-numbers-v1`).
+final class NumberFormatResult {
+  final String value, style, profile, output;
+  NumberFormatResult.fromJson(Json json)
+    : value = json['value'] as String,
+      style = json['style'] as String,
+      profile = json['profile'] as String,
+      output = json['output'] as String;
+}
+
+/// A Burmese number read; [value] and [form] are null when it is not one.
+final class NumberParseResult {
+  final String input, profile;
+  final String? value, form;
+  NumberParseResult.fromJson(Json json)
+    : input = json['input'] as String,
+      profile = json['profile'] as String,
+      value = json['value'] as String?,
+      form = json['form'] as String?;
+}
+
+/// A date written in Burmese (profile `burmese-gregorian-dates-v1`).
+final class DateFormatResult {
+  final String date, style, profile, output;
+  DateFormatResult.fromJson(Json json)
+    : date = json['date'] as String,
+      style = json['style'] as String,
+      profile = json['profile'] as String,
+      output = json['output'] as String;
+}
+
+/// A Burmese date read; [value] is an ISO date, or null when it is not one.
+final class DateParseResult {
+  final String input, profile;
+  final String? value;
+  DateParseResult.fromJson(Json json)
+    : input = json['input'] as String,
+      profile = json['profile'] as String,
+      value = json['value'] as String?;
+}
+
 final class HealthResult {
   final String status, version;
   HealthResult.fromJson(Json json)
