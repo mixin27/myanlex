@@ -104,6 +104,83 @@ describe('playground DOM and keyboard safety', () => {
     });
     await act(async () => root.unmount());
   });
+  it('edits a number or date value with its style', async () => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    const node = document.createElement('div');
+    document.body.append(node);
+    const root = createRoot(node);
+    const setNumberStyle = vi.fn();
+    const setDateStyle = vi.fn();
+    const props = {
+      text: '',
+      setText: vi.fn(),
+      rows: [],
+      setRows: vi.fn(),
+      from: 'unicode' as const,
+      to: 'zawgyi' as const,
+      setFrom: vi.fn(),
+      setTo: vi.fn(),
+      guarded: true,
+      setGuarded: vi.fn(),
+      setNumberStyle,
+      setDateStyle,
+    };
+    await act(async () =>
+      root.render(<InputEditor operation="format_number" {...props} />),
+    );
+    expect(node.querySelector('textarea')).toBeNull();
+    expect(node.querySelector('input')).not.toBeNull();
+    let select = node.querySelector('select')!;
+    expect(Array.from(select.options).map((option) => option.value)).toEqual([
+      'words',
+      'digits',
+    ]);
+    await act(async () => {
+      select.value = 'digits';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(setNumberStyle).toHaveBeenCalledWith('digits');
+    await act(async () =>
+      root.render(<InputEditor operation="format_date" {...props} />),
+    );
+    select = node.querySelector('select')!;
+    expect(Array.from(select.options).map((option) => option.value)).toEqual([
+      'full',
+      'long',
+      'medium',
+      'short',
+    ]);
+    await act(async () => {
+      select.value = 'short';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(setDateStyle).toHaveBeenCalledWith('short');
+    const request = (operation: Parameters<typeof executionRequest>[0]) =>
+      executionRequest(
+        operation,
+        '2026-12-04',
+        [],
+        'unicode',
+        'zawgyi',
+        true,
+        'ala-lc-2011',
+        'digits',
+        'long',
+      );
+    expect(request('format_number')).toEqual({
+      operation: 'format_number',
+      payload: { value: '2026-12-04', style: 'digits' },
+    });
+    expect(request('format_date')).toEqual({
+      operation: 'format_date',
+      payload: { date: '2026-12-04', style: 'long' },
+    });
+    expect(request('parse_date')).toEqual({
+      operation: 'parse_date',
+      payload: { text: '2026-12-04' },
+    });
+    await act(async () => root.unmount());
+  });
   it('preserves IME composition and supports both platform run shortcuts', () => {
     expect(
       runShortcut({
@@ -168,6 +245,44 @@ describe('playground DOM and keyboard safety', () => {
     });
     expect(document.activeElement?.textContent).toBe('JSON');
     expect(document.activeElement?.getAttribute('tabindex')).toBe('0');
+    await act(async () => root.unmount());
+  });
+  it('shows number and date results without offering to apply them', async () => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    const node = document.createElement('div');
+    document.body.append(node);
+    const root = createRoot(node);
+    const application = createMyanLexApplication();
+    const render = async (request: Parameters<typeof executeLocal>[1]) => {
+      const run = executeLocal(application, request, 'test', () => 0);
+      await act(async () =>
+        root.render(<ResultView run={run} stale={false} onApply={vi.fn()} />),
+      );
+      return Array.from(node.querySelectorAll('button')).some((button) =>
+        button.textContent?.includes('Apply output'),
+      );
+    };
+    expect(
+      await render({
+        operation: 'format_number',
+        payload: { value: '12345', style: 'digits' },
+      }),
+    ).toBe(false);
+    expect(node.textContent).toContain('burmese-numbers-v1');
+    expect(
+      await render({
+        operation: 'format_date',
+        payload: { date: '2026-12-04', style: 'full' },
+      }),
+    ).toBe(false);
+    await render({ operation: 'parse_number', payload: { text: '၁၂,၃၄၅' } });
+    expect(node.textContent).toContain('Number: 12345 (read as digits).');
+    await render({ operation: 'parse_number', payload: { text: 'abc' } });
+    expect(node.textContent).toContain('Not a number in a form');
+    await render({ operation: 'parse_date', payload: { text: '4/12/26' } });
+    expect(node.textContent).toContain(
+      'Not a date in the full, long or medium',
+    );
     await act(async () => root.unmount());
   });
   it('renders word segmentation rows with syllable counts and highlights a word span', async () => {

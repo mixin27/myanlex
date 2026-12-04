@@ -81,6 +81,8 @@ function Readable({ result }: { result: OperationResult }) {
     end: number;
     input: string;
   } | null>(null);
+  // Formatted numbers and dates have a value or date, not input text.
+  const input = 'input' in result ? result.input : '';
   if ('results' in result)
     return (
       <>
@@ -160,6 +162,20 @@ function Readable({ result }: { result: OperationResult }) {
           names or spelling.
         </p>
       )}
+      {'form' in result && (
+        <p>
+          {result.value === null
+            ? 'Not a number in a form this profile writes. Nothing is guessed.'
+            : `Number: ${result.value} (read as ${result.form}).`}
+        </p>
+      )}
+      {result.profile === 'burmese-gregorian-dates-v1' && 'input' in result && (
+        <p>
+          {result.value === null
+            ? 'Not a date in the full, long or medium style. Nothing is guessed.'
+            : `Date: ${result.value}.`}
+        </p>
+      )}
       {'complete' in result && (
         <p className={result.complete ? '' : 'text-amber-800'}>
           Transliteration:{' '}
@@ -186,8 +202,8 @@ function Readable({ result }: { result: OperationResult }) {
           </pre>
         </div>
       )}
-      {span && span.input === result.input && (
-        <Highlight text={result.input} start={span.start} end={span.end} />
+      {span && span.input === input && (
+        <Highlight text={input} start={span.start} end={span.end} />
       )}
       <PageRows
         rows={rows}
@@ -210,7 +226,7 @@ function Readable({ result }: { result: OperationResult }) {
             <button
               type="button"
               className="w-full rounded-lg border p-3 text-left text-sm hover:bg-muted focus-visible:outline-primary"
-              onClick={() => setSpan({ ...row, input: result.input })}
+              onClick={() => setSpan({ ...row, input })}
             >
               <span className="flex justify-between gap-2">
                 <strong>{row.code ?? row.kind ?? row.encoding}</strong>
@@ -387,7 +403,11 @@ export function ResultView({
       ? result.input
       : 'text' in run.request.payload
         ? run.request.payload.text
-        : '';
+        : 'value' in run.request.payload
+          ? run.request.payload.value
+          : 'date' in run.request.payload
+            ? run.request.payload.date
+            : '';
   const output = result && 'output' in result ? result.output : null;
   const json = JSON.stringify(result ?? run.error, null, 2);
   return (
@@ -500,7 +520,8 @@ export function ResultView({
         >
           Download full result
         </Button>
-        {output !== null && (
+        {/* A written number or date is not a valid value to format again. */}
+        {output !== null && result && 'input' in result && (
           <Button
             variant="outline"
             size="sm"

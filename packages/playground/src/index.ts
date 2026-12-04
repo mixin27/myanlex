@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { ApplicationInputError } from '@myanlex/application';
+import {
+  ApplicationInputError,
+  isBurmeseNumberValue,
+  isIsoCalendarDate,
+} from '@myanlex/application';
 import type { MyanLexApplication } from '@myanlex/application';
 export { snippet, type SnippetLanguage } from './snippets.js';
 export { engineBuild } from './build-identity.generated.js';
@@ -19,6 +23,10 @@ const items = z
 const encoding = z.enum(['unicode', 'zawgyi']);
 const scheme = z.enum(['ala-lc-2011', 'bgn-pcgn-1970']);
 export type Scheme = z.infer<typeof scheme>;
+const numberStyle = z.enum(['digits', 'words']);
+export type NumberStyle = z.infer<typeof numberStyle>;
+const dateStyle = z.enum(['full', 'long', 'medium', 'short']);
+export type DateStyle = z.infer<typeof dateStyle>;
 export const executionSchema = z.discriminatedUnion('operation', [
   z.object({ operation: z.literal('detect'), payload: text }).strict(),
   z.object({ operation: z.literal('normalize'), payload: text }).strict(),
@@ -42,6 +50,30 @@ export const executionSchema = z.discriminatedUnion('operation', [
     .strict(),
   z.object({ operation: z.literal('tokenize'), payload: text }).strict(),
   z.object({ operation: z.literal('segment'), payload: text }).strict(),
+  z
+    .object({
+      operation: z.literal('format_number'),
+      payload: z
+        .object({
+          value: z.string().refine(isBurmeseNumberValue),
+          style: numberStyle,
+        })
+        .strict(),
+    })
+    .strict(),
+  z.object({ operation: z.literal('parse_number'), payload: text }).strict(),
+  z
+    .object({
+      operation: z.literal('format_date'),
+      payload: z
+        .object({
+          date: z.string().refine(isIsoCalendarDate),
+          style: dateStyle,
+        })
+        .strict(),
+    })
+    .strict(),
+  z.object({ operation: z.literal('parse_date'), payload: text }).strict(),
   z
     .object({
       operation: z.literal('batch_syllabify'),
@@ -93,10 +125,10 @@ export const operations: Record<
     note: 'Supported structural diagnostics; not spelling or grammar validation.',
   },
   transliterate: {
-    label: 'ALA-LC transliteration',
+    label: 'Transliteration',
     path: 'transliterate',
     method: 'transliterateText',
-    note: 'ALA-LC 2011 mapping; inspect incomplete and unsupported segments.',
+    note: 'ALA-LC 2011 mapping or BGN/PCGN 1970 romanization; inspect incomplete and unsupported segments.',
   },
   tokenize: {
     label: 'Syllable/script tokenization',
@@ -110,6 +142,30 @@ export const operations: Record<
     method: 'segmentWords',
     note: 'Statistical Burmese word boundaries; not a claim about meaning, names or spelling. Local mode downloads about 1 MB of word data on first use.',
   },
+  format_number: {
+    label: 'Write a number',
+    path: 'numbers/format',
+    method: 'formatNumber',
+    note: 'A decimal value such as 12345 or -1234.5 in Myanmar digits or words (CLDR my); never rounded.',
+  },
+  parse_number: {
+    label: 'Read a number',
+    path: 'numbers/parse',
+    method: 'parseNumber',
+    note: 'Reads one number in Myanmar digits or the spelled-out form CLDR writes; anything else is null, not a guess.',
+  },
+  format_date: {
+    label: 'Write a date',
+    path: 'dates/format',
+    method: 'formatDate',
+    note: 'An ISO date (YYYY-MM-DD, 0001–9999) in Burmese with the CLDR my patterns; Gregorian calendar only.',
+  },
+  parse_date: {
+    label: 'Read a date',
+    path: 'dates/parse',
+    method: 'parseDate',
+    note: 'Reads one date in the full, long or medium style; the short style and anything else is null.',
+  },
   batch_syllabify: {
     label: 'Batch syllabification',
     path: 'batch/syllabify',
@@ -120,7 +176,7 @@ export const operations: Record<
     label: 'Batch transliteration',
     path: 'batch/transliterate',
     method: 'batchTransliterate',
-    note: 'ALA-LC 2011 mapping with per-item results.',
+    note: 'One scheme for every item, with per-item results.',
   },
 };
 export type OperationResults = {
@@ -132,6 +188,10 @@ export type OperationResults = {
   transliterate: ReturnType<MyanLexApplication['transliterateText']>;
   tokenize: ReturnType<MyanLexApplication['tokenizeText']>;
   segment: ReturnType<MyanLexApplication['segmentWords']>;
+  format_number: ReturnType<MyanLexApplication['formatNumber']>;
+  parse_number: ReturnType<MyanLexApplication['parseNumber']>;
+  format_date: ReturnType<MyanLexApplication['formatDate']>;
+  parse_date: ReturnType<MyanLexApplication['parseDate']>;
   batch_syllabify: ReturnType<MyanLexApplication['batchSyllabify']>;
   batch_transliterate: ReturnType<MyanLexApplication['batchTransliterate']>;
 };
@@ -164,6 +224,14 @@ export function dispatch(
       return application.tokenizeText(request.payload);
     case 'segment':
       return application.segmentWords(request.payload);
+    case 'format_number':
+      return application.formatNumber(request.payload);
+    case 'parse_number':
+      return application.parseNumber(request.payload);
+    case 'format_date':
+      return application.formatDate(request.payload);
+    case 'parse_date':
+      return application.parseDate(request.payload);
     case 'batch_syllabify':
       return application.batchSyllabify(request.payload);
     case 'batch_transliterate':
@@ -251,6 +319,24 @@ export const resultSchemas = {
       segment.safeExtend({ syllables: z.number().int().nonnegative() }),
     ),
   }),
+  format_number: z.strictObject({
+    value: z.string(),
+    style: numberStyle,
+    profile: z.string().min(1),
+    output: z.string(),
+  }),
+  parse_number: z.strictObject({
+    ...base,
+    value: z.string().nullable(),
+    form: numberStyle.nullable(),
+  }),
+  format_date: z.strictObject({
+    date: z.string(),
+    style: dateStyle,
+    profile: z.string().min(1),
+    output: z.string(),
+  }),
+  parse_date: z.strictObject({ ...base, value: z.string().nullable() }),
   batch_syllabify: batch(syllables),
   batch_transliterate: batch(transliteration),
 };
@@ -435,7 +521,7 @@ export function reproduction(run: Run, includeText: boolean): object {
         profiles: run.profiles,
         options: Object.fromEntries(
           Object.entries(run.request.payload).filter(
-            ([key]) => key !== 'text' && key !== 'items',
+            ([key]) => !['text', 'items', 'value', 'date'].includes(key),
           ),
         ),
       };

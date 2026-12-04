@@ -39,6 +39,10 @@ export class MetricsService {
       'transliterate',
       'tokenize',
       'segment',
+      'format_number',
+      'parse_number',
+      'format_date',
+      'parse_date',
       'batch_syllabify',
       'batch_transliterate',
     ]);

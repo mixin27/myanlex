@@ -12,12 +12,20 @@ const methods = {
   transliterate: 'transliterate',
   tokenize: 'tokenize',
   segment: 'segment',
+  format_number: 'formatNumber',
+  parse_number: 'parseNumber',
+  format_date: 'formatDate',
+  parse_date: 'parseDate',
   batch_syllabify: 'batchSyllabify',
   batch_transliterate: 'batchTransliterate',
 };
 const pythonMethods = {
   ...methods,
   orthography: 'validate_orthography',
+  format_number: 'format_number',
+  parse_number: 'parse_number',
+  format_date: 'format_date',
+  parse_date: 'parse_date',
   batch_syllabify: 'batch_syllabify',
   batch_transliterate: 'batch_transliterate',
 };
@@ -39,6 +47,9 @@ export function snippet(
     return `import { MyanLex } from '@myanlex/sdk';\n\nconst client = new MyanLex({\n  apiKey: process.env.MYANLEX_API_KEY!,\n  baseUrl: process.env.MYANLEX_API_URL!,\n});\nconst result = await client.${methods[request.operation]}(${JSON.stringify(payload, null, 2)});\n// Inspect result without automatically logging private text.`;
   const args: string[] = [];
   if ('text' in payload) args.push(`text=${pythonString(payload.text)}`);
+  if ('value' in payload) args.push(`value=${pythonString(payload.value)}`);
+  if ('date' in payload) args.push(`date=${pythonString(payload.date)}`);
+  if ('style' in payload) args.push(`style=${pythonString(payload.style)}`);
   if ('from' in payload) {
     args.push(
       `from_encoding=${pythonString(payload.from)}`,
@@ -60,6 +71,9 @@ export function snippet(
   }
   const dartArgs: string[] = [];
   if ('text' in payload) dartArgs.push(`text: ${dartString(payload.text)}`);
+  if ('value' in payload) dartArgs.push(`value: ${dartString(payload.value)}`);
+  if ('date' in payload) dartArgs.push(`date: ${dartString(payload.date)}`);
+  if ('style' in payload) dartArgs.push(`style: ${dartString(payload.style)}`);
   if ('from' in payload) {
     dartArgs.push(
       `from: ${dartString(payload.from)}`,

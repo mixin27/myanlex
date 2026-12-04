@@ -27,6 +27,18 @@ its kind (`word`, `unknown_word` or a passed-through token kind), its syllable
 count and its code-point span. A split is a statistical choice, not a claim
 about meaning, names or spelling.
 
+**Numbers and dates** write and read Burmese numbers (profile
+`burmese-numbers-v1`) and Gregorian dates (profile
+`burmese-gregorian-dates-v1`), described in
+[numbers and dates](/docs/language/numbers-and-dates), the same engine as
+`/v1/numbers/*` and `/v1/dates/*`. **Write a number** takes a decimal value such
+as `-1234.5` and a style (spelled-out words or Myanmar digits); **Write a date**
+takes an ISO date such as `2026-12-04` and a style (full, long, medium or
+short). **Read a number** and **Read a date** take Burmese text and show the
+value, or say that the text is not in a form the profile writes; nothing is
+guessed. Written numbers and dates are not values, so these results offer no
+**Apply output**.
+
 ## API mode
 
 Run sends text to the server only after selecting API mode and explicitly
