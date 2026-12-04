@@ -17,6 +17,8 @@ const items = z
     'Batch IDs must be unique.',
   );
 const encoding = z.enum(['unicode', 'zawgyi']);
+const scheme = z.enum(['ala-lc-2011', 'bgn-pcgn-1970']);
+export type Scheme = z.infer<typeof scheme>;
 export const executionSchema = z.discriminatedUnion('operation', [
   z.object({ operation: z.literal('detect'), payload: text }).strict(),
   z.object({ operation: z.literal('normalize'), payload: text }).strict(),
@@ -35,7 +37,7 @@ export const executionSchema = z.discriminatedUnion('operation', [
   z
     .object({
       operation: z.literal('transliterate'),
-      payload: text.extend({ scheme: z.literal('ala-lc-2011') }),
+      payload: text.extend({ scheme }),
     })
     .strict(),
   z.object({ operation: z.literal('tokenize'), payload: text }).strict(),
@@ -49,7 +51,7 @@ export const executionSchema = z.discriminatedUnion('operation', [
   z
     .object({
       operation: z.literal('batch_transliterate'),
-      payload: z.object({ items, scheme: z.literal('ala-lc-2011') }).strict(),
+      payload: z.object({ items, scheme }).strict(),
     })
     .strict(),
 ]);

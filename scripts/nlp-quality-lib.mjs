@@ -25,16 +25,22 @@ export const corpusRegistry = [
   ['encoding/detection-v1', 'encoding-detection', 'detectMyanmarEncoding'],
   ['encoding/conversion-v1', 'encoding-conversion', 'convertMyanmarEncoding'],
   ['transliteration/ala-lc-2011', 'transliteration', 'transliterateMyanmar'],
+  [
+    'transliteration/bgn-pcgn-1970',
+    'transliteration',
+    'transliterateMyanmar (bgn-pcgn-1970)',
+    'transliteration-bgn-pcgn.test.ts',
+  ],
   ['tokenization/myanmar-script-tokens-v1', 'tokenization', 'tokenizeText'],
   [
     'word-segmentation/burmese-words-myword-v1',
     'word-segmentation',
     'segmentBurmeseWords',
   ],
-].map(([path, feature, suite]) => ({
+].map(([path, feature, suite, testFile = `${feature}.test.ts`]) => ({
   path: `corpus/${path}.json`,
   feature,
-  testFile: `${feature}.test.ts`,
+  testFile,
   suite,
 }));
 

@@ -1,7 +1,7 @@
 # NLP coverage-gap review
 
 Initial inventory: 2026-09-25. Counts are an inventory, not coverage
-percentages; rerun `pnpm quality:report` for current results. All nine datasets
+percentages; rerun `pnpm quality:report` for current results. All datasets
 currently have `source_verified` status. No independent linguistic sign-off is
 recorded.
 
@@ -15,6 +15,7 @@ recorded.
 | Encoding detection       |    11 | Strong, ambiguous, separated mixed runs, Shan, emoji offsets                        | No representative held-out accuracy evaluation. Within-run switches are unresolved; one Shan case is not multilingual validation.                                                               |
 | Encoding conversion      |   142 | Explicit directions, 126 Google fixtures, 8 Rabbit pairs                            | Compatibility is not independent semantic review. Mixed/mislabelled source conversion is unsafe; no automatic mixed-text repair. Both directions need broader reviewed real-text evaluation.    |
 | Transliteration          |    72 | Table mappings, compositions, preserved unsupported text                            | Need independent table/composition review; lexical division, pronunciation and contextual capitalization are outside this profile.                                                              |
+| BGN/PCGN romanization    |   139 | Every mapped table row, the source's examples, voicing, hyphens, stacks, refusals   | Need independent review. Words are runs of Burmese syllables; `ည်` finals stay unromanized; one source example (`ukkada`) disagrees with note 5. MLCTS: no openly published primary table.      |
 | Word segmentation        |    38 | Dictionary hits, unknown syllables, stacks/kinzi, NFC variants, pass-through tokens | The held-out set (197 sentences) is project-written and `draft`; no openly licensed, independently segmented gold exists. Conventions differ between tools; meaning and names are out of scope. |
 | Tokenization             |    15 | Lossless script groups, emoji and code-point spans                                  | Not Burmese word segmentation or full grapheme conformance. Unknown scripts and non-ASCII Latin are preserved without comprehensive script identification.                                      |
 
@@ -30,7 +31,10 @@ recorded.
    Do not silently expand into cataloging or pronunciation rules.
 3. Review conversion source groups independently. A Rabbit/Google agreement is
    compatibility evidence, not two independent judgments of linguistic meaning.
-4. Plan a separately licensed held-out evaluation for detection and conversion.
+4. Review BGN/PCGN `note-5-*`, `kinzi-voicing`, `voicing-after-ng`, `anusvara-w`
+   and `independent-vowel-tone`: they apply the notes beyond the source's own
+   examples.
+5. Plan a separately licensed held-out evaluation for detection and conversion.
    Include short/common-subset input, non-Burmese languages, malformed input,
    switches between runs and within runs, both targets, and preservation of
    unrelated text. Do not derive the reference answer from MyanLex itself.

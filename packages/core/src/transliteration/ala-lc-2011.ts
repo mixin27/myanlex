@@ -1,12 +1,14 @@
-import {
-  MYANMAR_ASAT,
-  MYANMAR_DOT_BELOW,
-  MYANMAR_GREAT_SA,
-  MYANMAR_NGA,
-  MYANMAR_VIRAMA,
-  MYANMAR_VISARGA,
-} from '../burmese/code-points.js';
+import { MYANMAR_GREAT_SA } from '../burmese/code-points.js';
 import { scanCodePoints } from '../unicode/code-points.js';
+import {
+  analyzeSyllable,
+  MEDIAL_HA,
+  MEDIAL_RA,
+  MEDIAL_WA,
+  MEDIAL_YA,
+  vowelSignature,
+  type SyllableUnit,
+} from './syllable-structure.js';
 
 const CONSONANT_ROOTS = new Map<number, string>([
   [0x1000, 'k'],
@@ -56,10 +58,10 @@ const INDEPENDENT_VOWELS = new Map<number, string>([
 ]);
 
 const MEDIALS = new Map<number, string>([
-  [0x103b, 'y'],
-  [0x103c, 'r'],
-  [0x103d, 'v'],
-  [0x103e, 'h'],
+  [MEDIAL_YA, 'y'],
+  [MEDIAL_RA, 'r'],
+  [MEDIAL_WA, 'v'],
+  [MEDIAL_HA, 'h'],
 ]);
 
 const STANDALONE = new Map<number, string>([
@@ -81,95 +83,46 @@ const STANDALONE = new Map<number, string>([
   [0x104f, 'e*'],
 ]);
 
-interface ConsonantUnit {
-  readonly root: string;
-  readonly medials: string[];
-  readonly vowelSigns: string[];
-  vowelSuppressed: boolean;
-  hasAnusvara: boolean;
-  hasAsat: boolean;
-  tone?: 'ʹ' | 'ʺ';
-}
+const VOWELS = new Map<string, string>([
+  ['', 'a'],
+  ['aa', 'ā'],
+  ['i', 'i'],
+  ['ii', 'ī'],
+  ['u', 'u'],
+  ['uu', 'ū'],
+  ['ai', 'ai'],
+  ['e', 'e'],
+  ['aa+e', 'o'],
+  ['i+u', 'ui'],
+]);
 
-type OutputUnit = ConsonantUnit | string;
+const TONES = { dot_below: 'ʹ', visarga: 'ʺ' } as const;
 
-function isConsonantUnit(unit: OutputUnit | undefined): unit is ConsonantUnit {
-  return typeof unit === 'object';
-}
-
-function vowelSign(codePoint: number): string | undefined {
-  switch (codePoint) {
-    case 0x102b:
-    case 0x102c:
-      return 'aa';
-    case 0x102d:
-      return 'i';
-    case 0x102e:
-      return 'ii';
-    case 0x102f:
-      return 'u';
-    case 0x1030:
-      return 'uu';
-    case 0x1031:
-      return 'e';
-    case 0x1032:
-      return 'ai';
-    default:
-      return undefined;
+function renderUnit(unit: SyllableUnit): string | undefined {
+  switch (unit.kind) {
+    case 'kinzi':
+      return 'ṅ';
+    case 'independent_vowel':
+      return INDEPENDENT_VOWELS.get(unit.codePoint);
+    case 'standalone':
+      return STANDALONE.get(unit.codePoint);
+    case 'consonant': {
+      const vowel = VOWELS.get(vowelSignature(unit.vowelSigns));
+      if (vowel === undefined) return undefined;
+      const root =
+        unit.codePoint === MYANMAR_GREAT_SA
+          ? 'ss'
+          : CONSONANT_ROOTS.get(unit.codePoint)!;
+      return (
+        root +
+        unit.medials.map((medial) => MEDIALS.get(medial)!).join('') +
+        (unit.vowelSuppressed ? '' : vowel) +
+        (unit.hasAnusvara ? 'ṃ' : '') +
+        (unit.hasAsat ? 'ʻ' : '') +
+        (unit.tone === undefined ? '' : TONES[unit.tone])
+      );
+    }
   }
-}
-
-function resolveVowel(signs: readonly string[]): string | undefined {
-  if (signs.length === 0) return 'a';
-
-  const signature = [...signs].sort().join('+');
-  switch (signature) {
-    case 'aa':
-      return 'ā';
-    case 'i':
-      return 'i';
-    case 'ii':
-      return 'ī';
-    case 'u':
-      return 'u';
-    case 'uu':
-      return 'ū';
-    case 'ai':
-      return 'ai';
-    case 'e':
-      return 'e';
-    case 'aa+e':
-      return 'o';
-    case 'i+u':
-      return 'ui';
-    default:
-      return undefined;
-  }
-}
-
-function renderUnit(unit: OutputUnit): string | undefined {
-  if (typeof unit === 'string') return unit;
-
-  const vowel = resolveVowel(unit.vowelSigns);
-  if (vowel === undefined) return undefined;
-
-  return (
-    unit.root +
-    unit.medials.join('') +
-    (unit.vowelSuppressed ? '' : vowel) +
-    (unit.hasAnusvara ? 'ṃ' : '') +
-    (unit.hasAsat ? 'ʻ' : '') +
-    (unit.tone ?? '')
-  );
-}
-
-function isKinziAt(codePoints: readonly number[], index: number): boolean {
-  return (
-    codePoints[index] === MYANMAR_NGA &&
-    codePoints[index + 1] === MYANMAR_ASAT &&
-    codePoints[index + 2] === MYANMAR_VIRAMA &&
-    CONSONANT_ROOTS.has(codePoints[index + 3] ?? -1)
-  );
 }
 
 /** Returns `undefined` when a syllable is outside the mechanical ALA-LC map. */
@@ -183,109 +136,13 @@ export function transliterateAlaLcSyllable(input: string): string | undefined {
 export function transliterateAlaLcCodePoints(
   codePoints: readonly number[],
 ): string | undefined {
-  const units: OutputUnit[] = [];
-
-  for (let index = 0; index < codePoints.length; index += 1) {
-    const codePoint = codePoints[index]!;
-
-    if (isKinziAt(codePoints, index)) {
-      units.push('ṅ');
-      index += 2;
-      continue;
-    }
-
-    const root = CONSONANT_ROOTS.get(codePoint);
-    if (root !== undefined || codePoint === MYANMAR_GREAT_SA) {
-      units.push({
-        root: root ?? 'ss',
-        medials: [],
-        vowelSigns: [],
-        vowelSuppressed: false,
-        hasAnusvara: false,
-        hasAsat: false,
-      });
-      continue;
-    }
-
-    const independentVowel = INDEPENDENT_VOWELS.get(codePoint);
-    if (independentVowel !== undefined) {
-      units.push(independentVowel);
-      continue;
-    }
-
-    const standalone = STANDALONE.get(codePoint);
-    if (standalone !== undefined) {
-      units.push(standalone);
-      continue;
-    }
-
-    const current = units.at(-1);
-    if (!isConsonantUnit(current)) return undefined;
-
-    const medial = MEDIALS.get(codePoint);
-    if (medial !== undefined) {
-      const hasYaOrRa = current.medials.some(
-        (existing) => existing === 'y' || existing === 'r',
-      );
-      if (
-        current.medials.includes(medial) ||
-        ((medial === 'y' || medial === 'r') && hasYaOrRa)
-      ) {
-        return undefined;
-      }
-      current.medials.push(medial);
-      continue;
-    }
-
-    const sign = vowelSign(codePoint);
-    if (sign !== undefined) {
-      if (current.vowelSuppressed || current.vowelSigns.includes(sign)) {
-        return undefined;
-      }
-      current.vowelSigns.push(sign);
-      continue;
-    }
-
-    if (codePoint === MYANMAR_VIRAMA) {
-      if (current.vowelSuppressed || current.vowelSigns.length > 0) {
-        return undefined;
-      }
-      current.vowelSuppressed = true;
-      continue;
-    }
-
-    if (codePoint === MYANMAR_ASAT) {
-      if (current.vowelSuppressed || current.hasAsat) {
-        return undefined;
-      }
-      if (current.vowelSigns.length === 0) current.vowelSuppressed = true;
-      current.hasAsat = true;
-      continue;
-    }
-
-    if (codePoint === 0x1036) {
-      if (current.hasAnusvara) return undefined;
-      current.hasAnusvara = true;
-      continue;
-    }
-
-    if (codePoint === MYANMAR_DOT_BELOW) {
-      if (current.tone !== undefined) return undefined;
-      current.tone = 'ʹ';
-      continue;
-    }
-
-    if (codePoint === MYANMAR_VISARGA) {
-      if (current.tone !== undefined) return undefined;
-      current.tone = 'ʺ';
-      continue;
-    }
-
-    return undefined;
+  const units = analyzeSyllable(codePoints);
+  if (units === undefined) return undefined;
+  let output = '';
+  for (const unit of units) {
+    const rendered = renderUnit(unit);
+    if (rendered === undefined) return undefined;
+    output += rendered;
   }
-
-  const rendered = units.map(renderUnit);
-  return rendered.every((unit): unit is string => unit !== undefined)
-    ? rendered.join('')
-    : undefined;
+  return output;
 }

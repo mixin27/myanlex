@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
+import type { MyanmarTransliterationScheme } from '@myanlex/types';
+
 import {
   MYANMAR_TRANSLITERATION_PROFILE,
   transliterateMyanmar,
@@ -16,7 +18,7 @@ interface TransliterationCase {
 }
 
 interface TransliterationCorpus {
-  readonly scheme: 'ala-lc-2011';
+  readonly scheme: MyanmarTransliterationScheme;
   readonly profile: string;
   readonly cases: readonly TransliterationCase[];
 }

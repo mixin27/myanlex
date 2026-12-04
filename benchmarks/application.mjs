@@ -137,6 +137,12 @@ const operations = [
       application.transliterateText({ text, scheme: 'ala-lc-2011' }).segments
         .length,
   ],
+  [
+    'transliterate bgn-pcgn',
+    (text) =>
+      application.transliterateText({ text, scheme: 'bgn-pcgn-1970' }).segments
+        .length,
+  ],
   ['tokenize', (text) => application.tokenizeText({ text }).tokens.length],
   ['segment words', (text) => application.segmentWords({ text }).words.length],
 ];

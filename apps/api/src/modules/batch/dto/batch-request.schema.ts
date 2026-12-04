@@ -26,5 +26,5 @@ export const batchConvertRequestSchema = z.strictObject({
 
 export const batchTransliterateRequestSchema = z.strictObject({
   items: z.array(batchItemSchema),
-  scheme: z.literal('ala-lc-2011'),
+  scheme: z.enum(['ala-lc-2011', 'bgn-pcgn-1970']),
 });

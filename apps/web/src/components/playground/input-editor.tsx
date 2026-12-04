@@ -1,6 +1,6 @@
 'use client';
 
-import type { Operation } from '@myanlex/playground';
+import type { Operation, Scheme } from '@myanlex/playground';
 import { examples } from '@myanlex/playground';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,6 +21,8 @@ export function InputEditor({
   setTo,
   guarded,
   setGuarded,
+  scheme = 'ala-lc-2011',
+  setScheme = () => {},
 }: {
   operation: Operation;
   text: string;
@@ -33,6 +35,8 @@ export function InputEditor({
   setTo: (value: 'unicode' | 'zawgyi') => void;
   guarded: boolean;
   setGuarded: (value: boolean) => void;
+  scheme?: Scheme;
+  setScheme?: (value: Scheme) => void;
 }) {
   const batch = operation.startsWith('batch_');
   return (
@@ -87,7 +91,19 @@ export function InputEditor({
       )}
       {(operation === 'transliterate' ||
         operation === 'batch_transliterate') && (
-        <p className="text-sm text-muted-foreground">Scheme: ALA-LC 2011</p>
+        <label className="block text-sm">
+          Scheme
+          <select
+            className="mt-1 block w-full rounded-md border bg-background p-2"
+            value={scheme}
+            onChange={(event) => setScheme(event.target.value as Scheme)}
+          >
+            <option value="ala-lc-2011">ALA-LC 2011 (transliteration)</option>
+            <option value="bgn-pcgn-1970">
+              BGN/PCGN 1970 (place names; each run is one word)
+            </option>
+          </select>
+        </label>
       )}
       {batch ? (
         <>

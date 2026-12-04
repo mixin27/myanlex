@@ -33,6 +33,8 @@ project plan, without relying on network timing.
 | application / validate / 100 KiB                      |         10 |   3.467ms |   5.676ms |   5.676ms |      263.5 |  49.9ms |  30.78 MiB |       4.44 MiB |
 | application / transliterate / 100 characters          |        500 |   0.029ms |   0.082ms |   0.099ms |    28062.6 |  50.4ms |  49.46 MiB |       1.34 MiB |
 | application / transliterate / 100 KiB                 |         10 |   7.669ms |   9.272ms |   9.272ms |      124.7 | 101.4ms |  25.77 MiB |       3.08 MiB |
+| application / transliterate bgn-pcgn / 100 characters |        500 |   0.031ms |   0.054ms |   0.081ms |    27760.7 |  52.9ms |  56.34 MiB |       1.16 MiB |
+| application / transliterate bgn-pcgn / 100 KiB        |         10 |   8.558ms |  10.644ms |  10.644ms |      109.0 | 127.7ms |  74.42 MiB |       3.33 MiB |
 | application / tokenize / 100 characters               |        500 |   0.015ms |   0.024ms |   0.031ms |    55569.2 |  18.0ms |  20.79 MiB |       0.02 MiB |
 | application / tokenize / 100 KiB                      |         10 |   4.771ms |   6.055ms |   6.055ms |      200.3 |  61.6ms |  72.49 MiB |       9.00 MiB |
 | application / segment words / 100 characters          |        500 |   0.107ms |   0.143ms |   0.180ms |     8538.5 |  81.4ms |  16.38 MiB |       0.02 MiB |
@@ -62,6 +64,10 @@ step.
 | transliterate                         |   18ms |        11–16ms |
 | validate                              |    6ms | 6–10ms (noise) |
 | tokenize                              |    7ms | 9–12ms (noise) |
+
+BGN/PCGN romanization was added later (December 2026, same machine), measured on
+the same text; ALA-LC ran at 8.8ms p95 in the same run, unchanged by the shared
+syllable analysis.
 
 Word segmentation was added later (December 2026, same machine); its 100 KiB
 case is one unbroken run of Burmese (no spaces), the slowest shape. The word

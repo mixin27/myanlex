@@ -115,6 +115,17 @@ describe('MyanLex HTTP API', () => {
       expected: { output: 'ka', profile: 'ala-lc-2011-mapping-v1' },
     },
     {
+      name: 'BGN/PCGN romanization',
+      url: '/v1/transliterate',
+      payload: { text: 'ရန်ကုန်', scheme: 'bgn-pcgn-1970' },
+      expected: {
+        output: 'yan-gôn',
+        scheme: 'bgn-pcgn-1970',
+        profile: 'bgn-pcgn-1970-mapping-v1',
+        complete: true,
+      },
+    },
+    {
       name: 'tokenization',
       url: '/v1/tokenize',
       payload: { text: 'Aက' },

@@ -49,7 +49,8 @@ and closes its HTTPX client and any explicitly supplied transport.
 - `detect(text=...)`, `normalize(text=...)`, `syllabify(text=...)`,
   `validate_orthography(text=...)`, `tokenize(text=...)`.
 - `convert(text=..., from_encoding='zawgyi', to_encoding='unicode', validate_source=True)`.
-- `transliterate(text=..., scheme='ala-lc-2011')`.
+- `transliterate(text=..., scheme='ala-lc-2011')`; `scheme='bgn-pcgn-1970'`
+  gives BGN/PCGN place-name romanization.
 - `segment(text=...)` for Burmese word segmentation.
 - `batch_detect`, `batch_normalize`, `batch_syllabify`,
   `batch_validate_orthography`, `batch_tokenize` and `batch_segment`, each with

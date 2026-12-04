@@ -49,7 +49,8 @@ them at shutdown. Task cancellation propagates normally.
 `batch_segment`. Text methods accept `text=...`; batch methods accept
 `items=[BatchItem(...)]`, and `batch_convert` takes `BatchConvertItem` with its
 own direction. Conversion uses `from_encoding`, `to_encoding` and optional
-`validate_source`. Transliteration accepts `scheme='ala-lc-2011'`.
+`validate_source`. Transliteration accepts `scheme='ala-lc-2011'` or
+`scheme='bgn-pcgn-1970'`.
 
 ```python
 from myanlex import BatchItem

@@ -43,6 +43,10 @@ const requests: ExecutionRequest[] = [
     operation: 'batch_transliterate',
     payload: { items: [{ id: 'one', text: 'က😀' }], scheme: 'ala-lc-2011' },
   },
+  {
+    operation: 'transliterate',
+    payload: { text: 'ရန်ကုန် 😀', scheme: 'bgn-pcgn-1970' },
+  },
 ];
 describe('playground contract', () => {
   it('rejects extra fields that could change result-view discrimination', () => {
@@ -116,9 +120,9 @@ describe('playground contract', () => {
     },
   );
   it('covers the complete closed catalog', () => {
-    expect(requests.map((request) => request.operation).sort()).toEqual(
-      Object.keys(operations).sort(),
-    );
+    expect(
+      [...new Set(requests.map((request) => request.operation))].sort(),
+    ).toEqual(Object.keys(operations).sort());
     expect(
       executionSchema.safeParse({
         operation: 'fetch',

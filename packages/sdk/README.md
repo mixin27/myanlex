@@ -59,7 +59,7 @@ argument `{ signal }` for caller cancellation.
 | `convert({ text, from, to, validateSource: true })` | Explicit direction with optional conservative source validation |
 | `syllabify({ text })`                               | Orthographic syllable spans                                     |
 | `validateOrthography({ text })`                     | Diagnostics, not automatic repairs                              |
-| `transliterate({ text, scheme })`                   | Explicit `ala-lc-2011` scheme                                   |
+| `transliterate({ text, scheme })`                   | Explicit `ala-lc-2011` or `bgn-pcgn-1970` scheme                |
 | `tokenize({ text })`                                | Lossless lexical/script spans                                   |
 | `segment({ text })`                                 | Burmese word segmentation                                       |
 | `batchDetect({ items })`                            | Ordered `{ id, text }` items                                    |

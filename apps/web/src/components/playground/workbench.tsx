@@ -16,6 +16,7 @@ import type {
   ExecutionRequest,
   Operation,
   Run,
+  Scheme,
 } from '@myanlex/playground';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -45,15 +46,16 @@ export function executionRequest(
   from: 'unicode' | 'zawgyi',
   to: 'unicode' | 'zawgyi',
   guarded: boolean,
+  scheme: Scheme = 'ala-lc-2011',
 ): ExecutionRequest {
   if (operation === 'batch_syllabify')
     return { operation, payload: { items: rows } };
   if (operation === 'batch_transliterate')
-    return { operation, payload: { items: rows, scheme: 'ala-lc-2011' } };
+    return { operation, payload: { items: rows, scheme } };
   if (operation === 'convert')
     return { operation, payload: { text, from, to, validateSource: guarded } };
   if (operation === 'transliterate')
-    return { operation, payload: { text, scheme: 'ala-lc-2011' } };
+    return { operation, payload: { text, scheme } };
   return { operation, payload: { text } };
 }
 export function runShortcut(event: {
@@ -83,6 +85,7 @@ export function Workbench({
   const [from, setFrom] = useState<'unicode' | 'zawgyi'>('unicode');
   const [to, setTo] = useState<'unicode' | 'zawgyi'>('zawgyi');
   const [guarded, setGuarded] = useState(true);
+  const [scheme, setScheme] = useState<Scheme>('ala-lc-2011');
   const [run, setRun] = useState<Run | null>(null);
   const [runKey, setRunKey] = useState('');
   const [busy, setBusy] = useState(false);
@@ -104,8 +107,8 @@ export function Workbench({
   const controller = useRef<AbortController | null>(null);
   const active = useRef(0);
   const request = useMemo(
-    () => executionRequest(operation, text, rows, from, to, guarded),
-    [operation, text, rows, from, to, guarded],
+    () => executionRequest(operation, text, rows, from, to, guarded, scheme),
+    [operation, text, rows, from, to, guarded, scheme],
   );
   const path =
     organizationId && projectId
@@ -353,6 +356,7 @@ export function Workbench({
       setTo(payload.to);
       setGuarded(payload.validateSource ?? true);
     }
+    if ('scheme' in payload) setScheme(payload.scheme);
     setRun(snapshot);
     setRunKey(
       JSON.stringify({
@@ -363,6 +367,7 @@ export function Workbench({
           'from' in payload ? payload.from : 'unicode',
           'to' in payload ? payload.to : 'zawgyi',
           'validateSource' in payload ? (payload.validateSource ?? true) : true,
+          'scheme' in payload ? payload.scheme : 'ala-lc-2011',
         ),
         mode: snapshot.mode,
         project: snapshot.mode === 'api' ? path : null,
@@ -625,6 +630,8 @@ export function Workbench({
               setTo={edit(setTo)}
               guarded={guarded}
               setGuarded={edit(setGuarded)}
+              scheme={scheme}
+              setScheme={edit(setScheme)}
             />
           </section>
           <div className="hidden items-center justify-center lg:flex">

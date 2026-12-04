@@ -64,7 +64,8 @@ and redirect options and must not add cookies, retries, or secret-bearing logs.
   explicit direction with optional conservative source validation. This rejects
   detected mixed, mismatched or uncertain sources; it does not repair them. Omit
   the flag for backward-compatible unchecked conversion.
-- `transliterate(text: ..., scheme: 'ala-lc-2011')` — explicit scheme.
+- `transliterate(text: ..., scheme: 'ala-lc-2011')` — explicit scheme:
+  `ala-lc-2011` or `bgn-pcgn-1970` (BGN/PCGN place-name romanization).
 - `batchDetect`, `batchNormalize`, `batchSyllabify`, `batchValidateOrthography`,
   `batchTokenize` and `batchSegment`, each with
   `items: [BatchItem(id: 'a', text: 'က')]`.
