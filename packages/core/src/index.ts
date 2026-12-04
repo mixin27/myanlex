@@ -48,11 +48,35 @@ export {
 } from './transliteration/transliterate-myanmar.js';
 
 export {
+  BURMESE_NUMBERS_PROFILE,
+  formatBurmeseNumber,
+  isBurmeseNumberValue,
+  parseBurmeseNumber,
+} from './numbers/burmese-numbers.js';
+
+export {
+  BURMESE_DATES_PROFILE,
+  formatBurmeseDate,
+  isIsoCalendarDate,
+  parseBurmeseDate,
+} from './dates/burmese-gregorian-dates.js';
+
+export {
   TEXT_TOKENIZATION_PROFILE,
   tokenizeText,
 } from './tokenization/tokenize-text.js';
 
 export type {
+  BurmeseDateFormatOptions,
+  BurmeseDateFormatResult,
+  BurmeseDateParseResult,
+  BurmeseDateStyle,
+  BurmeseNumberFormatOptions,
+  BurmeseNumberFormatResult,
+  BurmeseNumberParseResult,
+  BurmeseNumberStyle,
+  BurmeseNumberValue,
+  IsoCalendarDate,
   BurmeseOrthographyDiagnostic,
   BurmeseOrthographyDiagnosticCode,
   BurmeseOrthographyValidationResult,

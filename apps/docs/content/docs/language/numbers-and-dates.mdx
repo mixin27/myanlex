@@ -1,0 +1,107 @@
+---
+title: Numbers and dates
+description: Burmese numbers and Gregorian dates, written and read back.
+---
+
+Four routes write numbers and Gregorian dates in Burmese and read them back,
+following the Unicode CLDR locale data for Burmese (`my`, release 49).
+
+## Numbers
+
+`POST /v1/numbers/format` writes a number under `burmese-numbers-v1`, in Myanmar
+digits (`"style": "digits"`, `၁၂,၃၄၅`) or spelled out (`"style": "words"`):
+
+```json
+{ "value": "12345", "style": "words" }
+```
+
+```json
+{
+  "value": "12345",
+  "style": "words",
+  "profile": "burmese-numbers-v1",
+  "output": "တစ်သောင်းနှစ်ထောင့်သုံးရာ့လေးဆယ်ငါး"
+}
+```
+
+- `value` is a decimal string, so large values survive JSON: an optional `-`, at
+  most 18 integer and 18 fraction digits, no leading zeros, no trailing fraction
+  zeros (`1.5`, not `1.50`). Anything else is a 400; values are never rounded.
+- The words follow CLDR's spellout rules: `ရာ` and `ထောင်` take the creaky tone
+  (`ရာ့`, `ထောင့်`) when more follows (`250` is `နှစ်ရာ့ငါးဆယ်`), `ကုဋေ` is 10
+  million, negatives start with `အနုတ်`, and fraction digits follow `ဒသမ` one at
+  a time (`1.25` is `တစ်ဒသမနှစ် ငါး`).
+
+`POST /v1/numbers/parse` reads text that is one number in either form:
+
+```json
+{ "text": "၁၂,၃၄၅" }
+```
+
+```json
+{
+  "input": "၁၂,၃၄၅",
+  "profile": "burmese-numbers-v1",
+  "value": "12345",
+  "form": "digits"
+}
+```
+
+The text is normalized to NFC and trimmed first. Digits may be grouped or not,
+and fraction digits in words may drop their spaces. Anything else, including
+other spellings (`တစ်ဆယ်` for `ဆယ်`), ASCII digits, the letter `ဝ` typed for the
+digit `၀`, or a number inside a sentence, gives `"value": null` and
+`"form": null`: it is never guessed.
+
+## Dates
+
+`POST /v1/dates/format` writes an ISO 8601 date under
+`burmese-gregorian-dates-v1`:
+
+```json
+{ "date": "2026-12-04", "style": "full" }
+```
+
+```json
+{
+  "date": "2026-12-04",
+  "style": "full",
+  "profile": "burmese-gregorian-dates-v1",
+  "output": "၂၀၂၆ ဒီဇင်ဘာ ၄၊ သောကြာ"
+}
+```
+
+| Style    | 2026-12-04               |
+| -------- | ------------------------ |
+| `full`   | `၂၀၂၆ ဒီဇင်ဘာ ၄၊ သောကြာ` |
+| `long`   | `၂၀၂၆ ဒီဇင်ဘာ ၄`         |
+| `medium` | `၂၀၂၆ ဒီ ၄`              |
+| `short`  | `၄/၁၂/၂၆`                |
+
+Dates run from 0001-01-01 to 9999-12-31 in the Gregorian calendar, applied
+before 1582 too. A date that doesn't exist (`2026-02-30`) is a 400.
+
+`POST /v1/dates/parse` reads a date in the `full`, `long` or `medium` style:
+
+```json
+{ "text": "၂၀၂၆ ဒီဇင်ဘာ ၄" }
+```
+
+```json
+{
+  "input": "၂၀၂၆ ဒီဇင်ဘာ ၄",
+  "profile": "burmese-gregorian-dates-v1",
+  "value": "2026-12-04"
+}
+```
+
+A `full` date must name the right weekday; the form without `၊` that older ICU
+versions write is read too. The `short` style is never read, because its
+two-digit year doesn't say which century. Anything else gives `"value": null`.
+
+## Not covered
+
+The traditional Myanmar calendar (Myanmar Era and Buddhist Era years, lunar
+months), times and time zones, ordinals (`ပထမ`), currency and abbreviated
+numbers (`၁၂ ထောင်`), and numbers or dates inside running text. The cases are
+checked against CLDR and ICU but have not been reviewed by a Burmese linguist.

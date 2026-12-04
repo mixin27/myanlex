@@ -145,6 +145,9 @@ const operations = [
   ],
   ['tokenize', (text) => application.tokenizeText({ text }).tokens.length],
   ['segment words', (text) => application.segmentWords({ text }).words.length],
+  // Neither text is a number or date: the worst case is reading it all.
+  ['parse number', (text) => application.parseNumber({ text }).value],
+  ['parse date', (text) => application.parseDate({ text }).value],
 ];
 
 for (const [operation, run, sized] of operations) {

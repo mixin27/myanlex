@@ -4,6 +4,24 @@ export const MYANMAR_VISARGA = 0x1038;
 export const MYANMAR_VIRAMA = 0x1039;
 export const MYANMAR_ASAT = 0x103a;
 export const MYANMAR_GREAT_SA = 0x103f;
+export const MYANMAR_DIGIT_ZERO = 0x1040;
+
+/** A Myanmar digit `၀`–`၉`, as a regular-expression class. */
+export const MYANMAR_DIGIT_PATTERN = '[\\u1040-\\u1049]';
+/** A Myanmar digit `၁`–`၉`, as a regular-expression class. */
+export const MYANMAR_NONZERO_DIGIT_PATTERN = '[\\u1041-\\u1049]';
+
+/** ASCII digits to Myanmar digits; everything else unchanged. */
+export const toMyanmarDigits = (text: string): string =>
+  text.replace(/[0-9]/gu, (digit) =>
+    String.fromCodePoint(MYANMAR_DIGIT_ZERO + Number(digit)),
+  );
+
+/** Myanmar digits to ASCII digits; everything else unchanged. */
+export const toAsciiDigits = (text: string): string =>
+  text.replace(new RegExp(MYANMAR_DIGIT_PATTERN, 'gu'), (digit) =>
+    String(digit.codePointAt(0)! - MYANMAR_DIGIT_ZERO),
+  );
 
 export function isBurmeseConsonant(codePoint: number | undefined): boolean {
   return codePoint !== undefined && codePoint >= 0x1000 && codePoint <= 0x1021;

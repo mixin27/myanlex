@@ -19,12 +19,17 @@ Current specifications:
 - [Unicode and Zawgyi conversion](encoding-conversion.md), profile
   `cldr-zawgyi-v1`.
 - [Myanmar-to-Latin transliteration](transliteration.md), ALA-LC 2011 mapping
+  profile `ala-lc-2011-mapping-v1`.
 - [BGN/PCGN 1970 romanization](transliteration-bgn-pcgn.md), geographical-name
-  romanization with voicing within a word profile `ala-lc-2011-mapping-v1`.
+  romanization with voicing within a word, profile `bgn-pcgn-1970-mapping-v1`.
 - [Myanmar-aware text tokenization](tokenization.md), lossless profile
   `myanmar-script-tokens-v1` with scoped mixed-script reporting.
 - [Burmese word segmentation](word-segmentation.md), statistical profile
   `burmese-words-myword-v1` built on the myWord word dictionaries.
+- [Burmese numbers](burmese-numbers.md), profile `burmese-numbers-v1`: Myanmar
+  digits and spelled-out numbers following CLDR `my`.
+- [Gregorian dates in Burmese](burmese-gregorian-dates.md), profile
+  `burmese-gregorian-dates-v1`: CLDR `my` date patterns and names.
 
 ## First specification milestone
 

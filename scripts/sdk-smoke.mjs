@@ -22,7 +22,7 @@ const app = await createApiApplication({
   apiKey,
   logger: false,
   quotasEnabled: false,
-  rateLimitMaxRequests: 13,
+  rateLimitMaxRequests: 17,
   rateLimitWindowMs: 60_000,
 });
 try {
@@ -55,6 +55,16 @@ try {
     ),
     ['ကျောင်း', 'သွား', 'သည်'],
   );
+  assert.equal(
+    (await client.formatNumber({ value: '12345', style: 'digits' })).output,
+    '၁၂,၃၄၅',
+  );
+  assert.equal((await client.parseNumber({ text: 'ဆယ့်ငါး' })).value, '15');
+  assert.equal(
+    (await client.formatDate({ date: '2026-12-04', style: 'long' })).output,
+    '၂၀၂၆ ဒီဇင်ဘာ ၄',
+  );
+  assert.equal((await client.parseDate({ text: '၄/၁၂/၂၆' })).value, null);
   const batch = await client.batchSyllabify({
     items: [
       { id: 'good', text: 'က' },
@@ -103,7 +113,7 @@ try {
       error.retryAfterSeconds > 0,
   );
   log(
-    'SDK smoke test passed against the NestJS language and batch routes, validation and rate limiting.',
+    'SDK smoke test passed against the NestJS language, number, date and batch routes, validation and rate limiting.',
   );
 } finally {
   await app.close();

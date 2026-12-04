@@ -48,10 +48,11 @@ Methods: `health`, `detect`, `normalize`, `convert`, `syllabify`,
 `validateOrthography`, `transliterate`, `tokenize`, `segment`, and a batch
 method for each: `batchDetect`, `batchNormalize`, `batchConvert`,
 `batchSyllabify`, `batchValidateOrthography`, `batchTransliterate`,
-`batchTokenize` and `batchSegment` (see [Batch operations](/docs/batch)).
-`batchConvert` items carry their own `from`, `to` and `validateSource`.
-Directions and schemes are explicit. Text is serialized unchanged; this is not a
-local linguistic engine.
+`batchTokenize` and `batchSegment` (see [Batch operations](/docs/batch)), and
+`formatNumber`, `parseNumber`, `formatDate` and `parseDate` for
+[numbers and dates](/docs/language/numbers-and-dates). `batchConvert` items
+carry their own `from`, `to` and `validateSource`. Directions and schemes are
+explicit. Text is serialized unchanged; this is not a local linguistic engine.
 
 Methods accept `{ signal }` as the second argument. Deadlines include response
 body reading. `MyanLexApiError` preserves HTTP status, optional problem fields

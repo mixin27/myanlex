@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Burmese numbers and Gregorian dates, from the Unicode CLDR `my` data (release
+  49): `/v1/numbers/format` and `/v1/numbers/parse` write and read numbers in
+  Myanmar digits (`၁၂,၃၄၅`) or spelled out (profile `burmese-numbers-v1`, values
+  as decimal strings up to 18 integer and 18 fraction digits);
+  `/v1/dates/format` and `/v1/dates/parse` write and read ISO dates in the full,
+  long, medium and short styles (profile `burmese-gregorian-dates-v1`; short is
+  not read). Text that is not a number or date reads as `null`. SDK methods
+  `formatNumber`, `parseNumber`, `formatDate` and `parseDate` (`format_number`
+  etc. in Python). No Myanmar calendar, ordinals or numbers inside running text.
 - BGN/PCGN 1970 romanization (`bgn-pcgn-1970`, profile
   `bgn-pcgn-1970-mapping-v1`) for `/v1/transliterate` and its batch, from the
   UNGEGN copy of the system: sounds rather than letters, voicing and hyphens

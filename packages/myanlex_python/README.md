@@ -52,6 +52,9 @@ and closes its HTTPX client and any explicitly supplied transport.
 - `transliterate(text=..., scheme='ala-lc-2011')`; `scheme='bgn-pcgn-1970'`
   gives BGN/PCGN place-name romanization.
 - `segment(text=...)` for Burmese word segmentation.
+- `format_number(value='12345', style='words')` and `parse_number(text=...)`;
+  `format_date(date='2026-12-04', style='full')` and `parse_date(text=...)`.
+  Parsing returns `value=None` for text that is not a number or date.
 - `batch_detect`, `batch_normalize`, `batch_syllabify`,
   `batch_validate_orthography`, `batch_tokenize` and `batch_segment`, each with
   `items=[BatchItem(id='a', text='က')]`.

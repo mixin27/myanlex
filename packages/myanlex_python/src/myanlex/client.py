@@ -13,10 +13,14 @@ from .models import (
     BatchItem,
     BatchResult,
     ConversionResult,
+    DateFormatResult,
+    DateParseResult,
     DetectionResult,
     HealthResult,
     Model,
     NormalizationResult,
+    NumberFormatResult,
+    NumberParseResult,
     OrthographyResult,
     SyllabificationResult,
     TokenizationResult,
@@ -125,6 +129,30 @@ class MyanLex:
     def segment(self, *, text: str) -> WordSegmentationResult:
         """Burmese word segmentation (POST /v1/segment)."""
         return self._request("segment", {"text": text}, WordSegmentationResult)
+
+    def format_number(self, *, value: str, style: str) -> NumberFormatResult:
+        """Write a decimal string in Burmese, style "digits" or "words"
+        (POST /v1/numbers/format)."""
+        return self._request(
+            "numbers/format", {"value": value, "style": style}, NumberFormatResult
+        )
+
+    def parse_number(self, *, text: str) -> NumberParseResult:
+        """Read a Burmese number; value is None if it is not one
+        (POST /v1/numbers/parse)."""
+        return self._request("numbers/parse", {"text": text}, NumberParseResult)
+
+    def format_date(self, *, date: str, style: str) -> DateFormatResult:
+        """Write an ISO date in Burmese, style "full", "long", "medium" or
+        "short" (POST /v1/dates/format)."""
+        return self._request(
+            "dates/format", {"date": date, "style": style}, DateFormatResult
+        )
+
+    def parse_date(self, *, text: str) -> DateParseResult:
+        """Read a Burmese date; value is None if it is not one
+        (POST /v1/dates/parse)."""
+        return self._request("dates/parse", {"text": text}, DateParseResult)
 
     def batch_syllabify(
         self, *, items: Sequence[BatchItem]
@@ -309,6 +337,30 @@ class AsyncMyanLex:
     async def segment(self, *, text: str) -> WordSegmentationResult:
         """Burmese word segmentation (POST /v1/segment)."""
         return await self._request("segment", {"text": text}, WordSegmentationResult)
+
+    async def format_number(self, *, value: str, style: str) -> NumberFormatResult:
+        """Write a decimal string in Burmese, style "digits" or "words"
+        (POST /v1/numbers/format)."""
+        return await self._request(
+            "numbers/format", {"value": value, "style": style}, NumberFormatResult
+        )
+
+    async def parse_number(self, *, text: str) -> NumberParseResult:
+        """Read a Burmese number; value is None if it is not one
+        (POST /v1/numbers/parse)."""
+        return await self._request("numbers/parse", {"text": text}, NumberParseResult)
+
+    async def format_date(self, *, date: str, style: str) -> DateFormatResult:
+        """Write an ISO date in Burmese, style "full", "long", "medium" or
+        "short" (POST /v1/dates/format)."""
+        return await self._request(
+            "dates/format", {"date": date, "style": style}, DateFormatResult
+        )
+
+    async def parse_date(self, *, text: str) -> DateParseResult:
+        """Read a Burmese date; value is None if it is not one
+        (POST /v1/dates/parse)."""
+        return await self._request("dates/parse", {"text": text}, DateParseResult)
 
     async def batch_syllabify(
         self, *, items: Sequence[BatchItem]

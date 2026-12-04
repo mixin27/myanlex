@@ -1,0 +1,504 @@
+{
+  "$schema": "../schema/dates.schema.json",
+  "schema_version": 1,
+  "profile": "burmese-gregorian-dates-v1",
+  "description": "Gregorian calendar dates written and read in Burmese, following CLDR my.",
+  "license": "Unicode-3.0",
+  "sources": [
+    "https://github.com/unicode-org/cldr/blob/release-49/common/main/my.xml",
+    "https://github.com/unicode-org/cldr/blob/release-49/common/main/root.xml"
+  ],
+  "derivation": "Expected outputs fill the CLDR release 49 my gregorian patterns (long and medium inherited from root) with the my month and weekday names, Myanmar digits and proleptic Gregorian weekdays. Names were cross-checked with the ICU date format shipped with macOS. Parse cases are project-authored from the spec. See docs/linguistic/burmese-gregorian-dates.md.",
+  "review_status": "source_verified",
+  "cases": [
+    {
+      "id": "format-full-2026-12-04",
+      "operation": "format",
+      "date": "2026-12-04",
+      "style": "full",
+      "expected": "၂၀၂၆ ဒီဇင်ဘာ ၄၊ သောကြာ",
+      "basis": "CLDR my gregorian full pattern y MMMM d၊ EEEE, filled by hand; weekday from Python datetime (proleptic Gregorian)."
+    },
+    {
+      "id": "format-long-2026-12-04",
+      "operation": "format",
+      "date": "2026-12-04",
+      "style": "long",
+      "expected": "၂၀၂၆ ဒီဇင်ဘာ ၄",
+      "basis": "CLDR my gregorian long pattern y MMMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian)."
+    },
+    {
+      "id": "format-medium-2026-12-04",
+      "operation": "format",
+      "date": "2026-12-04",
+      "style": "medium",
+      "expected": "၂၀၂၆ ဒီ ၄",
+      "basis": "CLDR my gregorian medium pattern y MMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian)."
+    },
+    {
+      "id": "format-short-2026-12-04",
+      "operation": "format",
+      "date": "2026-12-04",
+      "style": "short",
+      "expected": "၄/၁၂/၂၆",
+      "basis": "CLDR my gregorian short pattern d/M/yy, filled by hand; weekday from Python datetime (proleptic Gregorian)."
+    },
+    {
+      "id": "format-long-month-01",
+      "operation": "format",
+      "date": "2026-01-15",
+      "style": "long",
+      "expected": "၂၀၂၆ ဇန်နဝါရီ ၁၅",
+      "basis": "CLDR my gregorian long pattern y MMMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Wide month name."
+    },
+    {
+      "id": "format-medium-month-01",
+      "operation": "format",
+      "date": "2026-01-15",
+      "style": "medium",
+      "expected": "၂၀၂၆ ဇန် ၁၅",
+      "basis": "CLDR my gregorian medium pattern y MMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Abbreviated month name (3, 5 and 6 inherit the wide name)."
+    },
+    {
+      "id": "format-long-month-02",
+      "operation": "format",
+      "date": "2026-02-15",
+      "style": "long",
+      "expected": "၂၀၂၆ ဖေဖော်ဝါရီ ၁၅",
+      "basis": "CLDR my gregorian long pattern y MMMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Wide month name."
+    },
+    {
+      "id": "format-medium-month-02",
+      "operation": "format",
+      "date": "2026-02-15",
+      "style": "medium",
+      "expected": "၂၀၂၆ ဖေ ၁၅",
+      "basis": "CLDR my gregorian medium pattern y MMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Abbreviated month name (3, 5 and 6 inherit the wide name)."
+    },
+    {
+      "id": "format-long-month-03",
+      "operation": "format",
+      "date": "2026-03-15",
+      "style": "long",
+      "expected": "၂၀၂၆ မတ် ၁၅",
+      "basis": "CLDR my gregorian long pattern y MMMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Wide month name."
+    },
+    {
+      "id": "format-medium-month-03",
+      "operation": "format",
+      "date": "2026-03-15",
+      "style": "medium",
+      "expected": "၂၀၂၆ မတ် ၁၅",
+      "basis": "CLDR my gregorian medium pattern y MMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Abbreviated month name (3, 5 and 6 inherit the wide name)."
+    },
+    {
+      "id": "format-long-month-04",
+      "operation": "format",
+      "date": "2026-04-15",
+      "style": "long",
+      "expected": "၂၀၂၆ ဧပြီ ၁၅",
+      "basis": "CLDR my gregorian long pattern y MMMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Wide month name."
+    },
+    {
+      "id": "format-medium-month-04",
+      "operation": "format",
+      "date": "2026-04-15",
+      "style": "medium",
+      "expected": "၂၀၂၆ ဧ ၁၅",
+      "basis": "CLDR my gregorian medium pattern y MMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Abbreviated month name (3, 5 and 6 inherit the wide name)."
+    },
+    {
+      "id": "format-long-month-05",
+      "operation": "format",
+      "date": "2026-05-15",
+      "style": "long",
+      "expected": "၂၀၂၆ မေ ၁၅",
+      "basis": "CLDR my gregorian long pattern y MMMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Wide month name."
+    },
+    {
+      "id": "format-medium-month-05",
+      "operation": "format",
+      "date": "2026-05-15",
+      "style": "medium",
+      "expected": "၂၀၂၆ မေ ၁၅",
+      "basis": "CLDR my gregorian medium pattern y MMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Abbreviated month name (3, 5 and 6 inherit the wide name)."
+    },
+    {
+      "id": "format-long-month-06",
+      "operation": "format",
+      "date": "2026-06-15",
+      "style": "long",
+      "expected": "၂၀၂၆ ဇွန် ၁၅",
+      "basis": "CLDR my gregorian long pattern y MMMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Wide month name."
+    },
+    {
+      "id": "format-medium-month-06",
+      "operation": "format",
+      "date": "2026-06-15",
+      "style": "medium",
+      "expected": "၂၀၂၆ ဇွန် ၁၅",
+      "basis": "CLDR my gregorian medium pattern y MMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Abbreviated month name (3, 5 and 6 inherit the wide name)."
+    },
+    {
+      "id": "format-long-month-07",
+      "operation": "format",
+      "date": "2026-07-15",
+      "style": "long",
+      "expected": "၂၀၂၆ ဇူလိုင် ၁၅",
+      "basis": "CLDR my gregorian long pattern y MMMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Wide month name."
+    },
+    {
+      "id": "format-medium-month-07",
+      "operation": "format",
+      "date": "2026-07-15",
+      "style": "medium",
+      "expected": "၂၀၂၆ ဇူ ၁၅",
+      "basis": "CLDR my gregorian medium pattern y MMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Abbreviated month name (3, 5 and 6 inherit the wide name)."
+    },
+    {
+      "id": "format-long-month-08",
+      "operation": "format",
+      "date": "2026-08-15",
+      "style": "long",
+      "expected": "၂၀၂၆ ဩဂုတ် ၁၅",
+      "basis": "CLDR my gregorian long pattern y MMMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Wide month name."
+    },
+    {
+      "id": "format-medium-month-08",
+      "operation": "format",
+      "date": "2026-08-15",
+      "style": "medium",
+      "expected": "၂၀၂၆ ဩ ၁၅",
+      "basis": "CLDR my gregorian medium pattern y MMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Abbreviated month name (3, 5 and 6 inherit the wide name)."
+    },
+    {
+      "id": "format-long-month-09",
+      "operation": "format",
+      "date": "2026-09-15",
+      "style": "long",
+      "expected": "၂၀၂၆ စက်တင်ဘာ ၁၅",
+      "basis": "CLDR my gregorian long pattern y MMMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Wide month name."
+    },
+    {
+      "id": "format-medium-month-09",
+      "operation": "format",
+      "date": "2026-09-15",
+      "style": "medium",
+      "expected": "၂၀၂၆ စက် ၁၅",
+      "basis": "CLDR my gregorian medium pattern y MMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Abbreviated month name (3, 5 and 6 inherit the wide name)."
+    },
+    {
+      "id": "format-long-month-10",
+      "operation": "format",
+      "date": "2026-10-15",
+      "style": "long",
+      "expected": "၂၀၂၆ အောက်တိုဘာ ၁၅",
+      "basis": "CLDR my gregorian long pattern y MMMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Wide month name."
+    },
+    {
+      "id": "format-medium-month-10",
+      "operation": "format",
+      "date": "2026-10-15",
+      "style": "medium",
+      "expected": "၂၀၂၆ အောက် ၁၅",
+      "basis": "CLDR my gregorian medium pattern y MMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Abbreviated month name (3, 5 and 6 inherit the wide name)."
+    },
+    {
+      "id": "format-long-month-11",
+      "operation": "format",
+      "date": "2026-11-15",
+      "style": "long",
+      "expected": "၂၀၂၆ နိုဝင်ဘာ ၁၅",
+      "basis": "CLDR my gregorian long pattern y MMMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Wide month name."
+    },
+    {
+      "id": "format-medium-month-11",
+      "operation": "format",
+      "date": "2026-11-15",
+      "style": "medium",
+      "expected": "၂၀၂၆ နို ၁၅",
+      "basis": "CLDR my gregorian medium pattern y MMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Abbreviated month name (3, 5 and 6 inherit the wide name)."
+    },
+    {
+      "id": "format-long-month-12",
+      "operation": "format",
+      "date": "2026-12-15",
+      "style": "long",
+      "expected": "၂၀၂၆ ဒီဇင်ဘာ ၁၅",
+      "basis": "CLDR my gregorian long pattern y MMMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Wide month name."
+    },
+    {
+      "id": "format-medium-month-12",
+      "operation": "format",
+      "date": "2026-12-15",
+      "style": "medium",
+      "expected": "၂၀၂၆ ဒီ ၁၅",
+      "basis": "CLDR my gregorian medium pattern y MMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Abbreviated month name (3, 5 and 6 inherit the wide name)."
+    },
+    {
+      "id": "format-full-weekday-sun",
+      "operation": "format",
+      "date": "2026-11-29",
+      "style": "full",
+      "expected": "၂၀၂၆ နိုဝင်ဘာ ၂၉၊ တနင်္ဂနွေ",
+      "basis": "CLDR my gregorian full pattern y MMMM d၊ EEEE, filled by hand; weekday from Python datetime (proleptic Gregorian). Weekday name."
+    },
+    {
+      "id": "format-full-weekday-mon",
+      "operation": "format",
+      "date": "2026-11-30",
+      "style": "full",
+      "expected": "၂၀၂၆ နိုဝင်ဘာ ၃၀၊ တနင်္လာ",
+      "basis": "CLDR my gregorian full pattern y MMMM d၊ EEEE, filled by hand; weekday from Python datetime (proleptic Gregorian). Weekday name."
+    },
+    {
+      "id": "format-full-weekday-tue",
+      "operation": "format",
+      "date": "2026-12-01",
+      "style": "full",
+      "expected": "၂၀၂၆ ဒီဇင်ဘာ ၁၊ အင်္ဂါ",
+      "basis": "CLDR my gregorian full pattern y MMMM d၊ EEEE, filled by hand; weekday from Python datetime (proleptic Gregorian). Weekday name."
+    },
+    {
+      "id": "format-full-weekday-wed",
+      "operation": "format",
+      "date": "2026-12-02",
+      "style": "full",
+      "expected": "၂၀၂၆ ဒီဇင်ဘာ ၂၊ ဗုဒ္ဓဟူး",
+      "basis": "CLDR my gregorian full pattern y MMMM d၊ EEEE, filled by hand; weekday from Python datetime (proleptic Gregorian). Weekday name."
+    },
+    {
+      "id": "format-full-weekday-thu",
+      "operation": "format",
+      "date": "2026-12-03",
+      "style": "full",
+      "expected": "၂၀၂၆ ဒီဇင်ဘာ ၃၊ ကြာသပတေး",
+      "basis": "CLDR my gregorian full pattern y MMMM d၊ EEEE, filled by hand; weekday from Python datetime (proleptic Gregorian). Weekday name."
+    },
+    {
+      "id": "format-full-weekday-fri",
+      "operation": "format",
+      "date": "2026-12-04",
+      "style": "full",
+      "expected": "၂၀၂၆ ဒီဇင်ဘာ ၄၊ သောကြာ",
+      "basis": "CLDR my gregorian full pattern y MMMM d၊ EEEE, filled by hand; weekday from Python datetime (proleptic Gregorian). Weekday name."
+    },
+    {
+      "id": "format-full-weekday-sat",
+      "operation": "format",
+      "date": "2026-12-05",
+      "style": "full",
+      "expected": "၂၀၂၆ ဒီဇင်ဘာ ၅၊ စနေ",
+      "basis": "CLDR my gregorian full pattern y MMMM d၊ EEEE, filled by hand; weekday from Python datetime (proleptic Gregorian). Weekday name."
+    },
+    {
+      "id": "format-full-leap-day",
+      "operation": "format",
+      "date": "2024-02-29",
+      "style": "full",
+      "expected": "၂၀၂၄ ဖေဖော်ဝါရီ ၂၉၊ ကြာသပတေး",
+      "basis": "CLDR my gregorian full pattern y MMMM d၊ EEEE, filled by hand; weekday from Python datetime (proleptic Gregorian)."
+    },
+    {
+      "id": "format-full-year-one",
+      "operation": "format",
+      "date": "0001-01-01",
+      "style": "full",
+      "expected": "၁ ဇန်နဝါရီ ၁၊ တနင်္လာ",
+      "basis": "CLDR my gregorian full pattern y MMMM d၊ EEEE, filled by hand; weekday from Python datetime (proleptic Gregorian). Year 1 is unpadded; Monday in the proleptic Gregorian calendar (ICU on macOS gives the Julian Saturday)."
+    },
+    {
+      "id": "format-full-year-9999",
+      "operation": "format",
+      "date": "9999-12-31",
+      "style": "full",
+      "expected": "၉၉၉၉ ဒီဇင်ဘာ ၃၁၊ သောကြာ",
+      "basis": "CLDR my gregorian full pattern y MMMM d၊ EEEE, filled by hand; weekday from Python datetime (proleptic Gregorian)."
+    },
+    {
+      "id": "format-short-2000",
+      "operation": "format",
+      "date": "2000-01-01",
+      "style": "short",
+      "expected": "၁/၁/၀၀",
+      "basis": "CLDR my gregorian short pattern d/M/yy, filled by hand; weekday from Python datetime (proleptic Gregorian). yy pads to two digits."
+    },
+    {
+      "id": "format-short-1901",
+      "operation": "format",
+      "date": "1901-05-03",
+      "style": "short",
+      "expected": "၃/၅/၀၁",
+      "basis": "CLDR my gregorian short pattern d/M/yy, filled by hand; weekday from Python datetime (proleptic Gregorian). yy is the last two digits."
+    },
+    {
+      "id": "format-long-1582-gregorian",
+      "operation": "format",
+      "date": "1582-10-04",
+      "style": "long",
+      "expected": "၁၅၈၂ အောက်တိုဘာ ၄",
+      "basis": "CLDR my gregorian long pattern y MMMM d (root), filled by hand; weekday from Python datetime (proleptic Gregorian). Proleptic Gregorian: 1582-10-04 exists as a Gregorian date."
+    },
+    {
+      "id": "parse-full-2026-12-04",
+      "operation": "parse",
+      "input": "၂၀၂၆ ဒီဇင်ဘာ ၄၊ သောကြာ",
+      "expected": "2026-12-04",
+      "basis": "Inverse of the full style. Spec: docs/linguistic/burmese-gregorian-dates.md, Parsing."
+    },
+    {
+      "id": "parse-long-2026-12-04",
+      "operation": "parse",
+      "input": "၂၀၂၆ ဒီဇင်ဘာ ၄",
+      "expected": "2026-12-04",
+      "basis": "Inverse of the long style. Spec: docs/linguistic/burmese-gregorian-dates.md, Parsing."
+    },
+    {
+      "id": "parse-medium-2026-12-04",
+      "operation": "parse",
+      "input": "၂၀၂၆ ဒီ ၄",
+      "expected": "2026-12-04",
+      "basis": "Inverse of the medium style. Spec: docs/linguistic/burmese-gregorian-dates.md, Parsing."
+    },
+    {
+      "id": "parse-full-without-pada",
+      "operation": "parse",
+      "input": "၂၀၂၆ ဒီဇင်ဘာ ၄ သောကြာ",
+      "expected": "2026-12-04",
+      "basis": "The earlier CLDR full pattern, without ၊, is read. Spec: docs/linguistic/burmese-gregorian-dates.md, Parsing."
+    },
+    {
+      "id": "parse-full-leap-day",
+      "operation": "parse",
+      "input": "၂၀၂၄ ဖေဖော်ဝါရီ ၂၉၊ ကြာသပတေး",
+      "expected": "2024-02-29",
+      "basis": "Inverse of the full style. Spec: docs/linguistic/burmese-gregorian-dates.md, Parsing."
+    },
+    {
+      "id": "parse-full-year-one",
+      "operation": "parse",
+      "input": "၁ ဇန်နဝါရီ ၁၊ တနင်္လာ",
+      "expected": "0001-01-01",
+      "basis": "Inverse of the full style. Spec: docs/linguistic/burmese-gregorian-dates.md, Parsing."
+    },
+    {
+      "id": "parse-long-two-digit-year",
+      "operation": "parse",
+      "input": "၂၆ ဒီဇင်ဘာ ၄",
+      "expected": "0026-12-04",
+      "basis": "y is unpadded, so ၂၆ is the year 26. Spec: docs/linguistic/burmese-gregorian-dates.md, Parsing."
+    },
+    {
+      "id": "parse-medium-may",
+      "operation": "parse",
+      "input": "၂၀၂၆ မေ ၃",
+      "expected": "2026-05-03",
+      "basis": "May has the same wide and abbreviated name. Spec: docs/linguistic/burmese-gregorian-dates.md, Parsing."
+    },
+    {
+      "id": "parse-long-trimmed",
+      "operation": "parse",
+      "input": "  ၂၀၂၆ ဒီဇင်ဘာ ၄\n",
+      "expected": "2026-12-04",
+      "basis": "Leading and trailing white space is removed. Spec: docs/linguistic/burmese-gregorian-dates.md, Parsing."
+    },
+    {
+      "id": "parse-leap-2000",
+      "operation": "parse",
+      "input": "၂၀၀၀ ဖေဖော်ဝါရီ ၂၉",
+      "expected": "2000-02-29",
+      "basis": "2000 is a leap year. Spec: docs/linguistic/burmese-gregorian-dates.md, Parsing."
+    },
+    {
+      "id": "parse-wrong-weekday",
+      "operation": "parse",
+      "input": "၂၀၂၆ ဒီဇင်ဘာ ၄၊ စနေ",
+      "expected": null,
+      "basis": "full must name the right weekday. Spec: docs/linguistic/burmese-gregorian-dates.md, Parsing."
+    },
+    {
+      "id": "parse-nonexistent-day",
+      "operation": "parse",
+      "input": "၂၀၂၆ ဖေဖော်ဝါရီ ၃၀",
+      "expected": null,
+      "basis": "The date must exist. Spec: docs/linguistic/burmese-gregorian-dates.md, Parsing."
+    },
+    {
+      "id": "parse-not-leap-1900",
+      "operation": "parse",
+      "input": "၁၉၀၀ ဖေဖော်ဝါရီ ၂၉",
+      "expected": null,
+      "basis": "1900 is not a leap year in the Gregorian calendar. Spec: docs/linguistic/burmese-gregorian-dates.md, Parsing."
+    },
+    {
+      "id": "parse-not-leap-2023",
+      "operation": "parse",
+      "input": "၂၀၂၃ ဖေဖော်ဝါရီ ၂၉",
+      "expected": null,
+      "basis": "The date must exist. Spec: docs/linguistic/burmese-gregorian-dates.md, Parsing."
+    },
+    {
+      "id": "parse-short-style",
+      "operation": "parse",
+      "input": "၄/၁၂/၂၆",
+      "expected": null,
+      "basis": "short is never read. Spec: docs/linguistic/burmese-gregorian-dates.md, Parsing."
+    },
+    {
+      "id": "parse-ascii-digits",
+      "operation": "parse",
+      "input": "2026 ဒီဇင်ဘာ 4",
+      "expected": null,
+      "basis": "ASCII digits are not read. Spec, Non-goals."
+    },
+    {
+      "id": "parse-leading-zero-day",
+      "operation": "parse",
+      "input": "၂၀၂၆ ဒီဇင်ဘာ ၀၄",
+      "expected": null,
+      "basis": "No leading zeros. Spec: docs/linguistic/burmese-gregorian-dates.md, Parsing."
+    },
+    {
+      "id": "parse-double-space",
+      "operation": "parse",
+      "input": "၂၀၂၆  ဒီဇင်ဘာ ၄",
+      "expected": null,
+      "basis": "Single spaces only. Spec: docs/linguistic/burmese-gregorian-dates.md, Parsing."
+    },
+    {
+      "id": "parse-long-with-abbreviation",
+      "operation": "parse",
+      "input": "၂၀၂၆ ဒီ ၄",
+      "expected": "2026-12-04",
+      "basis": "The medium style. Spec: docs/linguistic/burmese-gregorian-dates.md, Parsing."
+    },
+    {
+      "id": "parse-year-zero",
+      "operation": "parse",
+      "input": "၀ ဇန်နဝါရီ ၁",
+      "expected": null,
+      "basis": "Years run from 1 to 9999. Spec, Profile and scope."
+    },
+    {
+      "id": "parse-year-10000",
+      "operation": "parse",
+      "input": "၁၀၀၀၀ ဇန်နဝါရီ ၁",
+      "expected": null,
+      "basis": "Years run from 1 to 9999. Spec, Profile and scope."
+    },
+    {
+      "id": "parse-day-order",
+      "operation": "parse",
+      "input": "ဒီဇင်ဘာ ၄ ၂၀၂၆",
+      "expected": null,
+      "basis": "Other orders are not read. Spec, Non-goals."
+    },
+    {
+      "id": "parse-empty",
+      "operation": "parse",
+      "input": "",
+      "expected": null,
+      "basis": "Empty text is not a date. Spec: docs/linguistic/burmese-gregorian-dates.md, Parsing."
+    }
+  ]
+}

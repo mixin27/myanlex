@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Add `formatNumber()`, `parseNumber()`, `formatDate()` and `parseDate()` for
+  Burmese numbers and Gregorian dates (`POST /v1/numbers/*`, `/v1/dates/*`),
+  with `NumberFormatResult`, `NumberParseResult`, `DateFormatResult` and
+  `DateParseResult`.
 - Add `segment()` for Burmese word segmentation (`POST /v1/segment`), with
   `WordSegmentationResult` and `WordSegment` models.
 - Add `batchDetect()`, `batchNormalize()`, `batchConvert()` (with

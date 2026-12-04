@@ -49,6 +49,30 @@ export const languageExamples = [
     note: 'Lossless script/lexical tokens, not Burmese dictionary word segmentation. Latin recognition is ASCII-only. mixedScript describes recognized Myanmar and Latin scripts only.',
   },
   {
+    path: '/numbers/format',
+    title: 'Write a number in Burmese',
+    body: { value: '12345', style: 'words' },
+    note: 'Produces တစ်သောင်းနှစ်ထောင့်သုံးရာ့လေးဆယ်ငါး (CLDR my). The value is a decimal string, never rounded; style digits gives ၁၂,၃၄၅.',
+  },
+  {
+    path: '/numbers/parse',
+    title: 'Read a Burmese number',
+    body: { text: '၁၂,၃၄၅' },
+    note: 'Returns value 12345 and form digits. Text that is not one number in Myanmar digits or the CLDR spelled-out form gives null, never a guess.',
+  },
+  {
+    path: '/dates/format',
+    title: 'Write a date in Burmese',
+    body: { date: '2026-12-04', style: 'full' },
+    note: 'Produces ၂၀၂၆ ဒီဇင်ဘာ ၄၊ သောကြာ with the CLDR my full pattern. Gregorian calendar only, no times or time zones.',
+  },
+  {
+    path: '/dates/parse',
+    title: 'Read a Burmese date',
+    body: { text: '၂၀၂၆ ဒီဇင်ဘာ ၄' },
+    note: 'Returns value 2026-12-04. Reads the full, long and medium styles; the short style’s two-digit year is never read.',
+  },
+  {
     path: '/batch/syllabify',
     title: 'Batch syllabification',
     body: {

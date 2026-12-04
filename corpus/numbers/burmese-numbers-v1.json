@@ -1,0 +1,952 @@
+{
+  "$schema": "../schema/numbers.schema.json",
+  "schema_version": 1,
+  "profile": "burmese-numbers-v1",
+  "description": "Burmese numbers in Myanmar digits and spelled-out words, written and read back, following CLDR my.",
+  "license": "Unicode-3.0",
+  "sources": [
+    "https://github.com/unicode-org/cldr/blob/release-49/common/rbnf/my.xml",
+    "https://github.com/unicode-org/cldr/blob/release-49/common/main/my.xml",
+    "https://github.com/unicode-org/cldr/blob/release-49/common/main/root.xml"
+  ],
+  "derivation": "Expected outputs apply the CLDR release 49 rules for my by hand (rbnf %spellout-cardinal; mymr digits with the root #,##0 pattern), cross-checked with the ICU number formats shipped with macOS where its double precision allows. Parse cases are project-authored from the spec. See docs/linguistic/burmese-numbers.md.",
+  "review_status": "source_verified",
+  "cases": [
+    {
+      "id": "format-words-0",
+      "operation": "format",
+      "value": "0",
+      "style": "words",
+      "expected": "သုည",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-1",
+      "operation": "format",
+      "value": "1",
+      "style": "words",
+      "expected": "တစ်",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-2",
+      "operation": "format",
+      "value": "2",
+      "style": "words",
+      "expected": "နှစ်",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-3",
+      "operation": "format",
+      "value": "3",
+      "style": "words",
+      "expected": "သုံး",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-4",
+      "operation": "format",
+      "value": "4",
+      "style": "words",
+      "expected": "လေး",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-5",
+      "operation": "format",
+      "value": "5",
+      "style": "words",
+      "expected": "ငါး",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-6",
+      "operation": "format",
+      "value": "6",
+      "style": "words",
+      "expected": "ခြောက်",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-7",
+      "operation": "format",
+      "value": "7",
+      "style": "words",
+      "expected": "ခုနှစ်",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-8",
+      "operation": "format",
+      "value": "8",
+      "style": "words",
+      "expected": "ရှစ်",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-9",
+      "operation": "format",
+      "value": "9",
+      "style": "words",
+      "expected": "ကိုး",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-10",
+      "operation": "format",
+      "value": "10",
+      "style": "words",
+      "expected": "ဆယ်",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-11",
+      "operation": "format",
+      "value": "11",
+      "style": "words",
+      "expected": "ဆယ့်တစ်",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-15",
+      "operation": "format",
+      "value": "15",
+      "style": "words",
+      "expected": "ဆယ့်ငါး",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-19",
+      "operation": "format",
+      "value": "19",
+      "style": "words",
+      "expected": "ဆယ့်ကိုး",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-20",
+      "operation": "format",
+      "value": "20",
+      "style": "words",
+      "expected": "နှစ်ဆယ်",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-21",
+      "operation": "format",
+      "value": "21",
+      "style": "words",
+      "expected": "နှစ်ဆယ်တစ်",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-35",
+      "operation": "format",
+      "value": "35",
+      "style": "words",
+      "expected": "သုံးဆယ်ငါး",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-99",
+      "operation": "format",
+      "value": "99",
+      "style": "words",
+      "expected": "ကိုးဆယ်ကိုး",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-100",
+      "operation": "format",
+      "value": "100",
+      "style": "words",
+      "expected": "တစ်ရာ",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-101",
+      "operation": "format",
+      "value": "101",
+      "style": "words",
+      "expected": "တစ်ရာ့တစ်",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-110",
+      "operation": "format",
+      "value": "110",
+      "style": "words",
+      "expected": "တစ်ရာ့ဆယ်",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-111",
+      "operation": "format",
+      "value": "111",
+      "style": "words",
+      "expected": "တစ်ရာ့ဆယ့်တစ်",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-200",
+      "operation": "format",
+      "value": "200",
+      "style": "words",
+      "expected": "နှစ်ရာ",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-250",
+      "operation": "format",
+      "value": "250",
+      "style": "words",
+      "expected": "နှစ်ရာ့ငါးဆယ်",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-999",
+      "operation": "format",
+      "value": "999",
+      "style": "words",
+      "expected": "ကိုးရာ့ကိုးဆယ်ကိုး",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-1000",
+      "operation": "format",
+      "value": "1000",
+      "style": "words",
+      "expected": "တစ်ထောင်",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-1001",
+      "operation": "format",
+      "value": "1001",
+      "style": "words",
+      "expected": "တစ်ထောင့်တစ်",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-1010",
+      "operation": "format",
+      "value": "1010",
+      "style": "words",
+      "expected": "တစ်ထောင့်ဆယ်",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-2000",
+      "operation": "format",
+      "value": "2000",
+      "style": "words",
+      "expected": "နှစ်ထောင်",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-2500",
+      "operation": "format",
+      "value": "2500",
+      "style": "words",
+      "expected": "နှစ်ထောင့်ငါးရာ",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-9999",
+      "operation": "format",
+      "value": "9999",
+      "style": "words",
+      "expected": "ကိုးထောင့်ကိုးရာ့ကိုးဆယ်ကိုး",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-10000",
+      "operation": "format",
+      "value": "10000",
+      "style": "words",
+      "expected": "တစ်သောင်း",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-10001",
+      "operation": "format",
+      "value": "10001",
+      "style": "words",
+      "expected": "တစ်သောင်းတစ်",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-12345",
+      "operation": "format",
+      "value": "12345",
+      "style": "words",
+      "expected": "တစ်သောင်းနှစ်ထောင့်သုံးရာ့လေးဆယ်ငါး",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-20000",
+      "operation": "format",
+      "value": "20000",
+      "style": "words",
+      "expected": "နှစ်သောင်း",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-100000",
+      "operation": "format",
+      "value": "100000",
+      "style": "words",
+      "expected": "တစ်သိန်း",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-123456",
+      "operation": "format",
+      "value": "123456",
+      "style": "words",
+      "expected": "တစ်သိန်းနှစ်သောင်းသုံးထောင့်လေးရာ့ငါးဆယ်ခြောက်",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-1000000",
+      "operation": "format",
+      "value": "1000000",
+      "style": "words",
+      "expected": "တစ်သန်း",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-1234567",
+      "operation": "format",
+      "value": "1234567",
+      "style": "words",
+      "expected": "တစ်သန်းနှစ်သိန်းသုံးသောင်းလေးထောင့်ငါးရာ့ခြောက်ဆယ်ခုနှစ်",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-10000000",
+      "operation": "format",
+      "value": "10000000",
+      "style": "words",
+      "expected": "တစ်ကုဋေ",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-25000000",
+      "operation": "format",
+      "value": "25000000",
+      "style": "words",
+      "expected": "နှစ်ကုဋေငါးသန်း",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-100000000",
+      "operation": "format",
+      "value": "100000000",
+      "style": "words",
+      "expected": "ဆယ်ကုဋေ",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-1000000000",
+      "operation": "format",
+      "value": "1000000000",
+      "style": "words",
+      "expected": "တစ်ရာကုဋေ",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-12345678901",
+      "operation": "format",
+      "value": "12345678901",
+      "style": "words",
+      "expected": "တစ်ထောင့်နှစ်ရာ့သုံးဆယ်လေးကုဋေငါးသန်းခြောက်သိန်းခုနှစ်သောင်းရှစ်ထောင့်ကိုးရာ့တစ်",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-100000000000000",
+      "operation": "format",
+      "value": "100000000000000",
+      "style": "words",
+      "expected": "တစ်ကောဋိ",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-1000000000000000",
+      "operation": "format",
+      "value": "1000000000000000",
+      "style": "words",
+      "expected": "ဆယ်ကောဋိ",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Beyond the double precision of the macOS ICU check; derived from the rules only."
+    },
+    {
+      "id": "format-words-100000000000000000",
+      "operation": "format",
+      "value": "100000000000000000",
+      "style": "words",
+      "expected": "တစ်ထောင်ကောဋိ",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Beyond the double precision of the macOS ICU check; derived from the rules only."
+    },
+    {
+      "id": "format-words-123456789012345678",
+      "operation": "format",
+      "value": "123456789012345678",
+      "style": "words",
+      "expected": "တစ်ထောင့်နှစ်ရာ့သုံးဆယ်လေးကောဋိငါးသန်းခြောက်သိန်းခုနှစ်သောင်းရှစ်ထောင့်ကိုးရာ့တစ်ကုဋေနှစ်သန်းသုံးသိန်းလေးသောင်းငါးထောင့်ခြောက်ရာ့ခုနှစ်ဆယ်ရှစ်",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Beyond the double precision of the macOS ICU check; derived from the rules only."
+    },
+    {
+      "id": "format-words-999999999999999999",
+      "operation": "format",
+      "value": "999999999999999999",
+      "style": "words",
+      "expected": "ကိုးထောင့်ကိုးရာ့ကိုးဆယ်ကိုးကောဋိကိုးသန်းကိုးသိန်းကိုးသောင်းကိုးထောင့်ကိုးရာ့ကိုးဆယ်ကိုးကုဋေကိုးသန်းကိုးသိန်းကိုးသောင်းကိုးထောင့်ကိုးရာ့ကိုးဆယ်ကိုး",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Beyond the double precision of the macOS ICU check; derived from the rules only."
+    },
+    {
+      "id": "format-words-minus-5",
+      "operation": "format",
+      "value": "-5",
+      "style": "words",
+      "expected": "အနုတ်ငါး",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-minus-1234",
+      "operation": "format",
+      "value": "-1234",
+      "style": "words",
+      "expected": "အနုတ်တစ်ထောင့်နှစ်ရာ့သုံးဆယ်လေး",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-1-point-5",
+      "operation": "format",
+      "value": "1.5",
+      "style": "words",
+      "expected": "တစ်ဒသမငါး",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-1-point-25",
+      "operation": "format",
+      "value": "1.25",
+      "style": "words",
+      "expected": "တစ်ဒသမနှစ် ငါး",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-0-point-05",
+      "operation": "format",
+      "value": "0.05",
+      "style": "words",
+      "expected": "သုညဒသမသုည ငါး",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-minus-2-point-75",
+      "operation": "format",
+      "value": "-2.75",
+      "style": "words",
+      "expected": "အနုတ်နှစ်ဒသမခုနှစ် ငါး",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-10-point-01",
+      "operation": "format",
+      "value": "10.01",
+      "style": "words",
+      "expected": "ဆယ်ဒသမသုည တစ်",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-words-3-point-14159",
+      "operation": "format",
+      "value": "3.14159",
+      "style": "words",
+      "expected": "သုံးဒသမတစ် လေး တစ် ငါး ကိုး",
+      "basis": "CLDR my %spellout-cardinal, applied by hand. Cross-checked with the ICU rule-based number format on macOS."
+    },
+    {
+      "id": "format-digits-0",
+      "operation": "format",
+      "value": "0",
+      "style": "digits",
+      "expected": "၀",
+      "basis": "CLDR my: mymr digits, root pattern #,##0 with every fraction digit kept, applied by hand. Cross-checked with the ICU decimal format on macOS."
+    },
+    {
+      "id": "format-digits-7",
+      "operation": "format",
+      "value": "7",
+      "style": "digits",
+      "expected": "၇",
+      "basis": "CLDR my: mymr digits, root pattern #,##0 with every fraction digit kept, applied by hand. Cross-checked with the ICU decimal format on macOS."
+    },
+    {
+      "id": "format-digits-123",
+      "operation": "format",
+      "value": "123",
+      "style": "digits",
+      "expected": "၁၂၃",
+      "basis": "CLDR my: mymr digits, root pattern #,##0 with every fraction digit kept, applied by hand. Cross-checked with the ICU decimal format on macOS."
+    },
+    {
+      "id": "format-digits-1234",
+      "operation": "format",
+      "value": "1234",
+      "style": "digits",
+      "expected": "၁,၂၃၄",
+      "basis": "CLDR my: mymr digits, root pattern #,##0 with every fraction digit kept, applied by hand. Cross-checked with the ICU decimal format on macOS."
+    },
+    {
+      "id": "format-digits-12345",
+      "operation": "format",
+      "value": "12345",
+      "style": "digits",
+      "expected": "၁၂,၃၄၅",
+      "basis": "CLDR my: mymr digits, root pattern #,##0 with every fraction digit kept, applied by hand. Cross-checked with the ICU decimal format on macOS."
+    },
+    {
+      "id": "format-digits-1234567",
+      "operation": "format",
+      "value": "1234567",
+      "style": "digits",
+      "expected": "၁,၂၃၄,၅၆၇",
+      "basis": "CLDR my: mymr digits, root pattern #,##0 with every fraction digit kept, applied by hand. Cross-checked with the ICU decimal format on macOS."
+    },
+    {
+      "id": "format-digits-minus-1234-point-5",
+      "operation": "format",
+      "value": "-1234.5",
+      "style": "digits",
+      "expected": "-၁,၂၃၄.၅",
+      "basis": "CLDR my: mymr digits, root pattern #,##0 with every fraction digit kept, applied by hand. Cross-checked with the ICU decimal format on macOS."
+    },
+    {
+      "id": "format-digits-0-point-001",
+      "operation": "format",
+      "value": "0.001",
+      "style": "digits",
+      "expected": "၀.၀၀၁",
+      "basis": "CLDR my: mymr digits, root pattern #,##0 with every fraction digit kept, applied by hand. Cross-checked with the ICU decimal format on macOS."
+    },
+    {
+      "id": "format-digits-3-point-14159",
+      "operation": "format",
+      "value": "3.14159",
+      "style": "digits",
+      "expected": "၃.၁၄၁၅၉",
+      "basis": "CLDR my: mymr digits, root pattern #,##0 with every fraction digit kept, applied by hand. Cross-checked with the ICU decimal format on macOS."
+    },
+    {
+      "id": "format-digits-minus-0-point-5",
+      "operation": "format",
+      "value": "-0.5",
+      "style": "digits",
+      "expected": "-၀.၅",
+      "basis": "CLDR my: mymr digits, root pattern #,##0 with every fraction digit kept, applied by hand. Cross-checked with the ICU decimal format on macOS."
+    },
+    {
+      "id": "format-digits-999999999999999999",
+      "operation": "format",
+      "value": "999999999999999999",
+      "style": "digits",
+      "expected": "၉၉၉,၉၉၉,၉၉၉,၉၉၉,၉၉၉,၉၉၉",
+      "basis": "CLDR my: mymr digits, root pattern #,##0 with every fraction digit kept, applied by hand. Beyond the double precision of the macOS ICU check; derived from the rules only."
+    },
+    {
+      "id": "format-digits-longest",
+      "operation": "format",
+      "value": "123456789012345678.123456789012345678",
+      "style": "digits",
+      "expected": "၁၂၃,၄၅၆,၇၈၉,၀၁၂,၃၄၅,၆၇၈.၁၂၃၄၅၆၇၈၉၀၁၂၃၄၅၆၇၈",
+      "basis": "CLDR my: mymr digits, root pattern #,##0 with every fraction digit kept, applied by hand. Beyond the double precision of the macOS ICU check; derived from the rules only."
+    },
+    {
+      "id": "parse-digits-grouped-7",
+      "operation": "parse",
+      "input": "၇",
+      "expected": "7",
+      "form": "digits",
+      "basis": "Inverse of the digits form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-digits-grouped-12345",
+      "operation": "parse",
+      "input": "၁၂,၃၄၅",
+      "expected": "12345",
+      "form": "digits",
+      "basis": "Inverse of the digits form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-digits-grouped-1234567",
+      "operation": "parse",
+      "input": "၁,၂၃၄,၅၆၇",
+      "expected": "1234567",
+      "form": "digits",
+      "basis": "Inverse of the digits form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-digits-grouped-minus-1234-point-5",
+      "operation": "parse",
+      "input": "-၁,၂၃၄.၅",
+      "expected": "-1234.5",
+      "form": "digits",
+      "basis": "Inverse of the digits form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-digits-grouped-0-point-001",
+      "operation": "parse",
+      "input": "၀.၀၀၁",
+      "expected": "0.001",
+      "form": "digits",
+      "basis": "Inverse of the digits form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-digits-grouped-999999999999999999",
+      "operation": "parse",
+      "input": "၉၉၉,၉၉၉,၉၉၉,၉၉၉,၉၉၉,၉၉၉",
+      "expected": "999999999999999999",
+      "form": "digits",
+      "basis": "Inverse of the digits form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-digits-ungrouped",
+      "operation": "parse",
+      "input": "၁၂၃၄၅",
+      "expected": "12345",
+      "form": "digits",
+      "basis": "Digits are read without grouping too. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-digits-trimmed",
+      "operation": "parse",
+      "input": " ၁၂,၃၄၅\n",
+      "expected": "12345",
+      "form": "digits",
+      "basis": "Leading and trailing white space is removed. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-digits-misplaced-comma",
+      "operation": "parse",
+      "input": "၁,၂၃၄၅",
+      "expected": null,
+      "form": null,
+      "basis": "Groups after the first have three digits. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-digits-short-group",
+      "operation": "parse",
+      "input": "၁၂၃,၄၅",
+      "expected": null,
+      "form": null,
+      "basis": "Groups after the first have three digits. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-digits-leading-comma",
+      "operation": "parse",
+      "input": ",၁၂၃",
+      "expected": null,
+      "form": null,
+      "basis": "A comma must follow digits. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-digits-leading-zero",
+      "operation": "parse",
+      "input": "၀၁၂",
+      "expected": null,
+      "form": null,
+      "basis": "Values have no leading zeros. Spec, Values."
+    },
+    {
+      "id": "parse-digits-negative-zero",
+      "operation": "parse",
+      "input": "-၀",
+      "expected": null,
+      "form": null,
+      "basis": "There is no -0. Spec, Values."
+    },
+    {
+      "id": "parse-digits-trailing-fraction-zero",
+      "operation": "parse",
+      "input": "၁.၅၀",
+      "expected": null,
+      "form": null,
+      "basis": "Fractions have no trailing zeros. Spec, Values."
+    },
+    {
+      "id": "parse-digits-nineteen",
+      "operation": "parse",
+      "input": "၁၀၀၀၀၀၀၀၀၀၀၀၀၀၀၀၀၀၀",
+      "expected": null,
+      "form": null,
+      "basis": "At most 18 integer digits. Spec, Values."
+    },
+    {
+      "id": "parse-digits-ascii",
+      "operation": "parse",
+      "input": "12345",
+      "expected": null,
+      "form": null,
+      "basis": "ASCII digits are not read. Spec, Non-goals."
+    },
+    {
+      "id": "parse-digits-letter-wa",
+      "operation": "parse",
+      "input": "၁ဝ",
+      "expected": null,
+      "form": null,
+      "basis": "The letter ဝ is not repaired to the digit ၀. Spec, Non-goals."
+    },
+    {
+      "id": "parse-empty",
+      "operation": "parse",
+      "input": "",
+      "expected": null,
+      "form": null,
+      "basis": "Empty text is not a number. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-minus-alone",
+      "operation": "parse",
+      "input": "-",
+      "expected": null,
+      "form": null,
+      "basis": "A sign alone is not a number. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-words-0",
+      "operation": "parse",
+      "input": "သုည",
+      "expected": "0",
+      "form": "words",
+      "basis": "Inverse of the words form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-words-10",
+      "operation": "parse",
+      "input": "ဆယ်",
+      "expected": "10",
+      "form": "words",
+      "basis": "Inverse of the words form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-words-15",
+      "operation": "parse",
+      "input": "ဆယ့်ငါး",
+      "expected": "15",
+      "form": "words",
+      "basis": "Inverse of the words form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-words-21",
+      "operation": "parse",
+      "input": "နှစ်ဆယ်တစ်",
+      "expected": "21",
+      "form": "words",
+      "basis": "Inverse of the words form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-words-100",
+      "operation": "parse",
+      "input": "တစ်ရာ",
+      "expected": "100",
+      "form": "words",
+      "basis": "Inverse of the words form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-words-110",
+      "operation": "parse",
+      "input": "တစ်ရာ့ဆယ်",
+      "expected": "110",
+      "form": "words",
+      "basis": "Inverse of the words form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-words-200",
+      "operation": "parse",
+      "input": "နှစ်ရာ",
+      "expected": "200",
+      "form": "words",
+      "basis": "Inverse of the words form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-words-250",
+      "operation": "parse",
+      "input": "နှစ်ရာ့ငါးဆယ်",
+      "expected": "250",
+      "form": "words",
+      "basis": "Inverse of the words form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-words-1001",
+      "operation": "parse",
+      "input": "တစ်ထောင့်တစ်",
+      "expected": "1001",
+      "form": "words",
+      "basis": "Inverse of the words form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-words-12345",
+      "operation": "parse",
+      "input": "တစ်သောင်းနှစ်ထောင့်သုံးရာ့လေးဆယ်ငါး",
+      "expected": "12345",
+      "form": "words",
+      "basis": "Inverse of the words form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-words-25000000",
+      "operation": "parse",
+      "input": "နှစ်ကုဋေငါးသန်း",
+      "expected": "25000000",
+      "form": "words",
+      "basis": "Inverse of the words form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-words-100000000",
+      "operation": "parse",
+      "input": "ဆယ်ကုဋေ",
+      "expected": "100000000",
+      "form": "words",
+      "basis": "Inverse of the words form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-words-12345678901",
+      "operation": "parse",
+      "input": "တစ်ထောင့်နှစ်ရာ့သုံးဆယ်လေးကုဋေငါးသန်းခြောက်သိန်းခုနှစ်သောင်းရှစ်ထောင့်ကိုးရာ့တစ်",
+      "expected": "12345678901",
+      "form": "words",
+      "basis": "Inverse of the words form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-words-999999999999999999",
+      "operation": "parse",
+      "input": "ကိုးထောင့်ကိုးရာ့ကိုးဆယ်ကိုးကောဋိကိုးသန်းကိုးသိန်းကိုးသောင်းကိုးထောင့်ကိုးရာ့ကိုးဆယ်ကိုးကုဋေကိုးသန်းကိုးသိန်းကိုးသောင်းကိုးထောင့်ကိုးရာ့ကိုးဆယ်ကိုး",
+      "expected": "999999999999999999",
+      "form": "words",
+      "basis": "Inverse of the words form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-words-minus-5",
+      "operation": "parse",
+      "input": "အနုတ်ငါး",
+      "expected": "-5",
+      "form": "words",
+      "basis": "Inverse of the words form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-words-1-point-25",
+      "operation": "parse",
+      "input": "တစ်ဒသမနှစ် ငါး",
+      "expected": "1.25",
+      "form": "words",
+      "basis": "Inverse of the words form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-words-0-point-05",
+      "operation": "parse",
+      "input": "သုညဒသမသုည ငါး",
+      "expected": "0.05",
+      "form": "words",
+      "basis": "Inverse of the words form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-words-minus-2-point-75",
+      "operation": "parse",
+      "input": "အနုတ်နှစ်ဒသမခုနှစ် ငါး",
+      "expected": "-2.75",
+      "form": "words",
+      "basis": "Inverse of the words form. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-words-mark-order",
+      "operation": "parse",
+      "input": "ဆယ့်ငါး",
+      "expected": "15",
+      "form": "words",
+      "basis": "Text is normalized to NFC first (asat before dot below). Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-words-fraction-unspaced",
+      "operation": "parse",
+      "input": "တစ်ဒသမနှစ်ငါး",
+      "expected": "1.25",
+      "form": "words",
+      "basis": "Fraction digits may be written without spaces. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-words-trimmed",
+      "operation": "parse",
+      "input": "  ဆယ့်ငါး ",
+      "expected": "15",
+      "form": "words",
+      "basis": "Leading and trailing white space is removed. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-words-ten-with-one",
+      "operation": "parse",
+      "input": "တစ်ဆယ်",
+      "expected": null,
+      "form": null,
+      "basis": "CLDR writes 10 as ဆယ်; other spellings are not read. Spec, Non-goals."
+    },
+    {
+      "id": "parse-words-creaky-exact",
+      "operation": "parse",
+      "input": "နှစ်ရာ့",
+      "expected": null,
+      "form": null,
+      "basis": "An exact multiple keeps the plain tone. Spec, Words; Non-goals."
+    },
+    {
+      "id": "parse-words-plain-before-more",
+      "operation": "parse",
+      "input": "တစ်ရာတစ်",
+      "expected": null,
+      "form": null,
+      "basis": "ရာ takes the creaky tone when more follows. Spec, Words; Non-goals."
+    },
+    {
+      "id": "parse-words-spaced",
+      "operation": "parse",
+      "input": "တစ်ရာ့ တစ်",
+      "expected": null,
+      "form": null,
+      "basis": "Spaces between words are not read. Spec, Non-goals."
+    },
+    {
+      "id": "parse-words-mixed-digits",
+      "operation": "parse",
+      "input": "၁၂ဆယ်",
+      "expected": null,
+      "form": null,
+      "basis": "A number is either digits or words. Spec: docs/linguistic/burmese-numbers.md, Parsing."
+    },
+    {
+      "id": "parse-words-trailing-fraction-zero",
+      "operation": "parse",
+      "input": "တစ်ဒသမငါး သုည",
+      "expected": null,
+      "form": null,
+      "basis": "Fractions have no trailing zeros. Spec, Values."
+    },
+    {
+      "id": "parse-words-ordinal",
+      "operation": "parse",
+      "input": "ပထမ",
+      "expected": null,
+      "form": null,
+      "basis": "Ordinals are not read. Spec, Non-goals."
+    },
+    {
+      "id": "parse-words-running-text",
+      "operation": "parse",
+      "input": "ငါးကျပ်",
+      "expected": null,
+      "form": null,
+      "basis": "The whole input is one number. Spec, Non-goals."
+    }
+  ]
+}

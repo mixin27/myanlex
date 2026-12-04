@@ -74,6 +74,10 @@ describe('public MDX documentation', () => {
       ['/docs/language/orthography', ['/orthography/validate']],
       ['/docs/language/transliteration', ['/transliterate']],
       ['/docs/language/tokenization', ['/tokenize']],
+      [
+        '/docs/language/numbers-and-dates',
+        ['/numbers/format', '/numbers/parse', '/dates/format', '/dates/parse'],
+      ],
       ['/docs/batch', ['/batch/syllabify', '/batch/convert']],
     ] as const) {
       for (const path of paths)

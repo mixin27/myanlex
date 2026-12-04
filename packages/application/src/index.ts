@@ -4,6 +4,9 @@ export {
   type MyanLexApplicationOptions,
 } from './myanlex-application.js';
 
+/** The value and date checks the format operations apply, for request validation. */
+export { isBurmeseNumberValue, isIsoCalendarDate } from '@myanlex/core';
+
 export {
   ApplicationInputError,
   assertValidBatchInput,
@@ -28,6 +31,8 @@ export type {
   BatchTextRequest,
   BatchTransliterateRequest,
   ConvertTextRequest,
+  FormatDateRequest,
+  FormatNumberRequest,
   MyanLexApplication,
   SyllabificationResult,
   TextRequest,

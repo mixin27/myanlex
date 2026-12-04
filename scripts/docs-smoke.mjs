@@ -49,6 +49,13 @@ try {
         result.output,
         example.body.scheme === 'bgn-pcgn-1970' ? 'yan-gôn' : 'mranʻmā',
       );
+    const expected = {
+      '/numbers/format': ['output', 'တစ်သောင်းနှစ်ထောင့်သုံးရာ့လေးဆယ်ငါး'],
+      '/numbers/parse': ['value', '12345'],
+      '/dates/format': ['output', '၂၀၂၆ ဒီဇင်ဘာ ၄၊ သောကြာ'],
+      '/dates/parse': ['value', '2026-12-04'],
+    }[example.path];
+    if (expected) assert.equal(result[expected[0]], expected[1], example.path);
     if (example.path === '/batch/syllabify') {
       assert.equal(result.results[0].success, true);
       assert.equal(result.results[1].error.code, 'invalid_unicode');

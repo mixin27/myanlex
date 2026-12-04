@@ -76,6 +76,16 @@ describe('MyanLex SDK transport', () => {
       ],
       ['tokenize', () => client.tokenize({ text: 'က' })],
       ['segment', () => client.segment({ text: 'က' })],
+      [
+        'numbers/format',
+        () => client.formatNumber({ value: '15', style: 'words' }),
+      ],
+      ['numbers/parse', () => client.parseNumber({ text: '၁၅' })],
+      [
+        'dates/format',
+        () => client.formatDate({ date: '2026-12-04', style: 'full' }),
+      ],
+      ['dates/parse', () => client.parseDate({ text: '၂၀၂၆ ဒီ ၄' })],
       ['batch/detect', () => client.batchDetect({ items })],
       ['batch/normalize', () => client.batchNormalize({ items })],
       [

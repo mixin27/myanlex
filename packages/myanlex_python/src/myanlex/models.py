@@ -99,6 +99,37 @@ class WordSegmentationResult(TextResult):
     words: tuple[WordSegment, ...]
 
 
+class NumberFormatResult(Model):
+    """A number written in Burmese (profile burmese-numbers-v1)."""
+
+    value: str
+    style: str
+    profile: str
+    output: str
+
+
+class NumberParseResult(TextResult):
+    """``value`` and ``form`` are None when the text is not a number."""
+
+    value: str | None
+    form: str | None
+
+
+class DateFormatResult(Model):
+    """A date written in Burmese (profile burmese-gregorian-dates-v1)."""
+
+    date: str
+    style: str
+    profile: str
+    output: str
+
+
+class DateParseResult(TextResult):
+    """``value`` is an ISO date, or None when the text is not a date."""
+
+    value: str | None
+
+
 class BatchItem(Model):
     id: str
     text: str

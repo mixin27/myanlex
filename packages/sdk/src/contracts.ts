@@ -1,4 +1,6 @@
 import type {
+  BurmeseDateStyle,
+  BurmeseNumberStyle,
   BurmeseSyllableSegment,
   MyanmarConversionEncoding,
   MyanmarTransliterationScheme,
@@ -14,6 +16,16 @@ export interface ConvertRequest extends TextRequest {
 }
 export interface TransliterateRequest extends TextRequest {
   readonly scheme: MyanmarTransliterationScheme;
+}
+/** A decimal string (`-1234.5`); at most 18 integer and 18 fraction digits. */
+export interface FormatNumberRequest {
+  readonly value: string;
+  readonly style: BurmeseNumberStyle;
+}
+/** An ISO 8601 date (`2026-12-04`), from 0001-01-01 to 9999-12-31. */
+export interface FormatDateRequest {
+  readonly date: string;
+  readonly style: BurmeseDateStyle;
 }
 export interface BatchItem extends TextRequest {
   readonly id: string;

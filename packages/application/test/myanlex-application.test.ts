@@ -54,6 +54,26 @@ describe('DefaultMyanLexApplication', () => {
     ).toMatchObject({ output: 'ka', complete: true });
   });
 
+  it('writes and reads Burmese numbers and dates', () => {
+    expect(
+      application.formatNumber({ value: '12345', style: 'digits' }),
+    ).toMatchObject({ output: '၁၂,၃၄၅', profile: 'burmese-numbers-v1' });
+    expect(application.parseNumber({ text: 'ဆယ့်ငါး' })).toMatchObject({
+      value: '15',
+      form: 'words',
+    });
+    expect(() =>
+      application.formatNumber({ value: '1.50', style: 'words' }),
+    ).toThrow(RangeError);
+    expect(
+      application.formatDate({ date: '2026-12-04', style: 'long' }),
+    ).toMatchObject({ output: '၂၀၂၆ ဒီဇင်ဘာ ၄' });
+    expect(application.parseDate({ text: '၄/၁၂/၂၆' }).value).toBeNull();
+    expect(() => application.parseDate({ text: '\uD800' })).toThrow(
+      expect.objectContaining({ code: 'invalid_unicode' }),
+    );
+  });
+
   it('exposes lossless tokenization', () => {
     expect(application.tokenizeText({ text: 'Aက' })).toMatchObject({
       scripts: ['latin', 'myanmar'],

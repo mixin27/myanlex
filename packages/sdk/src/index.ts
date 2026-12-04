@@ -6,6 +6,12 @@ export {
 } from './errors.js';
 export type * from './contracts.js';
 export type {
+  BurmeseDateFormatResult,
+  BurmeseDateParseResult,
+  BurmeseDateStyle,
+  BurmeseNumberFormatResult,
+  BurmeseNumberParseResult,
+  BurmeseNumberStyle,
   BurmeseOrthographyValidationResult,
   MyanmarEncodingConversionResult,
   MyanmarEncodingDetectionResult,

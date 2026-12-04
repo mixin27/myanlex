@@ -62,6 +62,10 @@ argument `{ signal }` for caller cancellation.
 | `transliterate({ text, scheme })`                   | Explicit `ala-lc-2011` or `bgn-pcgn-1970` scheme                |
 | `tokenize({ text })`                                | Lossless lexical/script spans                                   |
 | `segment({ text })`                                 | Burmese word segmentation                                       |
+| `formatNumber({ value, style })`                    | Myanmar digits or words for a decimal string                    |
+| `parseNumber({ text })`                             | The number read, or `value: null`                               |
+| `formatDate({ date, style })`                       | An ISO date in Burmese: `full`, `long`, `medium` or `short`     |
+| `parseDate({ text })`                               | The ISO date read, or `value: null`                             |
 | `batchDetect({ items })`                            | Ordered `{ id, text }` items                                    |
 | `batchNormalize({ items })`                         | Ordered `{ id, text }` items                                    |
 | `batchConvert({ items })`                           | Ordered `{ id, text, from, to, validateSource? }` items         |

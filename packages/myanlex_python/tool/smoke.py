@@ -32,6 +32,18 @@ def cases():
             lambda r: [w.text for w in r.words] == ["ကျောင်း", "သွား", "သည်"],
         ),
         (
+            "format_number",
+            {"value": "12345", "style": "digits"},
+            lambda r: r.output == "၁၂,၃၄၅",
+        ),
+        ("parse_number", {"text": "ဆယ့်ငါး"}, lambda r: r.value == "15"),
+        (
+            "format_date",
+            {"date": "2026-12-04", "style": "long"},
+            lambda r: r.output == "၂၀၂၆ ဒီဇင်ဘာ ၄",
+        ),
+        ("parse_date", {"text": "၄/၁၂/၂၆"}, lambda r: r.value is None),
+        (
             "batch_syllabify",
             {
                 "items": [
@@ -102,7 +114,7 @@ async def main():
             assert error.status == 400
         try:
             await client.normalize(text="က")
-            raise AssertionError("Rate limit should reject request 27")
+            raise AssertionError("Rate limit should reject request 35")
         except MyanLexApiError as error:
             assert error.status == 429 and error.retry_after_seconds is not None
 

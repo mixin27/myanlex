@@ -11,6 +11,11 @@ export function countRequestCharacters(body: unknown): number {
   if (typeof body !== 'object' || body === null) return 0;
   if ('text' in body && typeof body.text === 'string')
     return countCodePoints(body.text);
+  // Number and date formatting take a value or date instead of text.
+  if ('value' in body && typeof body.value === 'string')
+    return countCodePoints(body.value);
+  if ('date' in body && typeof body.date === 'string')
+    return countCodePoints(body.date);
   if ('items' in body && Array.isArray(body.items)) {
     return body.items.reduce<number>((total, item: unknown) => {
       if (

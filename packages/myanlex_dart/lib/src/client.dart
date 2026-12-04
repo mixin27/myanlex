@@ -137,6 +137,56 @@ final class MyanLex {
     WordSegmentationResult.fromJson,
     cancellation,
   );
+
+  /// Writes a decimal string such as `-1234.5` in Burmese, [style] `digits`
+  /// or `words` (POST /v1/numbers/format).
+  Future<NumberFormatResult> formatNumber({
+    required String value,
+    required String style,
+    CancellationToken? cancellation,
+  }) => _request(
+    'numbers/format',
+    {'value': value, 'style': style},
+    NumberFormatResult.fromJson,
+    cancellation,
+  );
+
+  /// Reads a Burmese number; the value is null if it is not one
+  /// (POST /v1/numbers/parse).
+  Future<NumberParseResult> parseNumber({
+    required String text,
+    CancellationToken? cancellation,
+  }) => _request(
+    'numbers/parse',
+    {'text': text},
+    NumberParseResult.fromJson,
+    cancellation,
+  );
+
+  /// Writes an ISO date in Burmese, [style] `full`, `long`, `medium` or
+  /// `short` (POST /v1/dates/format).
+  Future<DateFormatResult> formatDate({
+    required String date,
+    required String style,
+    CancellationToken? cancellation,
+  }) => _request(
+    'dates/format',
+    {'date': date, 'style': style},
+    DateFormatResult.fromJson,
+    cancellation,
+  );
+
+  /// Reads a Burmese date; the value is null if it is not one
+  /// (POST /v1/dates/parse).
+  Future<DateParseResult> parseDate({
+    required String text,
+    CancellationToken? cancellation,
+  }) => _request(
+    'dates/parse',
+    {'text': text},
+    DateParseResult.fromJson,
+    cancellation,
+  );
   Future<BatchResult<DetectionResult>> batchDetect({
     required List<BatchItem> items,
     CancellationToken? cancellation,

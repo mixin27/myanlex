@@ -18,6 +18,8 @@ recorded.
 | BGN/PCGN romanization    |   139 | Every mapped table row, the source's examples, voicing, hyphens, stacks, refusals   | Need independent review. Words are runs of Burmese syllables; `ည်` finals stay unromanized; one source example (`ukkada`) disagrees with note 5. MLCTS: no openly published primary table.      |
 | Word segmentation        |    38 | Dictionary hits, unknown syllables, stacks/kinzi, NFC variants, pass-through tokens | The held-out set (197 sentences) is project-written and `draft`; no openly licensed, independently segmented gold exists. Conventions differ between tools; meaning and names are out of scope. |
 | Tokenization             |    15 | Lossless script groups, emoji and code-point spans                                  | Not Burmese word segmentation or full grapheme conformance. Unknown scripts and non-ASCII Latin are preserved without comprehensive script identification.                                      |
+| Numbers                  |   117 | CLDR spellout and digit forms, ICU cross-check, round trips, refusals               | Need independent review of the CLDR forms themselves. Only the forms CLDR writes are read: other spellings, ASCII digits, ordinals and numbers in running text are out of scope.                |
+| Gregorian dates          |    64 | CLDR patterns, every month and weekday, leap years, ICU and calendar cross-checks   | Need independent review. Gregorian only (no Myanmar calendar); the short style is never read; earlier CLDR's full pattern without `၊` is read as an allowance.                                  |
 
 ## Prioritized reviewer questions
 
@@ -34,7 +36,10 @@ recorded.
 4. Review BGN/PCGN `note-5-*`, `kinzi-voicing`, `voicing-after-ng`, `anusvara-w`
    and `independent-vowel-tone`: they apply the notes beyond the source's own
    examples.
-5. Plan a separately licensed held-out evaluation for detection and conversion.
+5. Review numbers `parse-words-ten-with-one`, `parse-words-creaky-exact` and
+   `parse-words-plain-before-more`: CLDR's forms are the only ones read. Should
+   common alternatives such as `တစ်ဆယ်` be accepted, and on what source?
+6. Plan a separately licensed held-out evaluation for detection and conversion.
    Include short/common-subset input, non-Burmese languages, malformed input,
    switches between runs and within runs, both targets, and preservation of
    unrelated text. Do not derive the reference answer from MyanLex itself.
