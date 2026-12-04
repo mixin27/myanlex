@@ -1,6 +1,11 @@
 'use client';
 
-import type { Operation, Scheme } from '@myanlex/playground';
+import type {
+  DateStyle,
+  NumberStyle,
+  Operation,
+  Scheme,
+} from '@myanlex/playground';
 import { examples } from '@myanlex/playground';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,6 +28,10 @@ export function InputEditor({
   setGuarded,
   scheme = 'ala-lc-2011',
   setScheme = () => {},
+  numberStyle = 'words',
+  setNumberStyle = () => {},
+  dateStyle = 'full',
+  setDateStyle = () => {},
 }: {
   operation: Operation;
   text: string;
@@ -37,8 +46,61 @@ export function InputEditor({
   setGuarded: (value: boolean) => void;
   scheme?: Scheme;
   setScheme?: (value: Scheme) => void;
+  numberStyle?: NumberStyle;
+  setNumberStyle?: (value: NumberStyle) => void;
+  dateStyle?: DateStyle;
+  setDateStyle?: (value: DateStyle) => void;
 }) {
   const batch = operation.startsWith('batch_');
+  if (operation === 'format_number' || operation === 'format_date') {
+    const number = operation === 'format_number';
+    return (
+      <div className="space-y-4">
+        <label className="block text-sm font-medium">
+          {number ? 'Value (decimal)' : 'Date (YYYY-MM-DD)'}
+          <Input
+            className="mt-1"
+            spellCheck={false}
+            inputMode={number ? 'decimal' : 'numeric'}
+            placeholder={number ? '12345' : '2026-12-04'}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+          />
+        </label>
+        <p className="text-xs text-muted-foreground">
+          {number
+            ? 'An optional -, then digits with an optional . fraction: no leading or trailing zeros, at most 18 digits on each side of the point.'
+            : 'A Gregorian date from 0001-01-01 to 9999-12-31.'}
+        </p>
+        <label className="block text-sm">
+          Style
+          <select
+            className="mt-1 block w-full rounded-md border bg-background p-2"
+            value={number ? numberStyle : dateStyle}
+            onChange={(event) =>
+              number
+                ? setNumberStyle(event.target.value as NumberStyle)
+                : setDateStyle(event.target.value as DateStyle)
+            }
+          >
+            {number ? (
+              <>
+                <option value="words">Words (spelled out)</option>
+                <option value="digits">Myanmar digits</option>
+              </>
+            ) : (
+              <>
+                <option value="full">Full (with weekday)</option>
+                <option value="long">Long</option>
+                <option value="medium">Medium (short month)</option>
+                <option value="short">Short (d/M/yy)</option>
+              </>
+            )}
+          </select>
+        </label>
+      </div>
+    );
+  }
   return (
     <div className="space-y-4">
       {operation === 'convert' && (

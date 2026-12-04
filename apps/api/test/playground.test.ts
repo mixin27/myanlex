@@ -110,7 +110,15 @@ describe('playground HTTP admission', () => {
         ? { items: [{ id: 'one', text: 'က😀' }] }
         : operation === 'segment'
           ? { text: 'မြန်မာနိုင်ငံ 2026 😀' }
-          : { text: 'က😀' };
+          : operation === 'format_number'
+            ? { value: '-1234.5', style: 'words' }
+            : operation === 'format_date'
+              ? { date: '2026-12-04', style: 'full' }
+              : operation === 'parse_number'
+                ? { text: '၁၂,၃၄၅' }
+                : operation === 'parse_date'
+                  ? { text: '၂၀၂၆ ဒီဇင်ဘာ ၄' }
+                  : { text: 'က😀' };
       const parsed = {
         operation,
         payload: {
@@ -283,6 +291,29 @@ describe('playground HTTP admission', () => {
       usageEventId: 'event-1',
     });
     expect(JSON.stringify(recordUsage.mock.calls)).not.toContain('က');
+  });
+  it('charges number and date values and refuses invalid ones', async () => {
+    const formatted = await request({}, org, project, {
+      operation: 'format_date',
+      payload: { date: '2026-12-04', style: 'long' },
+    });
+    expect(formatted.statusCode).toBe(200);
+    expect(formatted.json().result).toMatchObject({
+      date: '2026-12-04',
+      profile: 'burmese-gregorian-dates-v1',
+    });
+    expect(consume).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ projectId: project, characters: 10 }),
+    );
+    for (const invalid of [
+      { operation: 'format_number', payload: { value: '01', style: 'words' } },
+      { operation: 'format_number', payload: { value: '1', style: 'roman' } },
+      {
+        operation: 'format_date',
+        payload: { date: '2026-02-30', style: 'full' },
+      },
+    ])
+      expect((await request({}, org, project, invalid)).statusCode).toBe(400);
   });
   it('counts nested batch payloads and rejects unavailable quota without dispatch', async () => {
     expect(

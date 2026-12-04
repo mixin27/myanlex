@@ -12,8 +12,10 @@ import {
 import { ArrowLeft, FlaskConical, Play, Square, Trash2 } from 'lucide-react';
 import { engineBuild, executionSchema, operations } from '@myanlex/playground';
 import type {
+  DateStyle,
   ExecutionMode,
   ExecutionRequest,
+  NumberStyle,
   Operation,
   Run,
   Scheme,
@@ -47,7 +49,14 @@ export function executionRequest(
   to: 'unicode' | 'zawgyi',
   guarded: boolean,
   scheme: Scheme = 'ala-lc-2011',
+  numberStyle: NumberStyle = 'words',
+  dateStyle: DateStyle = 'full',
 ): ExecutionRequest {
+  // Number and date formatting take the editor's text as their value or date.
+  if (operation === 'format_number')
+    return { operation, payload: { value: text, style: numberStyle } };
+  if (operation === 'format_date')
+    return { operation, payload: { date: text, style: dateStyle } };
   if (operation === 'batch_syllabify')
     return { operation, payload: { items: rows } };
   if (operation === 'batch_transliterate')
@@ -86,6 +95,8 @@ export function Workbench({
   const [to, setTo] = useState<'unicode' | 'zawgyi'>('zawgyi');
   const [guarded, setGuarded] = useState(true);
   const [scheme, setScheme] = useState<Scheme>('ala-lc-2011');
+  const [numberStyle, setNumberStyle] = useState<NumberStyle>('words');
+  const [dateStyle, setDateStyle] = useState<DateStyle>('full');
   const [run, setRun] = useState<Run | null>(null);
   const [runKey, setRunKey] = useState('');
   const [busy, setBusy] = useState(false);
@@ -107,8 +118,19 @@ export function Workbench({
   const controller = useRef<AbortController | null>(null);
   const active = useRef(0);
   const request = useMemo(
-    () => executionRequest(operation, text, rows, from, to, guarded, scheme),
-    [operation, text, rows, from, to, guarded, scheme],
+    () =>
+      executionRequest(
+        operation,
+        text,
+        rows,
+        from,
+        to,
+        guarded,
+        scheme,
+        numberStyle,
+        dateStyle,
+      ),
+    [operation, text, rows, from, to, guarded, scheme, numberStyle, dateStyle],
   );
   const path =
     organizationId && projectId
@@ -251,7 +273,11 @@ export function Workbench({
     const parsed = executionSchema.safeParse(request);
     if (!parsed.success) {
       setNotice(
-        'Check the operation options and unique batch IDs (1–120 characters).',
+        operation === 'format_number'
+          ? 'Enter a decimal value such as 12345 or -1234.5: no leading or trailing zeros, at most 18 digits on each side of the point.'
+          : operation === 'format_date'
+            ? 'Enter an existing date as YYYY-MM-DD, from 0001-01-01 to 9999-12-31.'
+            : 'Check the operation options and unique batch IDs (1–120 characters).',
       );
       return;
     }
@@ -350,6 +376,14 @@ export function Workbench({
     setMode(snapshot.mode);
     const payload = snapshot.request.payload;
     if ('text' in payload) setText(payload.text);
+    if ('value' in payload) {
+      setText(payload.value);
+      setNumberStyle(payload.style);
+    }
+    if ('date' in payload) {
+      setText(payload.date);
+      setDateStyle(payload.style);
+    }
     if ('items' in payload) setRows(payload.items);
     if ('from' in payload) {
       setFrom(payload.from);
@@ -362,12 +396,20 @@ export function Workbench({
       JSON.stringify({
         request: executionRequest(
           snapshot.request.operation,
-          'text' in payload ? payload.text : '',
+          'text' in payload
+            ? payload.text
+            : 'value' in payload
+              ? payload.value
+              : 'date' in payload
+                ? payload.date
+                : '',
           'items' in payload ? payload.items : [],
           'from' in payload ? payload.from : 'unicode',
           'to' in payload ? payload.to : 'zawgyi',
           'validateSource' in payload ? (payload.validateSource ?? true) : true,
           'scheme' in payload ? payload.scheme : 'ala-lc-2011',
+          'value' in payload ? payload.style : 'words',
+          'date' in payload ? payload.style : 'full',
         ),
         mode: snapshot.mode,
         project: snapshot.mode === 'api' ? path : null,
@@ -632,6 +674,10 @@ export function Workbench({
               setGuarded={edit(setGuarded)}
               scheme={scheme}
               setScheme={edit(setScheme)}
+              numberStyle={numberStyle}
+              setNumberStyle={edit(setNumberStyle)}
+              dateStyle={dateStyle}
+              setDateStyle={edit(setDateStyle)}
             />
           </section>
           <div className="hidden items-center justify-center lg:flex">

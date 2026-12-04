@@ -47,6 +47,10 @@ const requests: ExecutionRequest[] = [
     operation: 'transliterate',
     payload: { text: 'ရန်ကုန် 😀', scheme: 'bgn-pcgn-1970' },
   },
+  { operation: 'format_number', payload: { value: '-1234.5', style: 'words' } },
+  { operation: 'parse_number', payload: { text: '၁၂,၃၄၅' } },
+  { operation: 'format_date', payload: { date: '2026-12-04', style: 'full' } },
+  { operation: 'parse_date', payload: { text: '၂၀၂၆ ဒီဇင်ဘာ ၄ 😀' } },
 ];
 describe('playground contract', () => {
   it('rejects extra fields that could change result-view discrimination', () => {
@@ -245,6 +249,56 @@ describe('playground contract', () => {
       'await client.segment(text=',
     );
     expect(snippet(request, 'dart')).toContain('client.segment(text: ');
+  });
+  it('refuses invalid number values and dates before running', () => {
+    for (const request of [
+      {
+        operation: 'format_number',
+        payload: { value: '1.50', style: 'words' },
+      },
+      { operation: 'format_number', payload: { value: '1', style: 'roman' } },
+      {
+        operation: 'format_date',
+        payload: { date: '2026-02-30', style: 'full' },
+      },
+    ])
+      expect(executionSchema.safeParse(request).success).toBe(false);
+  });
+  it('writes number and date calls for every SDK', () => {
+    const request = {
+      operation: 'format_number',
+      payload: { value: '15', style: 'words' },
+    } as const;
+    expect(snippet(request, 'curl')).toContain(
+      '$MYANLEX_API_URL/numbers/format"',
+    );
+    expect(snippet(request, 'typescript')).toContain('client.formatNumber({');
+    expect(snippet(request, 'python')).toContain(
+      'client.format_number(value="15", style="words")',
+    );
+    expect(snippet(request, 'dart')).toContain(
+      'client.formatNumber(value: "15", style: "words")',
+    );
+    expect(
+      snippet(
+        { operation: 'parse_date', payload: { text: 'x' } },
+        'python_async',
+      ),
+    ).toContain('await client.parse_date(text="x")');
+  });
+  it('keeps number and date values out of text-free exports', () => {
+    const run = executeLocal(
+      app,
+      {
+        operation: 'format_date',
+        payload: { date: '2026-12-04', style: 'long' },
+      },
+      'test',
+      () => 0,
+    );
+    const exported = JSON.stringify(reproduction(run, false));
+    expect(exported).not.toContain('2026');
+    expect(exported).toContain('"style":"long"');
   });
   it('exports text only after explicit selection', () => {
     const run = executeLocal(app, requests[0], 'test', () => 0);

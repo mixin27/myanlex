@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Playground: write and read Burmese numbers and dates (operations
+  `format_number`, `parse_number`, `format_date` and `parse_date`) locally or
+  through the API, with style selection, saved runs and SDK snippets.
 - Burmese numbers and Gregorian dates, from the Unicode CLDR `my` data (release
   49): `/v1/numbers/format` and `/v1/numbers/parse` write and read numbers in
   Myanmar digits (`၁၂,၃၄၅`) or spelled out (profile `burmese-numbers-v1`, values
