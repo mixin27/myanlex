@@ -30,6 +30,8 @@ Current specifications:
   digits and spelled-out numbers following CLDR `my`.
 - [Gregorian dates in Burmese](burmese-gregorian-dates.md), profile
   `burmese-gregorian-dates-v1`: CLDR `my` date patterns and names.
+- [Burmese search keys](search-keys.md), profile `burmese-search-keys-v1`:
+  folded keys for indexing and matching, never corrections.
 
 ## First specification milestone
 

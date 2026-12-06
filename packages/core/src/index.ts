@@ -62,11 +62,22 @@ export {
 } from './dates/burmese-gregorian-dates.js';
 
 export {
+  BURMESE_SEARCH_KEYS_PROFILE,
+  createSearchKey,
+  type CreateSearchKeyOptions,
+} from './search/burmese-search-keys.js';
+
+export {
   TEXT_TOKENIZATION_PROFILE,
   tokenizeText,
 } from './tokenization/tokenize-text.js';
 
 export type {
+  SearchKeyOptions,
+  SearchKeyResult,
+  SearchKeyTerm,
+  SearchKeyTermKind,
+  SearchKeyUnit,
   BurmeseDateFormatOptions,
   BurmeseDateFormatResult,
   BurmeseDateParseResult,

@@ -103,6 +103,14 @@ describe('MyanLex SDK transport', () => {
       ['batch/tokenize', () => client.batchTokenize({ items })],
       ['batch/segment', () => client.batchSegment({ items })],
       [
+        'search-keys',
+        () => client.searchKey({ text: 'က', unit: 'word', romanize: true }),
+      ],
+      [
+        'batch/search-keys',
+        () => client.batchSearchKeys({ items, from: 'zawgyi' }),
+      ],
+      [
         'batch/transliterate',
         () =>
           client.batchTransliterate({

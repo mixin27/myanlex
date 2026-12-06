@@ -5,9 +5,20 @@ import { compareText, engineBuild, executeLocal } from '@myanlex/playground';
 const application = createMyanLexApplication();
 let wordApplication: Promise<MyanLexApplication> | undefined;
 // The word data (about 1 MB gzipped) is a separate chunk, fetched only when
-// word segmentation is first run so the other operations stay light.
-const applicationFor = (operation: unknown) =>
-  operation === 'segment'
+// words are first needed (segmentation, or word-unit search keys) so the
+// other operations stay light.
+const needsWords = (request: unknown): boolean => {
+  const { operation, payload } = (request ?? {}) as {
+    operation?: unknown;
+    payload?: { unit?: unknown };
+  };
+  return (
+    operation === 'segment' ||
+    (operation === 'search_key' && payload?.unit === 'word')
+  );
+};
+const applicationFor = (request: unknown) =>
+  needsWords(request)
     ? (wordApplication ??= import('@myanlex/application/words').then(
         ({ segmentBurmeseWords }) =>
           createMyanLexApplication({ wordSegmenter: segmentBurmeseWords }),
@@ -20,7 +31,7 @@ self.onmessage = async (event: MessageEvent) => {
       message.type === 'compare'
         ? compareText(message.input, message.output)
         : executeLocal(
-            await applicationFor(message.request?.operation),
+            await applicationFor(message.request),
             message.request,
             engineBuild,
             () => performance.now(),

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Search keys (profile `burmese-search-keys-v1`): `/v1/search-keys` and
+  `/v1/batch/search-keys` split text into syllable or word terms, each with a
+  key for indexing and matching. Keys skip zero width spaces and similar
+  controls, fold Latin case and accents, read a digit zero typed for wa as wa
+  (before a dependent sign or a final, per UTN #11), sort Burmese marks typed
+  out of storage order, and use NFC and ASCII digits; optional romanized keys
+  use BGN/PCGN 1970. Zawgyi input is converted when `from` says so. Digit seven
+  and ra are not folded (no source lists them). SDK methods `searchKey` and
+  `batchSearchKeys` (`search_key`, `batch_search_keys` in Python), and a
+  playground operation. A key is never a correction.
 - Playground: write and read Burmese numbers and dates (operations
   `format_number`, `parse_number`, `format_date` and `parse_date`) locally or
   through the API, with style selection, saved runs and SDK snippets.

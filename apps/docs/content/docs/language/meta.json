@@ -10,6 +10,7 @@
     "tokenization",
     "word-segmentation",
     "numbers-and-dates",
+    "search-keys",
     "offsets"
   ]
 }

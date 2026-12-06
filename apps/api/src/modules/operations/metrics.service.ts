@@ -43,6 +43,7 @@ export class MetricsService {
       'parse_number',
       'format_date',
       'parse_date',
+      'search_key',
       'batch_syllabify',
       'batch_transliterate',
     ]);

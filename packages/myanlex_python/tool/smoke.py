@@ -44,6 +44,11 @@ def cases():
         ),
         ("parse_date", {"text": "၄/၁၂/၂၆"}, lambda r: r.value is None),
         (
+            "search_key",
+            {"text": "ရန်ကုန်", "unit": "word", "romanize": True},
+            lambda r: r.romanized == "yangon",
+        ),
+        (
             "batch_syllabify",
             {
                 "items": [
@@ -114,7 +119,7 @@ async def main():
             assert error.status == 400
         try:
             await client.normalize(text="က")
-            raise AssertionError("Rate limit should reject request 35")
+            raise AssertionError("Rate limit should reject request 37")
         except MyanLexApiError as error:
             assert error.status == 429 and error.retry_after_seconds is not None
 

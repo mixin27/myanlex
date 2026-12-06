@@ -1,0 +1,88 @@
+---
+title: Search keys
+description: Folded Burmese search keys and terms for indexing and matching.
+---
+
+`POST /v1/search-keys` derives search keys under `burmese-search-keys-v1`: one
+key per term, for indexing documents and matching queries. Two spellings that
+differ only in ways the profile folds get the same key, so a search for one
+finds the other.
+
+```json
+{ "text": "၀န်ကြီး" }
+```
+
+```json
+{
+  "input": "၀န်ကြီး",
+  "profile": "burmese-search-keys-v1",
+  "text": "၀န်ကြီး",
+  "from": "unicode",
+  "unit": "syllable",
+  "key": "ဝန် ကြီး",
+  "romanized": null,
+  "terms": [
+    {
+      "text": "၀န်",
+      "start": 0,
+      "end": 3,
+      "kind": "burmese_syllable",
+      "key": "ဝန်",
+      "romanized": null
+    },
+    {
+      "text": "ကြီး",
+      "start": 3,
+      "end": 7,
+      "kind": "burmese_syllable",
+      "key": "ကြီး",
+      "romanized": null
+    }
+  ]
+}
+```
+
+The digit zero typed for the letter wa is keyed as wa, so `၀န်ကြီး` and
+`ဝန်ကြီး` match. A key is never a correction: `text` and every term's `text` and
+[code-point span](/docs/language/offsets) are the characters as written.
+
+## What is folded
+
+- Zero width spaces, word joiners, soft hyphens and similar layout controls are
+  skipped, so a word split by one is still one term.
+- Latin capitals become small letters, and accents on ASCII letters are dropped
+  (`Café` and `cafe` match).
+- Digit zero (`၀`) before a vowel sign, medial or other dependent sign, or
+  before a final consonant, is read as wa (`ဝ`).
+- Burmese marks typed in a non-standard order within a syllable (`ကုိ` for
+  `ကို`) are sorted into the Unicode storage order, when that makes the syllable
+  valid.
+- Keys are NFC, and Myanmar digits in numbers become ASCII digits (`၁၂၃` →
+  `123`).
+
+Digit seven and the letter ra are not folded: neither source lists them as
+look-alikes. There is no spelling correction, stemming or synonym matching.
+
+## Options
+
+- `unit`: `syllable` (default) gives one term per written syllable; `word` uses
+  [word segmentation](/docs/language/word-segmentation).
+- `romanize`: adds BGN/PCGN 1970 keys in plain ASCII, so a Latin query can match
+  Burmese text. Romanize with the word unit (below): BGN/PCGN voicing applies
+  within a term, so syllables romanize differently. Terms that cannot be
+  romanized completely have none.
+- `from`: `unicode` (default) or `zawgyi`. Zawgyi text is converted first, as
+  [conversion](/docs/language/encoding) does, and spans point into the converted
+  `text`. The encoding is never guessed; add `validateSource: true` to refuse
+  text that doesn't look like Zawgyi.
+
+```json
+{ "text": "ရန်ကုန်", "unit": "word", "romanize": true }
+```
+
+gives `"key": "ရန်ကုန်"` and `"romanized": "yangon"`, with one `word` term.
+
+Key documents and queries with the same options and compare whole term keys.
+Keys are stable within the profile; any change to a fold will be a new profile,
+so stored keys never change silently. `POST /v1/batch/search-keys` keys up to
+1,000 items with one set of options.

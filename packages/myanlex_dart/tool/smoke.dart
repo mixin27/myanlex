@@ -65,6 +65,15 @@ Future<void> main() async {
       (await client.parseDate(text: '၄/၁၂/၂၆')).value == null,
       'parse date',
     );
+    check(
+      (await client.searchKey(
+            text: 'ရန်ကုန်',
+            unit: 'word',
+            romanize: true,
+          )).romanized ==
+          'yangon',
+      'search key',
+    );
     final batch = await client.batchSyllabify(
       items: [
         BatchItem(id: 'ok', text: 'က'),
@@ -122,7 +131,7 @@ Future<void> main() async {
       );
     }
     stdout.writeln(
-      'Dart SDK smoke test passed against sixteen NestJS language, number, date and batch routes.',
+      'Dart SDK smoke test passed against seventeen NestJS language, number, date, search key and batch routes.',
     );
   } finally {
     client.close();

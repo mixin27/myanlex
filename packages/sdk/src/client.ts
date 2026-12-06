@@ -8,6 +8,7 @@ import type {
   MyanmarEncodingDetectionResult,
   MyanmarTransliterationResult,
   NormalizationResult,
+  SearchKeyResult,
   TextTokenizationResult,
   WordSegmentationResult,
 } from '@myanlex/types';
@@ -19,8 +20,10 @@ import type {
   FormatDateRequest,
   FormatNumberRequest,
   TransliterateRequest,
+  SearchKeyRequest,
   SyllabificationResult,
   BatchConvertRequest,
+  BatchSearchKeyRequest,
   BatchSyllabifyRequest,
   BatchTextRequest,
   BatchTransliterateRequest,
@@ -126,6 +129,10 @@ export class MyanLex {
       options,
     );
   }
+  /** Search keys and terms for indexing and matching (POST /v1/search-keys). */
+  searchKey(input: SearchKeyRequest, options?: RequestOptions) {
+    return this.#http.request<SearchKeyResult>('search-keys', input, options);
+  }
   batchDetect(input: BatchTextRequest, options?: RequestOptions) {
     return this.#http.request<BatchResult<MyanmarEncodingDetectionResult>>(
       'batch/detect',
@@ -183,6 +190,14 @@ export class MyanLex {
   batchSegment(input: BatchTextRequest, options?: RequestOptions) {
     return this.#http.request<BatchResult<WordSegmentationResult>>(
       'batch/segment',
+      input,
+      options,
+    );
+  }
+  /** Search keys for many texts with one set of options (POST /v1/batch/search-keys). */
+  batchSearchKeys(input: BatchSearchKeyRequest, options?: RequestOptions) {
+    return this.#http.request<BatchResult<SearchKeyResult>>(
+      'batch/search-keys',
       input,
       options,
     );

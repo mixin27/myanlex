@@ -315,4 +315,111 @@ describe('playground DOM and keyboard safety', () => {
     expect(node.querySelector('mark')?.textContent).toBe(words[0]!.text);
     await act(async () => root.unmount());
   });
+  it('sets search key options and validates only stated Zawgyi', async () => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    const node = document.createElement('div');
+    document.body.append(node);
+    const root = createRoot(node);
+    const setSearchUnit = vi.fn();
+    const setRomanize = vi.fn();
+    const props = {
+      text: 'ရန်ကုန်',
+      setText: vi.fn(),
+      rows: [],
+      setRows: vi.fn(),
+      to: 'zawgyi' as const,
+      setFrom: vi.fn(),
+      setTo: vi.fn(),
+      guarded: true,
+      setGuarded: vi.fn(),
+      setSearchUnit,
+      setRomanize,
+    };
+    await act(async () =>
+      root.render(
+        <InputEditor operation="search_key" from="unicode" {...props} />,
+      ),
+    );
+    expect(node.querySelectorAll('input[type=checkbox]')).toHaveLength(1);
+    const unit = node.querySelectorAll('select')[1]!;
+    await act(async () => {
+      unit.value = 'word';
+      unit.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(setSearchUnit).toHaveBeenCalledWith('word');
+    await act(async () =>
+      node.querySelector<HTMLInputElement>('input[type=checkbox]')!.click(),
+    );
+    expect(setRomanize).toHaveBeenCalledWith(true);
+    await act(async () =>
+      root.render(
+        <InputEditor operation="search_key" from="zawgyi" {...props} />,
+      ),
+    );
+    expect(node.querySelectorAll('input[type=checkbox]')).toHaveLength(2);
+    const request = (from: 'unicode' | 'zawgyi') =>
+      executionRequest(
+        'search_key',
+        'ရန်ကုန်',
+        [],
+        from,
+        'zawgyi',
+        false,
+        'ala-lc-2011',
+        'words',
+        'full',
+        { unit: 'word', romanize: true },
+      );
+    expect(request('unicode')).toEqual({
+      operation: 'search_key',
+      payload: {
+        text: 'ရန်ကုန်',
+        from: 'unicode',
+        unit: 'word',
+        romanize: true,
+      },
+    });
+    expect(request('zawgyi').payload).toMatchObject({
+      from: 'zawgyi',
+      validateSource: false,
+    });
+    await act(async () => root.unmount());
+  });
+  it('shows search keys and highlights a term in the converted text', async () => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    const node = document.createElement('div');
+    document.body.append(node);
+    const root = createRoot(node);
+    const run = executeLocal(
+      createMyanLexApplication({ wordSegmenter: segmentBurmeseWords }),
+      {
+        operation: 'search_key',
+        payload: {
+          text: 'ျမန္မာ <b>x</b>',
+          from: 'zawgyi',
+          unit: 'word',
+          romanize: true,
+        },
+      },
+      'test',
+      () => 0,
+    );
+    if (!run.result || !('terms' in run.result))
+      throw new Error('expected a search key result');
+    const terms = run.result.terms;
+    await act(async () =>
+      root.render(<ResultView run={run} stale={false} onApply={vi.fn()} />),
+    );
+    expect(node.querySelector('b')).toBeNull();
+    expect(node.textContent).toContain('converted from Zawgyi');
+    expect(node.textContent).toContain('Romanized key');
+    expect(node.textContent).toContain('myanma');
+    const rows = Array.from(
+      node.querySelectorAll<HTMLButtonElement>('button[type=button]'),
+    ).filter((button) => button.textContent?.includes('['));
+    expect(rows).toHaveLength(terms.length);
+    await act(async () => rows[0]!.click());
+    expect(node.querySelector('mark')?.textContent).toBe('မြန်မာ');
+    await act(async () => root.unmount());
+  });
 });

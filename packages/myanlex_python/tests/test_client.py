@@ -81,6 +81,67 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(result.words[0].syllables, 1)
         self.assertEqual(result.words[0].kind, "word")
 
+    def test_search_keys(self):
+        seen = []
+        result_json = {
+            "input": "၀န်",
+            "profile": "burmese-search-keys-v1",
+            "text": "၀န်",
+            "from": "unicode",
+            "unit": "word",
+            "key": "ဝန်",
+            "romanized": "wun",
+            "terms": [
+                {
+                    "text": "၀န်",
+                    "start": 0,
+                    "end": 3,
+                    "kind": "word",
+                    "key": "ဝန်",
+                    "romanized": "wun",
+                }
+            ],
+        }
+
+        def handle(request):
+            seen.append(request)
+            if request.url.path.endswith("/batch/search-keys"):
+                return httpx.Response(
+                    200,
+                    json={
+                        "results": [{"id": "a", "success": True, "result": result_json}]
+                    },
+                )
+            return httpx.Response(200, json=result_json)
+
+        client = self.client(handle)
+        result = client.search_key(text="၀န်", unit="word", romanize=True)
+        self.assertEqual(
+            str(seen[0].url), "http://localhost:3000/prefix/v1/search-keys"
+        )
+        self.assertEqual(
+            json.loads(seen[0].content),
+            {"text": "၀န်", "from": "unicode", "unit": "word", "romanize": True},
+        )
+        self.assertEqual(result.from_encoding, "unicode")
+        self.assertEqual(result.terms[0].romanized, "wun")
+        batch = client.batch_search_keys(
+            items=[BatchItem(id="a", text="၀န်")],
+            from_encoding="zawgyi",
+            validate_source=True,
+        )
+        self.assertEqual(
+            json.loads(seen[1].content),
+            {
+                "items": [{"id": "a", "text": "၀န်"}],
+                "from": "zawgyi",
+                "unit": "syllable",
+                "romanize": False,
+                "validateSource": True,
+            },
+        )
+        self.assertEqual(batch.results[0].result.key, "ဝန်")
+
     def test_numbers_and_dates(self):
         seen = []
         replies = [

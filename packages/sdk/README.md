@@ -66,6 +66,7 @@ argument `{ signal }` for caller cancellation.
 | `parseNumber({ text })`                             | The number read, or `value: null`                               |
 | `formatDate({ date, style })`                       | An ISO date in Burmese: `full`, `long`, `medium` or `short`     |
 | `parseDate({ text })`                               | The ISO date read, or `value: null`                             |
+| `searchKey({ text, unit, romanize, from })`         | Folded search keys and terms; never a correction                |
 | `batchDetect({ items })`                            | Ordered `{ id, text }` items                                    |
 | `batchNormalize({ items })`                         | Ordered `{ id, text }` items                                    |
 | `batchConvert({ items })`                           | Ordered `{ id, text, from, to, validateSource? }` items         |
@@ -74,6 +75,7 @@ argument `{ signal }` for caller cancellation.
 | `batchTransliterate({ items, scheme })`             | Ordered items and explicit scheme                               |
 | `batchTokenize({ items })`                          | Ordered `{ id, text }` items                                    |
 | `batchSegment({ items })`                           | Ordered `{ id, text }` items                                    |
+| `batchSearchKeys({ items, unit, romanize, from })`  | Ordered items, one set of search key options                    |
 
 Text is serialized as supplied, without normalization, segmentation, or other
 local linguistic processing. All returned offsets are **Unicode code points**,

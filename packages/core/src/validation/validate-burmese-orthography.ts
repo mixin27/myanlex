@@ -87,6 +87,15 @@ function orderedComponent(codePoint: number): OrderedComponent | undefined {
   }
 }
 
+/**
+ * A mark's place in the storage order of Unicode Table 16-4 slots 4–6
+ * (medials, vowels, then anusvara, dot below and visarga), or `undefined` for
+ * any other code point. Marks sharing a slot share a rank.
+ */
+export function storageOrderRank(codePoint: number): number | undefined {
+  return orderedComponent(codePoint)?.rank;
+}
+
 function diagnostic(
   code: BurmeseOrthographyDiagnosticCode,
   start: number,

@@ -1,5 +1,6 @@
 import {
   convertMyanmarEncoding,
+  createSearchKey,
   detectMyanmarEncoding,
   formatBurmeseDate,
   formatBurmeseNumber,
@@ -22,6 +23,7 @@ import type {
   MyanmarEncodingDetectionResult,
   MyanmarTransliterationResult,
   NormalizationResult,
+  SearchKeyResult,
   TextTokenizationResult,
   WordSegmentationResult,
 } from '@myanlex/types';
@@ -29,6 +31,7 @@ import type {
 import type {
   BatchConvertRequest,
   BatchItem,
+  BatchSearchKeyRequest,
   BatchItemResult,
   BatchResult,
   BatchSyllabifyRequest,
@@ -38,6 +41,7 @@ import type {
   FormatDateRequest,
   FormatNumberRequest,
   MyanLexApplication,
+  SearchKeyRequest,
   SyllabificationResult,
   TextRequest,
   TransliterateTextRequest,
@@ -165,6 +169,26 @@ export class DefaultMyanLexApplication implements MyanLexApplication {
     return parseBurmeseDate(text);
   }
 
+  createSearchKey({
+    text,
+    from = 'unicode',
+    validateSource = false,
+    unit = 'syllable',
+    romanize = false,
+  }: SearchKeyRequest): SearchKeyResult {
+    const segmentWords =
+      unit === 'word' ? this.#requireWordSegmenter() : undefined;
+    this.#assertText(text);
+    if (validateSource && from === 'zawgyi')
+      validateConversionSource(text, from);
+    return createSearchKey(text, {
+      from,
+      unit,
+      romanize,
+      ...(segmentWords ? { segmentWords } : {}),
+    });
+  }
+
   segmentWords({ text }: TextRequest): WordSegmentationResult {
     const segmenter = this.#requireWordSegmenter();
     this.#assertText(text);
@@ -213,6 +237,17 @@ export class DefaultMyanLexApplication implements MyanLexApplication {
     // A configuration error fails the whole request, never one item.
     this.#requireWordSegmenter();
     return this.#batch(items, (item) => this.segmentWords(item));
+  }
+
+  batchSearchKeys({
+    items,
+    ...options
+  }: BatchSearchKeyRequest): BatchResult<SearchKeyResult> {
+    // A configuration error fails the whole request, never one item.
+    if (options.unit === 'word') this.#requireWordSegmenter();
+    return this.#batch(items, ({ text }) =>
+      this.createSearchKey({ ...options, text }),
+    );
   }
 
   batchTransliterate({

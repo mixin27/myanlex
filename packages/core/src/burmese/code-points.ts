@@ -5,6 +5,7 @@ export const MYANMAR_VIRAMA = 0x1039;
 export const MYANMAR_ASAT = 0x103a;
 export const MYANMAR_GREAT_SA = 0x103f;
 export const MYANMAR_DIGIT_ZERO = 0x1040;
+export const MYANMAR_WA = 0x101d;
 
 /** A Myanmar digit `၀`–`၉`, as a regular-expression class. */
 export const MYANMAR_DIGIT_PATTERN = '[\\u1040-\\u1049]';
@@ -75,4 +76,13 @@ export function isSupportedSubjoinedConsonant(
       codePoint === 0x1020 ||
       codePoint === 0x1021)
   );
+}
+
+/**
+ * A Burmese dependent sign: vowel signs, anusvara, dot below, visarga, virama,
+ * asat and medials (U+102B..U+103E). UTN #11 reads digit zero followed by one
+ * as wa.
+ */
+export function isBurmeseDependentSign(codePoint: number | undefined): boolean {
+  return codePoint !== undefined && codePoint >= 0x102b && codePoint <= 0x103e;
 }

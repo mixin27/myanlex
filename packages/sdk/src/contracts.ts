@@ -4,6 +4,7 @@ import type {
   BurmeseSyllableSegment,
   MyanmarConversionEncoding,
   MyanmarTransliterationScheme,
+  SearchKeyOptions,
 } from '@myanlex/types';
 
 export interface TextRequest {
@@ -27,6 +28,11 @@ export interface FormatDateRequest {
   readonly date: string;
   readonly style: BurmeseDateStyle;
 }
+/** Text to key for search; key documents and queries with the same options. */
+export interface SearchKeyRequest extends TextRequest, SearchKeyOptions {
+  /** With `from: "zawgyi"`, check the source first, as `convert` does. */
+  readonly validateSource?: boolean;
+}
 export interface BatchItem extends TextRequest {
   readonly id: string;
 }
@@ -40,6 +46,11 @@ export interface BatchConvertItem extends ConvertRequest {
 }
 export interface BatchConvertRequest {
   readonly items: readonly BatchConvertItem[];
+}
+/** One set of search key options for every item. */
+export interface BatchSearchKeyRequest
+  extends BatchTextRequest, SearchKeyOptions {
+  readonly validateSource?: boolean;
 }
 export interface BatchTransliterateRequest extends BatchTextRequest {
   readonly scheme: MyanmarTransliterationScheme;

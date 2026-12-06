@@ -45,6 +45,8 @@ tags:
     description: Statistical Burmese word segmentation
   - name: Numbers and dates
     description: Burmese numbers and Gregorian dates, written and read (CLDR my)
+  - name: Search keys
+    description: Folded Burmese search keys and terms for indexing
   - name: Batch
     description: Ordered multi-item text processing with isolated item failures
 paths:
@@ -3034,6 +3036,53 @@ paths:
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/PlatformUnavailable'
+  /search-keys:
+    post:
+      operationId: createSearchKey
+      summary: Derive search keys for Burmese text
+      description: |
+        Splits text into syllable or word terms and folds each into a search
+        key (profile `burmese-search-keys-v1`). The folds: layout controls are
+        skipped; Latin letters lose case and diacritics; digit zero before a
+        Burmese sign or final is read as wa; misordered Burmese marks are
+        sorted into Unicode storage order; NFC; Myanmar digits become ASCII.
+        Optionally adds BGN/PCGN romanized keys folded to ASCII. A key is for
+        matching, never a correction: each term keeps its original characters
+        and code-point span in `text`. The encoding is never detected; send
+        `from: zawgyi` for Zawgyi text. Key documents and queries with the
+        same options.
+      tags: [Search keys]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchKeyRequest'
+            examples:
+              syllables:
+                value:
+                  text: ၀န်ကြီး Café
+      responses:
+        '200':
+          description: The key, the optional romanized key and the terms.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchKeyResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/PlatformUnavailable'
   /batch/detect:
     post:
       operationId: batchDetect
@@ -3308,6 +3357,43 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BatchSegmentResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/PlatformUnavailable'
+  /batch/search-keys:
+    post:
+      operationId: batchSearchKeys
+      summary: Derive search keys for multiple texts
+      description: |
+        Applies one set of search key options to every item, in request order,
+        each as `/search-keys` would. Invalid Unicode, overlong text or a failed
+        source check fails only the affected item. Batch-wide limit violations
+        fail the request.
+      tags: [Batch]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BatchSearchKeyRequest'
+      responses:
+        '200':
+          description: Ordered search key results.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchSearchKeyResult'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5591,6 +5677,103 @@ components:
             enum: [myanmar, latin]
         mixedScript:
           type: boolean
+    SearchKeyRequest:
+      type: object
+      additionalProperties: false
+      required: [text]
+      properties:
+        text:
+          type: string
+          maxLength: 100000
+        from:
+          $ref: '#/components/schemas/ConversionEncoding'
+          description:
+            The text's encoding, never detected. `zawgyi` converts with
+            `cldr-zawgyi-v1` first, as `/text/convert` does. Default `unicode`.
+        validateSource:
+          type: boolean
+          default: false
+          description:
+            'With `from: zawgyi`, reject detected mixed, mismatched or uncertain
+            sources before converting, as `/text/convert` does.'
+        unit:
+          type: string
+          enum: [syllable, word]
+          default: syllable
+          description:
+            '`syllable`: written syllables. `word`: dictionary words
+            (`burmese-words-myword-v1`).'
+        romanize:
+          type: boolean
+          default: false
+          description:
+            Add BGN/PCGN 1970 romanized keys folded to lowercase ASCII. Each
+            term is romanized on its own; use the word unit.
+    SearchKeyTerm:
+      type: object
+      additionalProperties: false
+      required: [text, start, end, kind, key, romanized]
+      properties:
+        text:
+          type: string
+          description: The term's characters in `text`, unchanged.
+        start:
+          type: integer
+          minimum: 0
+        end:
+          type: integer
+          minimum: 0
+        kind:
+          type: string
+          enum:
+            - burmese_syllable
+            - word
+            - unknown_word
+            - number
+            - latin_word
+            - emoji
+            - unsupported_myanmar
+            - other
+        key:
+          type: string
+        romanized:
+          type: [string, 'null']
+          description:
+            The romanized key; null when not requested, for a romanization that
+            is not complete, and for kinds other than Burmese, numbers and Latin
+            words.
+    SearchKeyResult:
+      type: object
+      additionalProperties: false
+      required: [input, profile, text, from, unit, key, romanized, terms]
+      properties:
+        input:
+          type: string
+        profile:
+          type: string
+          const: burmese-search-keys-v1
+        text:
+          type: string
+          description:
+            The Unicode text the term spans point into; `input` unless it was
+            converted from Zawgyi.
+        from:
+          $ref: '#/components/schemas/ConversionEncoding'
+        unit:
+          type: string
+          enum: [syllable, word]
+        key:
+          type: string
+          description: Every term's key, joined by one space.
+        romanized:
+          type: [string, 'null']
+          description:
+            Every term's romanized key, or its key where it has none, joined by
+            one space; null unless requested.
+        terms:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchKeyTerm'
     BatchItem:
       type: object
       additionalProperties: false
@@ -5682,6 +5865,42 @@ components:
             `ala-lc-2011-mapping-v1`). `bgn-pcgn-1970`: BGN/PCGN
             geographical-name romanization, with each run of Burmese syllables
             treated as one word (profile `bgn-pcgn-1970-mapping-v1`).'
+    BatchSearchKeyRequest:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          minItems: 1
+          maxItems: 1000
+          items:
+            $ref: '#/components/schemas/BatchItem'
+          description: Combined item text is limited to 1,000,000 UTF-8 bytes.
+        from:
+          $ref: '#/components/schemas/ConversionEncoding'
+          description:
+            The text's encoding, never detected. `zawgyi` converts with
+            `cldr-zawgyi-v1` first, as `/text/convert` does. Default `unicode`.
+        validateSource:
+          type: boolean
+          default: false
+          description:
+            'With `from: zawgyi`, reject detected mixed, mismatched or uncertain
+            sources before converting, as `/text/convert` does.'
+        unit:
+          type: string
+          enum: [syllable, word]
+          default: syllable
+          description:
+            '`syllable`: written syllables. `word`: dictionary words
+            (`burmese-words-myword-v1`).'
+        romanize:
+          type: boolean
+          default: false
+          description:
+            Add BGN/PCGN 1970 romanized keys folded to lowercase ASCII. Each
+            term is romanized on its own; use the word unit.
     BatchItemError:
       type: object
       additionalProperties: false
@@ -5696,8 +5915,8 @@ components:
             - encoding_mismatch
             - encoding_uncertain
           description:
-            The `encoding_*` codes come only from conversion items with
-            `validateSource`.
+            The `encoding_*` codes come only from conversion and search key
+            items with `validateSource`.
         message:
           type: string
     BatchItemFailure:
@@ -5895,6 +6114,29 @@ components:
           items:
             oneOf:
               - $ref: '#/components/schemas/BatchSegmentSuccess'
+              - $ref: '#/components/schemas/BatchItemFailure'
+    BatchSearchKeySuccess:
+      type: object
+      additionalProperties: false
+      required: [id, success, result]
+      properties:
+        id:
+          type: string
+        success:
+          type: boolean
+          const: true
+        result:
+          $ref: '#/components/schemas/SearchKeyResult'
+    BatchSearchKeyResult:
+      type: object
+      additionalProperties: false
+      required: [results]
+      properties:
+        results:
+          type: array
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/BatchSearchKeySuccess'
               - $ref: '#/components/schemas/BatchItemFailure'
     Problem:
       type: object

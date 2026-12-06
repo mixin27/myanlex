@@ -81,8 +81,10 @@ function Readable({ result }: { result: OperationResult }) {
     end: number;
     input: string;
   } | null>(null);
-  // Formatted numbers and dates have a value or date, not input text.
-  const input = 'input' in result ? result.input : '';
+  // Formatted numbers and dates have a value or date, not input text. Search
+  // key spans point into the (possibly converted) text, not the input.
+  const input =
+    'terms' in result ? result.text : 'input' in result ? result.input : '';
   if ('results' in result)
     return (
       <>
@@ -120,9 +122,11 @@ function Readable({ result }: { result: OperationResult }) {
         ? result.tokens
         : 'words' in result
           ? result.words
-          : 'segments' in result
-            ? result.segments
-            : [];
+          : 'terms' in result
+            ? result.terms
+            : 'segments' in result
+              ? result.segments
+              : [];
   return (
     <div className="space-y-3">
       {'encoding' in result && (
@@ -161,6 +165,30 @@ function Readable({ result }: { result: OperationResult }) {
           unknown syllables. A statistical split, not a claim about meaning,
           names or spelling.
         </p>
+      )}
+      {'terms' in result && (
+        <div className="space-y-2 rounded-lg bg-muted p-3">
+          <p>
+            {result.terms.length === 1
+              ? '1 term'
+              : `${result.terms.length} terms`}{' '}
+            ({result.unit === 'word' ? 'words' : 'syllables'}
+            {result.from === 'zawgyi' ? ', converted from Zawgyi' : ''}). A key
+            is for matching, never a correction.
+          </p>
+          <p className="text-sm">Key</p>
+          <pre className="whitespace-pre-wrap break-words leading-8" dir="auto">
+            <bdi>{visibleText(result.key) || '(empty)'}</bdi>
+          </pre>
+          {result.romanized !== null && (
+            <>
+              <p className="text-sm">Romanized key</p>
+              <pre className="whitespace-pre-wrap break-words">
+                {result.romanized || '(empty)'}
+              </pre>
+            </>
+          )}
+        </div>
       )}
       {'form' in result && (
         <p>
@@ -221,6 +249,8 @@ function Readable({ result }: { result: OperationResult }) {
             zawgyiProbability?: number | null;
             script?: string;
             syllables?: number;
+            key?: string;
+            romanized?: string | null;
           };
           return (
             <button
@@ -237,7 +267,13 @@ function Readable({ result }: { result: OperationResult }) {
               <bdi className="mt-1 block leading-7">
                 {visibleText(row.text ?? row.input ?? '')}
                 {row.output !== undefined && ` → ${visibleText(row.output)}`}
+                {row.key !== undefined && ` → ${visibleText(row.key)}`}
               </bdi>
+              {typeof row.romanized === 'string' && (
+                <span className="block text-xs">
+                  Romanized: {row.romanized}
+                </span>
+              )}
               {row.message && <span className="block">{row.message}</span>}
               {row.zawgyiProbability !== undefined && (
                 <span className="block text-xs">
