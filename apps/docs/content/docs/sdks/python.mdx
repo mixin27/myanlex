@@ -53,7 +53,10 @@ own direction. Conversion uses `from_encoding`, `to_encoding` and optional
 `scheme='bgn-pcgn-1970'`. `format_number(value=..., style=...)`,
 `parse_number(text=...)`, `format_date(date=..., style=...)` and
 `parse_date(text=...)` cover
-[numbers and dates](/docs/language/numbers-and-dates).
+[numbers and dates](/docs/language/numbers-and-dates), and
+`search_key(text=..., unit='word', romanize=True)` and `batch_search_keys` cover
+[search keys](/docs/language/search-keys) (`from_encoding` and `validate_source`
+for Zawgyi input).
 
 ```python
 from myanlex import BatchItem

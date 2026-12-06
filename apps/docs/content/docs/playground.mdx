@@ -22,10 +22,10 @@ tokenization means syllable/script segmentation, not dictionary words.
 [word segmentation](/docs/language/word-segmentation) profile
 `burmese-words-myword-v1`, the same engine as `POST /v1/segment`. Its word data
 is large (about 1 MB compressed), so local mode downloads it the first time you
-run this operation; the other operations never load it. Each row shows the word,
-its kind (`word`, `unknown_word` or a passed-through token kind), its syllable
-count and its code-point span. A split is a statistical choice, not a claim
-about meaning, names or spelling.
+run this operation (or word-unit search keys); the other operations never load
+it. Each row shows the word, its kind (`word`, `unknown_word` or a
+passed-through token kind), its syllable count and its code-point span. A split
+is a statistical choice, not a claim about meaning, names or spelling.
 
 **Numbers and dates** write and read Burmese numbers (profile
 `burmese-numbers-v1`) and Gregorian dates (profile
@@ -38,6 +38,14 @@ short). **Read a number** and **Read a date** take Burmese text and show the
 value, or say that the text is not in a form the profile writes; nothing is
 guessed. Written numbers and dates are not values, so these results offer no
 **Apply output**.
+
+**Search keys** derive the folded keys of
+[search keys](/docs/language/search-keys) (profile `burmese-search-keys-v1`),
+the same engine as `POST /v1/search-keys`. Choose the source encoding, syllable
+or word terms, and whether to add romanized keys. The result shows the whole key
+and each term with its key; selecting a term highlights its span in the analyzed
+text, which is the converted text when the source is Zawgyi. A key is for
+matching, never a correction, so there is no **Apply output**.
 
 ## API mode
 

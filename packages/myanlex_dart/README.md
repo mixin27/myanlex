@@ -69,6 +69,9 @@ and redirect options and must not add cookies, retries, or secret-bearing logs.
 - `formatNumber(value: '12345', style: 'words')`, `parseNumber(text: ...)`,
   `formatDate(date: '2026-12-04', style: 'full')` and `parseDate(text: ...)`;
   parsing gives a null `value` for text that is not a number or date.
+- `searchKey(text: ..., unit: 'word', romanize: true)` and
+  `batchSearchKeys(items: [...], unit: ..., romanize: ...)` for search keys;
+  `from: 'zawgyi'` (with optional `validateSource`) converts first.
 - `batchDetect`, `batchNormalize`, `batchSyllabify`, `batchValidateOrthography`,
   `batchTokenize` and `batchSegment`, each with
   `items: [BatchItem(id: 'a', text: 'က')]`.

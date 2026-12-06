@@ -148,6 +148,13 @@ const operations = [
   // Neither text is a number or date: the worst case is reading it all.
   ['parse number', (text) => application.parseNumber({ text }).value],
   ['parse date', (text) => application.parseDate({ text }).value],
+  ['search keys', (text) => application.createSearchKey({ text }).terms.length],
+  [
+    'search keys (words, romanized)',
+    (text) =>
+      application.createSearchKey({ text, unit: 'word', romanize: true }).terms
+        .length,
+  ],
 ];
 
 for (const [operation, run, sized] of operations) {

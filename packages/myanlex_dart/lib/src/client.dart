@@ -187,6 +187,28 @@ final class MyanLex {
     DateParseResult.fromJson,
     cancellation,
   );
+
+  /// Search keys and terms for indexing and matching; key documents and
+  /// queries with the same options (POST /v1/search-keys).
+  Future<SearchKeyResult> searchKey({
+    required String text,
+    String from = 'unicode',
+    String unit = 'syllable',
+    bool romanize = false,
+    bool? validateSource,
+    CancellationToken? cancellation,
+  }) => _request(
+    'search-keys',
+    {
+      'text': text,
+      'from': from,
+      'unit': unit,
+      'romanize': romanize,
+      'validateSource': ?validateSource,
+    },
+    SearchKeyResult.fromJson,
+    cancellation,
+  );
   Future<BatchResult<DetectionResult>> batchDetect({
     required List<BatchItem> items,
     CancellationToken? cancellation,
@@ -262,6 +284,28 @@ final class MyanLex {
     'batch/segment',
     {'items': items.map((item) => item.toJson()).toList()},
     (json) => BatchResult.fromJson(json, WordSegmentationResult.fromJson),
+    cancellation,
+  );
+
+  /// Search keys for many texts with one set of options
+  /// (POST /v1/batch/search-keys).
+  Future<BatchResult<SearchKeyResult>> batchSearchKeys({
+    required List<BatchItem> items,
+    String from = 'unicode',
+    String unit = 'syllable',
+    bool romanize = false,
+    bool? validateSource,
+    CancellationToken? cancellation,
+  }) => _request(
+    'batch/search-keys',
+    {
+      'items': items.map((item) => item.toJson()).toList(),
+      'from': from,
+      'unit': unit,
+      'romanize': romanize,
+      'validateSource': ?validateSource,
+    },
+    (json) => BatchResult.fromJson(json, SearchKeyResult.fromJson),
     cancellation,
   );
 

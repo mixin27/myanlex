@@ -5,6 +5,7 @@ import type {
   NumberStyle,
   Operation,
   Scheme,
+  SearchKeyUnit,
 } from '@myanlex/playground';
 import { examples } from '@myanlex/playground';
 import { Button } from '@/components/ui/button';
@@ -32,6 +33,10 @@ export function InputEditor({
   setNumberStyle = () => {},
   dateStyle = 'full',
   setDateStyle = () => {},
+  searchUnit = 'syllable',
+  setSearchUnit = () => {},
+  romanize = false,
+  setRomanize = () => {},
 }: {
   operation: Operation;
   text: string;
@@ -50,6 +55,10 @@ export function InputEditor({
   setNumberStyle?: (value: NumberStyle) => void;
   dateStyle?: DateStyle;
   setDateStyle?: (value: DateStyle) => void;
+  searchUnit?: SearchKeyUnit;
+  setSearchUnit?: (value: SearchKeyUnit) => void;
+  romanize?: boolean;
+  setRomanize?: (value: boolean) => void;
 }) {
   const batch = operation.startsWith('batch_');
   if (operation === 'format_number' || operation === 'format_date') {
@@ -149,6 +158,63 @@ export function InputEditor({
               original.
             </p>
           )}
+        </fieldset>
+      )}
+      {operation === 'search_key' && (
+        <fieldset className="space-y-3 rounded-xl border p-3">
+          <legend className="px-1 text-sm font-medium">
+            Search key options
+          </legend>
+          <div className="flex gap-3">
+            <label className="flex-1 text-sm">
+              Source encoding
+              <select
+                className="mt-1 block w-full rounded-md border bg-background p-2"
+                value={from}
+                onChange={(event) =>
+                  setFrom(event.target.value as 'unicode' | 'zawgyi')
+                }
+              >
+                <option value="unicode">Unicode</option>
+                <option value="zawgyi">Zawgyi (converted first)</option>
+              </select>
+            </label>
+            <label className="flex-1 text-sm">
+              Terms
+              <select
+                className="mt-1 block w-full rounded-md border bg-background p-2"
+                value={searchUnit}
+                onChange={(event) =>
+                  setSearchUnit(event.target.value as SearchKeyUnit)
+                }
+              >
+                <option value="syllable">Syllables</option>
+                <option value="word">Words (downloads word data)</option>
+              </select>
+            </label>
+          </div>
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={romanize}
+              onChange={(event) => setRomanize(event.target.checked)}
+            />
+            <span>Add romanized keys (BGN/PCGN 1970; best with words)</span>
+          </label>
+          {from === 'zawgyi' && (
+            <label className="flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={guarded}
+                onChange={(event) => setGuarded(event.target.checked)}
+              />
+              <span>Validate the Zawgyi source before converting</span>
+            </label>
+          )}
+          <p className="text-xs text-muted-foreground">
+            Key documents and queries with the same options. A key folds
+            look-alikes and mark order; it never corrects the text.
+          </p>
         </fieldset>
       )}
       {(operation === 'transliterate' ||

@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { searchKeyOptionsShape } from '../../search-keys/dto/search-key-request.schema.js';
+
 const batchItemSchema = z.strictObject({
   id: z.string().min(1).max(128),
   text: z.string(),
@@ -27,4 +29,9 @@ export const batchConvertRequestSchema = z.strictObject({
 export const batchTransliterateRequestSchema = z.strictObject({
   items: z.array(batchItemSchema),
   scheme: z.enum(['ala-lc-2011', 'bgn-pcgn-1970']),
+});
+
+export const batchSearchKeyRequestSchema = z.strictObject({
+  items: z.array(batchItemSchema),
+  ...searchKeyOptionsShape,
 });

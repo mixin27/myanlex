@@ -1,6 +1,7 @@
 import type {
   BatchConvertRequest,
   BatchResult,
+  BatchSearchKeyRequest,
   BatchSyllabifyRequest,
   BatchTextRequest,
   BatchTransliterateRequest,
@@ -12,6 +13,7 @@ import type {
   MyanmarEncodingDetectionResult,
   MyanmarTransliterationResult,
   NormalizationResult,
+  SearchKeyResult,
   TextTokenizationResult,
   WordSegmentationResult,
 } from '@myanlex/types';
@@ -29,6 +31,7 @@ import { ZodBodyPipe } from '../../common/validation/zod-body.pipe.js';
 import { BatchService } from './batch.service.js';
 import {
   batchConvertRequestSchema,
+  batchSearchKeyRequestSchema,
   batchSyllabifyRequestSchema,
   batchTextRequestSchema,
   batchTransliterateRequestSchema,
@@ -106,5 +109,14 @@ export class BatchController {
     @Body(new ZodBodyPipe(batchTextRequestSchema)) request: BatchTextRequest,
   ): BatchResult<WordSegmentationResult> {
     return this.batchService.segmentWords(request);
+  }
+
+  @Post('search-keys')
+  @HttpCode(HttpStatus.OK)
+  searchKeys(
+    @Body(new ZodBodyPipe(batchSearchKeyRequestSchema))
+    request: BatchSearchKeyRequest,
+  ): BatchResult<SearchKeyResult> {
+    return this.batchService.searchKeys(request);
   }
 }

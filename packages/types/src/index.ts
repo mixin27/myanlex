@@ -248,3 +248,48 @@ export interface BurmeseDateParseResult {
   /** The date read, or `null` when the text is not a date. */
   readonly value: IsoCalendarDate | null;
 }
+
+/** How a search key splits text into terms. */
+export type SearchKeyUnit = 'syllable' | 'word';
+
+export interface SearchKeyOptions {
+  /** The text's encoding; never detected. Default `unicode`. */
+  readonly from?: 'unicode' | 'zawgyi';
+  /** Terms are written syllables (default) or dictionary words. */
+  readonly unit?: SearchKeyUnit;
+  /** Adds BGN/PCGN 1970 romanized keys. Default `false`. */
+  readonly romanize?: boolean;
+}
+
+export type SearchKeyTermKind =
+  | 'burmese_syllable'
+  | 'word'
+  | 'unknown_word'
+  | 'number'
+  | 'latin_word'
+  | 'emoji'
+  | 'unsupported_myanmar'
+  | 'other';
+
+/** One indexed term: its original characters and span, and its keys. */
+export interface SearchKeyTerm extends TextSpan {
+  readonly text: string;
+  readonly kind: SearchKeyTermKind;
+  readonly key: string;
+  /** The romanized key, or `null` when not requested or not available. */
+  readonly romanized: string | null;
+}
+
+export interface SearchKeyResult {
+  readonly input: string;
+  readonly profile: 'burmese-search-keys-v1';
+  /** The Unicode text the term spans point into. */
+  readonly text: string;
+  readonly from: 'unicode' | 'zawgyi';
+  readonly unit: SearchKeyUnit;
+  /** Every term's key, joined by one space. */
+  readonly key: string;
+  /** Every term's romanized key (or key), joined by one space; `null` unless requested. */
+  readonly romanized: string | null;
+  readonly terms: readonly SearchKeyTerm[];
+}

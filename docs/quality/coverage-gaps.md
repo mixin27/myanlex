@@ -20,6 +20,7 @@ recorded.
 | Tokenization             |    15 | Lossless script groups, emoji and code-point spans                                  | Not Burmese word segmentation or full grapheme conformance. Unknown scripts and non-ASCII Latin are preserved without comprehensive script identification.                                      |
 | Numbers                  |   117 | CLDR spellout and digit forms, ICU cross-check, round trips, refusals               | Need independent review of the CLDR forms themselves. Only the forms CLDR writes are read: other spellings, ASCII digits, ordinals and numbers in running text are out of scope.                |
 | Gregorian dates          |    64 | CLDR patterns, every month and weekday, leap years, ICU and calendar cross-checks   | Need independent review. Gregorian only (no Myanmar calendar); the short style is never read; earlier CLDR's full pattern without `၊` is read as an allowance.                                  |
+| Search keys              |    47 | Every fold, zero/wa and its limits, mark order, both units, Zawgyi, romanized keys  | Need independent review. Seven/ra is not folded (no source lists it); the zero-before-final rule is a project reading of UTN #11; Latin simplification covers ASCII letters only.               |
 
 ## Prioritized reviewer questions
 
@@ -39,7 +40,11 @@ recorded.
 5. Review numbers `parse-words-ten-with-one`, `parse-words-creaky-exact` and
    `parse-words-plain-before-more`: CLDR's forms are the only ones read. Should
    common alternatives such as `တစ်ဆယ်` be accepted, and on what source?
-6. Plan a separately licensed held-out evaluation for detection and conversion.
+6. Review search keys `zero-before-final-is-wa`, `zero-before-consonant` and
+   `order-not-applied-to-duplicates`: UTN #11 states the zero rule only for
+   diacritics. Is a zero before a final always wa in practice, and are there
+   other look-alikes (such as seven and ra) with a citable source?
+7. Plan a separately licensed held-out evaluation for detection and conversion.
    Include short/common-subset input, non-Burmese languages, malformed input,
    switches between runs and within runs, both targets, and preservation of
    unrelated text. Do not derive the reference answer from MyanLex itself.

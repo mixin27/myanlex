@@ -19,6 +19,7 @@ import type {
   Operation,
   Run,
   Scheme,
+  SearchKeyUnit,
 } from '@myanlex/playground';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -51,6 +52,10 @@ export function executionRequest(
   scheme: Scheme = 'ala-lc-2011',
   numberStyle: NumberStyle = 'words',
   dateStyle: DateStyle = 'full',
+  searchKey: { unit: SearchKeyUnit; romanize: boolean } = {
+    unit: 'syllable',
+    romanize: false,
+  },
 ): ExecutionRequest {
   // Number and date formatting take the editor's text as their value or date.
   if (operation === 'format_number')
@@ -65,6 +70,17 @@ export function executionRequest(
     return { operation, payload: { text, from, to, validateSource: guarded } };
   if (operation === 'transliterate')
     return { operation, payload: { text, scheme } };
+  // The source check applies only to stated Zawgyi.
+  if (operation === 'search_key')
+    return {
+      operation,
+      payload: {
+        text,
+        from,
+        ...searchKey,
+        ...(from === 'zawgyi' ? { validateSource: guarded } : {}),
+      },
+    };
   return { operation, payload: { text } };
 }
 export function runShortcut(event: {
@@ -97,6 +113,8 @@ export function Workbench({
   const [scheme, setScheme] = useState<Scheme>('ala-lc-2011');
   const [numberStyle, setNumberStyle] = useState<NumberStyle>('words');
   const [dateStyle, setDateStyle] = useState<DateStyle>('full');
+  const [searchUnit, setSearchUnit] = useState<SearchKeyUnit>('syllable');
+  const [romanize, setRomanize] = useState(false);
   const [run, setRun] = useState<Run | null>(null);
   const [runKey, setRunKey] = useState('');
   const [busy, setBusy] = useState(false);
@@ -129,8 +147,21 @@ export function Workbench({
         scheme,
         numberStyle,
         dateStyle,
+        { unit: searchUnit, romanize },
       ),
-    [operation, text, rows, from, to, guarded, scheme, numberStyle, dateStyle],
+    [
+      operation,
+      text,
+      rows,
+      from,
+      to,
+      guarded,
+      scheme,
+      numberStyle,
+      dateStyle,
+      searchUnit,
+      romanize,
+    ],
   );
   const path =
     organizationId && projectId
@@ -387,8 +418,12 @@ export function Workbench({
     if ('items' in payload) setRows(payload.items);
     if ('from' in payload) {
       setFrom(payload.from);
-      setTo(payload.to);
+      if ('to' in payload) setTo(payload.to);
       setGuarded(payload.validateSource ?? true);
+    }
+    if ('unit' in payload) {
+      setSearchUnit(payload.unit);
+      setRomanize(payload.romanize);
     }
     if ('scheme' in payload) setScheme(payload.scheme);
     setRun(snapshot);
@@ -410,6 +445,9 @@ export function Workbench({
           'scheme' in payload ? payload.scheme : 'ala-lc-2011',
           'value' in payload ? payload.style : 'words',
           'date' in payload ? payload.style : 'full',
+          'unit' in payload
+            ? { unit: payload.unit, romanize: payload.romanize }
+            : undefined,
         ),
         mode: snapshot.mode,
         project: snapshot.mode === 'api' ? path : null,
@@ -678,6 +716,10 @@ export function Workbench({
               setNumberStyle={edit(setNumberStyle)}
               dateStyle={dateStyle}
               setDateStyle={edit(setDateStyle)}
+              searchUnit={searchUnit}
+              setSearchUnit={edit(setSearchUnit)}
+              romanize={romanize}
+              setRomanize={edit(setRomanize)}
             />
           </section>
           <div className="hidden items-center justify-center lg:flex">

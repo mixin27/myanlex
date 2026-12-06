@@ -21,6 +21,7 @@ import { OrthographyModule } from './modules/orthography/orthography.module.js';
 import { SyllabifyModule } from './modules/syllabify/syllabify.module.js';
 import { TextModule } from './modules/text/text.module.js';
 import { TokenizeModule } from './modules/tokenize/tokenize.module.js';
+import { SearchKeysModule } from './modules/search-keys/search-keys.module.js';
 import { SegmentModule } from './modules/segment/segment.module.js';
 import { TransliterateModule } from './modules/transliterate/transliterate.module.js';
 
@@ -64,6 +65,7 @@ export class AppModule {
         TransliterateModule,
         TokenizeModule,
         SegmentModule,
+        SearchKeysModule,
       ],
     };
   }

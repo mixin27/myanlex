@@ -14,6 +14,8 @@ import type {
   MyanmarTransliterationResult,
   MyanmarTransliterationScheme,
   NormalizationResult,
+  SearchKeyOptions,
+  SearchKeyResult,
   TextTokenizationResult,
 } from '@myanlex/types';
 
@@ -43,6 +45,14 @@ export interface FormatDateRequest {
   readonly style: BurmeseDateStyle;
 }
 
+/**
+ * Text to key for search (`burmese-search-keys-v1`). With `from: "zawgyi"`,
+ * `validateSource` checks the source before converting, as `convertText` does.
+ */
+export interface SearchKeyRequest extends TextRequest, SearchKeyOptions {
+  readonly validateSource?: boolean;
+}
+
 export interface BatchItem extends TextRequest {
   readonly id: string;
 }
@@ -53,6 +63,12 @@ export interface BatchTextRequest {
 }
 
 export type BatchSyllabifyRequest = BatchTextRequest;
+
+/** One set of search key options for every item. */
+export interface BatchSearchKeyRequest
+  extends BatchTextRequest, SearchKeyOptions {
+  readonly validateSource?: boolean;
+}
 
 /** A conversion item carries its own direction and source check. */
 export interface BatchConvertItem extends BatchItem {
@@ -127,6 +143,11 @@ export interface MyanLexApplication {
   formatDate(request: FormatDateRequest): BurmeseDateFormatResult;
   /** Reads a Burmese date; `value` is `null` when the text is not one. */
   parseDate(request: TextRequest): BurmeseDateParseResult;
+  /**
+   * Search keys and terms. `unit: "word"` needs a configured `wordSegmenter`,
+   * like `segmentWords`.
+   */
+  createSearchKey(request: SearchKeyRequest): SearchKeyResult;
   batchDetect(
     request: BatchTextRequest,
   ): BatchResult<MyanmarEncodingDetectionResult>;
@@ -148,6 +169,7 @@ export interface MyanLexApplication {
   batchSegmentWords(
     request: BatchTextRequest,
   ): BatchResult<WordSegmentationResult>;
+  batchSearchKeys(request: BatchSearchKeyRequest): BatchResult<SearchKeyResult>;
 }
 
 export type ApplicationInputErrorCode =

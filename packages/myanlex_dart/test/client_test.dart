@@ -104,7 +104,7 @@ void main() {
   );
 
   test(
-    'all twenty language routes match OpenAPI and decode typed results',
+    'all twenty-two language routes match OpenAPI and decode typed results',
     () async {
       final contract = File('../../openapi/openapi.yaml').readAsStringSync();
       final seen = <String>[];
@@ -211,6 +211,25 @@ void main() {
             '/batch/validate': {'results': []},
             '/batch/tokenize': {'results': []},
             '/batch/segment': {'results': []},
+            '/search-keys': {
+              ...base,
+              'text': '၀န်',
+              'from': 'unicode',
+              'unit': 'syllable',
+              'key': 'ဝန်',
+              'romanized': null,
+              'terms': [
+                {
+                  'kind': 'burmese_syllable',
+                  'text': '၀န်',
+                  'start': 0,
+                  'end': 3,
+                  'key': 'ဝန်',
+                  'romanized': null,
+                },
+              ],
+            },
+            '/batch/search-keys': {'results': []},
           };
           return json(values[path]!);
         }),
@@ -276,7 +295,12 @@ void main() {
       await client.batchValidateOrthography(items: []);
       await client.batchTokenize(items: []);
       await client.batchSegment(items: []);
-      expect(seen.toSet(), hasLength(20));
+      final key = await client.searchKey(text: '၀န်');
+      expect(key.key, 'ဝန်');
+      expect(key.terms.single.text, '၀န်');
+      expect(key.terms.single.romanized, isNull);
+      await client.batchSearchKeys(items: [], unit: 'word', romanize: true);
+      expect(seen.toSet(), hasLength(22));
       client.close();
     },
   );

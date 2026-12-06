@@ -16,6 +16,7 @@ const methods = {
   parse_number: 'parseNumber',
   format_date: 'formatDate',
   parse_date: 'parseDate',
+  search_key: 'searchKey',
   batch_syllabify: 'batchSyllabify',
   batch_transliterate: 'batchTransliterate',
 };
@@ -26,6 +27,7 @@ const pythonMethods = {
   parse_number: 'parse_number',
   format_date: 'format_date',
   parse_date: 'parse_date',
+  search_key: 'search_key',
   batch_syllabify: 'batch_syllabify',
   batch_transliterate: 'batch_transliterate',
 };
@@ -50,7 +52,15 @@ export function snippet(
   if ('value' in payload) args.push(`value=${pythonString(payload.value)}`);
   if ('date' in payload) args.push(`date=${pythonString(payload.date)}`);
   if ('style' in payload) args.push(`style=${pythonString(payload.style)}`);
-  if ('from' in payload) {
+  if ('unit' in payload) {
+    args.push(
+      `from_encoding=${pythonString(payload.from)}`,
+      `unit=${pythonString(payload.unit)}`,
+      `romanize=${payload.romanize ? 'True' : 'False'}`,
+    );
+    if (payload.validateSource !== undefined)
+      args.push(`validate_source=${payload.validateSource ? 'True' : 'False'}`);
+  } else if ('from' in payload) {
     args.push(
       `from_encoding=${pythonString(payload.from)}`,
       `to_encoding=${pythonString(payload.to)}`,
@@ -74,7 +84,15 @@ export function snippet(
   if ('value' in payload) dartArgs.push(`value: ${dartString(payload.value)}`);
   if ('date' in payload) dartArgs.push(`date: ${dartString(payload.date)}`);
   if ('style' in payload) dartArgs.push(`style: ${dartString(payload.style)}`);
-  if ('from' in payload) {
+  if ('unit' in payload) {
+    dartArgs.push(
+      `from: ${dartString(payload.from)}`,
+      `unit: ${dartString(payload.unit)}`,
+      `romanize: ${payload.romanize}`,
+    );
+    if (payload.validateSource !== undefined)
+      dartArgs.push(`validateSource: ${payload.validateSource}`);
+  } else if ('from' in payload) {
     dartArgs.push(
       `from: ${dartString(payload.from)}`,
       `to: ${dartString(payload.to)}`,

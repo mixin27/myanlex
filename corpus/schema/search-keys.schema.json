@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://myanlex.org/schema/search-keys.schema.json",
+  "title": "MyanLex Burmese search keys corpus",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "unicode_version",
+    "profile",
+    "description",
+    "license",
+    "sources",
+    "derivation",
+    "review_status",
+    "cases"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "unicode_version": {
+      "const": "17.0.0"
+    },
+    "profile": {
+      "const": "burmese-search-keys-v1"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "format": "uri"
+      }
+    },
+    "derivation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "review_status": {
+      "enum": ["draft", "source_verified", "linguistically_reviewed"]
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "input", "expected", "basis"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "input": {
+            "type": "string"
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "from": {
+                "enum": ["unicode", "zawgyi"]
+              },
+              "validateSource": {
+                "type": "boolean"
+              },
+              "unit": {
+                "enum": ["syllable", "word"]
+              },
+              "romanize": {
+                "type": "boolean"
+              }
+            }
+          },
+          "expected": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "romanized": {
+                "type": ["string", "null"]
+              },
+              "text": {
+                "type": "string"
+              },
+              "terms": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["text", "start", "end", "kind", "key"],
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "start": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "end": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "kind": {
+                      "enum": [
+                        "burmese_syllable",
+                        "word",
+                        "unknown_word",
+                        "number",
+                        "latin_word",
+                        "emoji",
+                        "unsupported_myanmar",
+                        "other"
+                      ]
+                    },
+                    "key": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "romanized": {
+                      "type": ["string", "null"]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "basis": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

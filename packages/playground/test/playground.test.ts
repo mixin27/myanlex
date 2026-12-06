@@ -51,6 +51,25 @@ const requests: ExecutionRequest[] = [
   { operation: 'parse_number', payload: { text: '၁၂,၃၄၅' } },
   { operation: 'format_date', payload: { date: '2026-12-04', style: 'full' } },
   { operation: 'parse_date', payload: { text: '၂၀၂၆ ဒီဇင်ဘာ ၄ 😀' } },
+  {
+    operation: 'search_key',
+    payload: {
+      text: '၀န်ကြီး Café 😀',
+      from: 'unicode',
+      unit: 'syllable',
+      romanize: false,
+    },
+  },
+  {
+    operation: 'search_key',
+    payload: {
+      text: 'ျမန္မာ',
+      from: 'zawgyi',
+      unit: 'word',
+      romanize: true,
+      validateSource: false,
+    },
+  },
 ];
 describe('playground contract', () => {
   it('rejects extra fields that could change result-view discrimination', () => {
@@ -285,6 +304,42 @@ describe('playground contract', () => {
         'python_async',
       ),
     ).toContain('await client.parse_date(text="x")');
+  });
+  it('writes search key calls for every SDK', () => {
+    const request = {
+      operation: 'search_key',
+      payload: {
+        text: 'ရန်ကုန်',
+        from: 'unicode',
+        unit: 'word',
+        romanize: true,
+      },
+    } as const;
+    expect(snippet(request, 'curl')).toContain('$MYANLEX_API_URL/search-keys"');
+    expect(snippet(request, 'typescript')).toContain('client.searchKey({');
+    expect(snippet(request, 'python')).toContain(
+      'client.search_key(text="ရန်ကုန်", from_encoding="unicode", unit="word", romanize=True)',
+    );
+    expect(snippet(request, 'dart')).toContain(
+      'client.searchKey(text: "ရန်ကုန်", from: "unicode", unit: "word", romanize: true)',
+    );
+    expect(executeLocal(app, request, 'test', () => 0).result).toMatchObject({
+      key: 'ရန်ကုန်',
+      romanized: 'yangon',
+    });
+  });
+  it('refuses unknown search key units before running', () => {
+    expect(
+      executionSchema.safeParse({
+        operation: 'search_key',
+        payload: {
+          text: 'က',
+          from: 'unicode',
+          unit: 'phrase',
+          romanize: false,
+        },
+      }).success,
+    ).toBe(false);
   });
   it('keeps number and date values out of text-free exports', () => {
     const run = executeLocal(

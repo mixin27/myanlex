@@ -99,6 +99,26 @@ class WordSegmentationResult(TextResult):
     words: tuple[WordSegment, ...]
 
 
+class SearchKeyTerm(Span):
+    """One term: its original characters, its kind and its keys."""
+
+    text: str
+    kind: str
+    key: str
+    romanized: str | None
+
+
+class SearchKeyResult(TextResult):
+    """Search keys (profile burmese-search-keys-v1). Spans point into ``text``."""
+
+    text: str
+    from_encoding: str = Field(alias="from")
+    unit: str
+    key: str
+    romanized: str | None
+    terms: tuple[SearchKeyTerm, ...]
+
+
 class NumberFormatResult(Model):
     """A number written in Burmese (profile burmese-numbers-v1)."""
 

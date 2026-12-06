@@ -54,6 +54,7 @@ try {
       '/numbers/parse': ['value', '12345'],
       '/dates/format': ['output', '၂၀၂၆ ဒီဇင်ဘာ ၄၊ သောကြာ'],
       '/dates/parse': ['value', '2026-12-04'],
+      '/search-keys': ['romanized', 'yangon'],
     }[example.path];
     if (expected) assert.equal(result[expected[0]], expected[1], example.path);
     if (example.path === '/batch/syllabify') {

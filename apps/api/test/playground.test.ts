@@ -99,7 +99,8 @@ describe('playground HTTP admission', () => {
       payload,
     });
   it('matches local and API results for every operation on the same build', async () => {
-    // The browser worker injects the word segmenter only for `segment`.
+    // The browser worker injects the word segmenter only when words are
+    // needed (`segment`, or `search_key` with the word unit).
     const application = createMyanLexApplication({
       wordSegmenter: segmentBurmeseWords,
     });
@@ -118,7 +119,14 @@ describe('playground HTTP admission', () => {
                 ? { text: '၁၂,၃၄၅' }
                 : operation === 'parse_date'
                   ? { text: '၂၀၂၆ ဒီဇင်ဘာ ၄' }
-                  : { text: 'က😀' };
+                  : operation === 'search_key'
+                    ? {
+                        text: 'ရန်ကုန်မြို့ ၀န်ကြီး 😀',
+                        from: 'unicode',
+                        unit: 'word',
+                        romanize: true,
+                      }
+                    : { text: 'က😀' };
       const parsed = {
         operation,
         payload: {

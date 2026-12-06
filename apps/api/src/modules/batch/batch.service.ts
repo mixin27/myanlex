@@ -1,6 +1,7 @@
 import type {
   BatchConvertRequest,
   BatchResult,
+  BatchSearchKeyRequest,
   BatchSyllabifyRequest,
   BatchTextRequest,
   BatchTransliterateRequest,
@@ -13,6 +14,7 @@ import type {
   MyanmarEncodingDetectionResult,
   MyanmarTransliterationResult,
   NormalizationResult,
+  SearchKeyResult,
   TextTokenizationResult,
   WordSegmentationResult,
 } from '@myanlex/types';
@@ -67,5 +69,9 @@ export class BatchService {
 
   segmentWords(request: BatchTextRequest): BatchResult<WordSegmentationResult> {
     return this.application.batchSegmentWords(request);
+  }
+
+  searchKeys(request: BatchSearchKeyRequest): BatchResult<SearchKeyResult> {
+    return this.application.batchSearchKeys(request);
   }
 }

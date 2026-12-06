@@ -18,7 +18,7 @@ const app = await createApiApplication({
   apiKey,
   logger: false,
   quotasEnabled: false,
-  rateLimitMaxRequests: 34,
+  rateLimitMaxRequests: 36,
   rateLimitWindowMs: 60000,
 });
 try {

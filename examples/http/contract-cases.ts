@@ -73,6 +73,12 @@ export const languageExamples = [
     note: 'Returns value 2026-12-04. Reads the full, long and medium styles; the short style’s two-digit year is never read.',
   },
   {
+    path: '/search-keys',
+    title: 'Key text for search',
+    body: { text: 'ရန်ကုန်', unit: 'word', romanize: true },
+    note: 'Returns key ရန်ကုန် and romanized key yangon. Keys fold mark order, NFC, a digit zero typed for wa, zero width spaces, Myanmar digits and Latin case and diacritics; they are for matching, never corrections. Key queries with the same options as documents.',
+  },
+  {
     path: '/batch/syllabify',
     title: 'Batch syllabification',
     body: {

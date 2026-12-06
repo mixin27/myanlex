@@ -1,5 +1,8 @@
 ## Unreleased
 
+- Add `searchKey()` and `batchSearchKeys()` for Burmese search keys
+  (`POST /v1/search-keys`, `/v1/batch/search-keys`), with `SearchKeyResult` and
+  `SearchKeyTerm`.
 - Add `formatNumber()`, `parseNumber()`, `formatDate()` and `parseDate()` for
   Burmese numbers and Gregorian dates (`POST /v1/numbers/*`, `/v1/dates/*`),
   with `NumberFormatResult`, `NumberParseResult`, `DateFormatResult` and

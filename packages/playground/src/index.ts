@@ -27,6 +27,8 @@ const numberStyle = z.enum(['digits', 'words']);
 export type NumberStyle = z.infer<typeof numberStyle>;
 const dateStyle = z.enum(['full', 'long', 'medium', 'short']);
 export type DateStyle = z.infer<typeof dateStyle>;
+const searchKeyUnit = z.enum(['syllable', 'word']);
+export type SearchKeyUnit = z.infer<typeof searchKeyUnit>;
 export const executionSchema = z.discriminatedUnion('operation', [
   z.object({ operation: z.literal('detect'), payload: text }).strict(),
   z.object({ operation: z.literal('normalize'), payload: text }).strict(),
@@ -74,6 +76,17 @@ export const executionSchema = z.discriminatedUnion('operation', [
     })
     .strict(),
   z.object({ operation: z.literal('parse_date'), payload: text }).strict(),
+  z
+    .object({
+      operation: z.literal('search_key'),
+      payload: text.extend({
+        from: encoding,
+        unit: searchKeyUnit,
+        romanize: z.boolean(),
+        validateSource: z.boolean().optional(),
+      }),
+    })
+    .strict(),
   z
     .object({
       operation: z.literal('batch_syllabify'),
@@ -166,6 +179,12 @@ export const operations: Record<
     method: 'parseDate',
     note: 'Reads one date in the full, long or medium style; the short style and anything else is null.',
   },
+  search_key: {
+    label: 'Search keys',
+    path: 'search-keys',
+    method: 'createSearchKey',
+    note: 'Folded keys for indexing and matching, never a correction. Key documents and queries with the same options. The word unit downloads word data in local mode.',
+  },
   batch_syllabify: {
     label: 'Batch syllabification',
     path: 'batch/syllabify',
@@ -192,6 +211,7 @@ export type OperationResults = {
   parse_number: ReturnType<MyanLexApplication['parseNumber']>;
   format_date: ReturnType<MyanLexApplication['formatDate']>;
   parse_date: ReturnType<MyanLexApplication['parseDate']>;
+  search_key: ReturnType<MyanLexApplication['createSearchKey']>;
   batch_syllabify: ReturnType<MyanLexApplication['batchSyllabify']>;
   batch_transliterate: ReturnType<MyanLexApplication['batchTransliterate']>;
 };
@@ -232,6 +252,16 @@ export function dispatch(
       return application.formatDate(request.payload);
     case 'parse_date':
       return application.parseDate(request.payload);
+    case 'search_key':
+      return application.createSearchKey({
+        text: request.payload.text,
+        from: request.payload.from,
+        unit: request.payload.unit,
+        romanize: request.payload.romanize,
+        ...(request.payload.validateSource === undefined
+          ? {}
+          : { validateSource: request.payload.validateSource }),
+      });
     case 'batch_syllabify':
       return application.batchSyllabify(request.payload);
     case 'batch_transliterate':
@@ -337,6 +367,20 @@ export const resultSchemas = {
     output: z.string(),
   }),
   parse_date: z.strictObject({ ...base, value: z.string().nullable() }),
+  search_key: z.strictObject({
+    ...base,
+    text: z.string(),
+    from: encoding,
+    unit: searchKeyUnit,
+    key: z.string(),
+    romanized: z.string().nullable(),
+    terms: z.array(
+      segment.safeExtend({
+        key: z.string(),
+        romanized: z.string().nullable(),
+      }),
+    ),
+  }),
   batch_syllabify: batch(syllables),
   batch_transliterate: batch(transliteration),
 };

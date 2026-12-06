@@ -64,9 +64,12 @@ tests is not a measured linguistic accuracy score or release approval.
   [specification](docs/linguistic/burmese-numbers.md)
 - Gregorian dates in Burmese, written and read back;
   [specification](docs/linguistic/burmese-gregorian-dates.md)
+- Search keys for indexing and matching Burmese text, folding look-alike
+  spellings and mark order, with optional romanized keys;
+  [specification](docs/linguistic/search-keys.md)
 - Framework-independent application services with Unicode input limits
 - Ordered batches for every language operation, with per-item failures
-- OpenAPI 3.2.1 contract for twenty text-processing operations and health
+- OpenAPI 3.2.1 contract for twenty-two text-processing operations and health
 - NestJS/Fastify HTTP adapter with authentication, rate limiting, and request
   validation
 - Repeatable application and in-memory HTTP performance benchmarks

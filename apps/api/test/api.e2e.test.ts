@@ -153,6 +153,41 @@ describe('MyanLex HTTP API', () => {
       },
     },
     {
+      name: 'search keys',
+      url: '/v1/search-keys',
+      payload: { text: '၀န်ကြီး Café' },
+      expected: {
+        profile: 'burmese-search-keys-v1',
+        from: 'unicode',
+        unit: 'syllable',
+        key: 'ဝန် ကြီး cafe',
+        romanized: null,
+        terms: [
+          {
+            text: '၀န်',
+            start: 0,
+            end: 3,
+            kind: 'burmese_syllable',
+            key: 'ဝန်',
+          },
+          {
+            text: 'ကြီး',
+            start: 3,
+            end: 7,
+            kind: 'burmese_syllable',
+            key: 'ကြီး',
+          },
+          { text: 'Café', start: 8, end: 12, kind: 'latin_word', key: 'cafe' },
+        ],
+      },
+    },
+    {
+      name: 'romanized word search keys',
+      url: '/v1/search-keys',
+      payload: { text: 'ရန်ကုန်', unit: 'word', romanize: true },
+      expected: { unit: 'word', key: 'ရန်ကုန်', romanized: 'yangon' },
+    },
+    {
       name: 'number formatting',
       url: '/v1/numbers/format',
       payload: { value: '12345', style: 'words' },
@@ -216,6 +251,13 @@ describe('MyanLex HTTP API', () => {
     ['/v1/numbers/format', { value: '1', style: 'ordinal' }],
     ['/v1/dates/format', { date: '2026-02-30', style: 'long' }],
     ['/v1/dates/format', { date: '2026-12-04', style: 'iso' }],
+    ['/v1/search-keys', { text: 'က', unit: 'phrase' }],
+    ['/v1/search-keys', { text: 'က', from: 'auto' }],
+    ['/v1/search-keys', { text: 'က', romanize: 'yes' }],
+    [
+      '/v1/batch/search-keys',
+      { items: [{ id: 'a', text: 'က', unit: 'word' }] },
+    ],
   ])('refuses an invalid %s request', async (url, payload) => {
     const response = await application.inject({
       method: 'POST',
@@ -424,6 +466,39 @@ describe('MyanLex HTTP API', () => {
       });
     },
   );
+
+  it('batches search keys with one set of options for every item', async () => {
+    const options = { unit: 'word', romanize: true } as const;
+    const single = await application.inject({
+      method: 'POST',
+      url: '/v1/search-keys',
+      headers: { authorization: `Bearer ${API_KEY}` },
+      payload: { text: 'ရန်ကုန်မြို့', ...options },
+    });
+    const response = await application.inject({
+      method: 'POST',
+      url: '/v1/batch/search-keys',
+      headers: { authorization: `Bearer ${API_KEY}` },
+      payload: {
+        items: [
+          { id: 'one', text: 'ရန်ကုန်မြို့' },
+          { id: 'bad', text: '\ud800' },
+        ],
+        ...options,
+      },
+    });
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({
+      results: [
+        { id: 'one', success: true, result: single.json() },
+        {
+          id: 'bad',
+          success: false,
+          error: { code: 'invalid_unicode', message: expect.any(String) },
+        },
+      ],
+    });
+  });
 
   it('rejects a conversion batch item without a direction', async () => {
     const response = await application.inject({

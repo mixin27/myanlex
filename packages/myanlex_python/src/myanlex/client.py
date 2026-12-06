@@ -22,6 +22,7 @@ from .models import (
     NumberFormatResult,
     NumberParseResult,
     OrthographyResult,
+    SearchKeyResult,
     SyllabificationResult,
     TokenizationResult,
     TransliterationResult,
@@ -29,6 +30,17 @@ from .models import (
 )
 
 T = TypeVar("T", bound=Model)
+
+
+def _search_key_options(
+    from_encoding: str, unit: str, romanize: bool, validate_source: bool | None
+) -> dict[str, object]:
+    return {
+        "from": from_encoding,
+        "unit": unit,
+        "romanize": romanize,
+        **({} if validate_source is None else {"validateSource": validate_source}),
+    }
 
 
 class MyanLex:
@@ -154,6 +166,26 @@ class MyanLex:
         (POST /v1/dates/parse)."""
         return self._request("dates/parse", {"text": text}, DateParseResult)
 
+    def search_key(
+        self,
+        *,
+        text: str,
+        from_encoding: str = "unicode",
+        unit: str = "syllable",
+        romanize: bool = False,
+        validate_source: bool | None = None,
+    ) -> SearchKeyResult:
+        """Search keys and terms for indexing and matching; key documents and
+        queries with the same options (POST /v1/search-keys)."""
+        return self._request(
+            "search-keys",
+            {
+                "text": text,
+                **_search_key_options(from_encoding, unit, romanize, validate_source),
+            },
+            SearchKeyResult,
+        )
+
     def batch_syllabify(
         self, *, items: Sequence[BatchItem]
     ) -> BatchResult[SyllabificationResult]:
@@ -216,6 +248,26 @@ class MyanLex:
             "batch/segment",
             {"items": [item.model_dump() for item in items]},
             BatchResult[WordSegmentationResult],
+        )
+
+    def batch_search_keys(
+        self,
+        *,
+        items: Sequence[BatchItem],
+        from_encoding: str = "unicode",
+        unit: str = "syllable",
+        romanize: bool = False,
+        validate_source: bool | None = None,
+    ) -> BatchResult[SearchKeyResult]:
+        """Search keys for many texts with one set of options
+        (POST /v1/batch/search-keys)."""
+        return self._request(
+            "batch/search-keys",
+            {
+                "items": [item.model_dump() for item in items],
+                **_search_key_options(from_encoding, unit, romanize, validate_source),
+            },
+            BatchResult[SearchKeyResult],
         )
 
     def batch_convert(
@@ -362,6 +414,26 @@ class AsyncMyanLex:
         (POST /v1/dates/parse)."""
         return await self._request("dates/parse", {"text": text}, DateParseResult)
 
+    async def search_key(
+        self,
+        *,
+        text: str,
+        from_encoding: str = "unicode",
+        unit: str = "syllable",
+        romanize: bool = False,
+        validate_source: bool | None = None,
+    ) -> SearchKeyResult:
+        """Search keys and terms for indexing and matching; key documents and
+        queries with the same options (POST /v1/search-keys)."""
+        return await self._request(
+            "search-keys",
+            {
+                "text": text,
+                **_search_key_options(from_encoding, unit, romanize, validate_source),
+            },
+            SearchKeyResult,
+        )
+
     async def batch_syllabify(
         self, *, items: Sequence[BatchItem]
     ) -> BatchResult[SyllabificationResult]:
@@ -424,6 +496,26 @@ class AsyncMyanLex:
             "batch/segment",
             {"items": [item.model_dump() for item in items]},
             BatchResult[WordSegmentationResult],
+        )
+
+    async def batch_search_keys(
+        self,
+        *,
+        items: Sequence[BatchItem],
+        from_encoding: str = "unicode",
+        unit: str = "syllable",
+        romanize: bool = False,
+        validate_source: bool | None = None,
+    ) -> BatchResult[SearchKeyResult]:
+        """Search keys for many texts with one set of options
+        (POST /v1/batch/search-keys)."""
+        return await self._request(
+            "batch/search-keys",
+            {
+                "items": [item.model_dump() for item in items],
+                **_search_key_options(from_encoding, unit, romanize, validate_source),
+            },
+            BatchResult[SearchKeyResult],
         )
 
     async def batch_convert(

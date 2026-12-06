@@ -158,6 +158,34 @@ final class WordSegmentationResult {
       words = objects(json, 'words', WordSegment.fromJson);
 }
 
+/// One search key term: its original characters and span, kind and keys.
+final class SearchKeyTerm extends TextSegment {
+  final String key;
+
+  /// The romanized key; null when not requested or not available.
+  final String? romanized;
+  SearchKeyTerm.fromJson(super.json)
+    : key = json['key'] as String,
+      romanized = json['romanized'] as String?,
+      super.fromJson();
+}
+
+/// Search keys (profile `burmese-search-keys-v1`); spans point into [text].
+final class SearchKeyResult {
+  final String input, profile, text, from, unit, key;
+  final String? romanized;
+  final List<SearchKeyTerm> terms;
+  SearchKeyResult.fromJson(Json json)
+    : input = json['input'] as String,
+      profile = json['profile'] as String,
+      text = json['text'] as String,
+      from = json['from'] as String,
+      unit = json['unit'] as String,
+      key = json['key'] as String,
+      romanized = json['romanized'] as String?,
+      terms = objects(json, 'terms', SearchKeyTerm.fromJson);
+}
+
 /// A number written in Burmese (profile `burmese-numbers-v1`).
 final class NumberFormatResult {
   final String value, style, profile, output;
