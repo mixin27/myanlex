@@ -100,7 +100,7 @@ jobs:
           registry-url: https://registry.npmjs.org
       - name: Use an npm CLI with trusted publishing
         run: |
-          npm install --global npm@11
+          npm install --global 'npm@^11.21.0'
           npm --version
       - uses: actions/download-artifact@v4
         with:
