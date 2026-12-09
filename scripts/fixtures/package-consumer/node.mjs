@@ -6,7 +6,7 @@ import http from 'node:http';
 import https from 'node:https';
 import net from 'node:net';
 import process from 'node:process';
-import { localSuite } from './local-suite.mjs';
+import { localSuite, wordSuite } from './local-suite.mjs';
 
 let networkCalls = 0;
 const denied = () => {
@@ -34,10 +34,20 @@ const application = await import('@myanlex/application');
 const core = await import('@myanlex/core');
 const { MyanLex, MyanLexRequestError } = await import('@myanlex/sdk');
 const results = localSuite(application, core);
-assert.deepEqual(
-  results,
-  JSON.parse(readFileSync(new URL('./expected.json', import.meta.url), 'utf8')),
+const expected = JSON.parse(
+  readFileSync(new URL('./expected.json', import.meta.url), 'utf8'),
 );
+assert.deepEqual(results, expected.local);
+assert.throws(
+  () => application.createMyanLexApplication().segmentWords({ text: 'က' }),
+  /wordSegmenter/u,
+  'Word segmentation must need the separate word entry',
+);
+const words = await import('@myanlex/application/words');
+const coreWords = await import('@myanlex/core/words');
+assert.equal(words.segmentBurmeseWords, coreWords.segmentBurmeseWords);
+const wordResults = wordSuite(application, words);
+assert.deepEqual(wordResults, expected.words);
 assert.equal(networkCalls, 0, 'Local engine attempted network access');
 assert.equal(results.results[9].error, 'encoding_uncertain');
 assert.equal(results.results[10].error, 'invalid_unicode');
@@ -53,6 +63,29 @@ assert.deepEqual(
   results.results[18].result.results.map((item) => item.success),
   [true, false],
 );
+// Answers from the corpora, not from the code under test.
+const value = (index) => results.results[index].result;
+assert.equal(value(19).output, 'တစ်'); // numbers format-words-1
+assert.equal(value(20).value, '7'); // numbers parse-digits-grouped-7
+assert.equal(value(21).output, '၂၀၂၆ ဒီဇင်ဘာ ၄၊ သောကြာ'); // dates format-full-2026-12-04
+assert.equal(value(22).value, '2026-12-04'); // dates parse-full-2026-12-04
+assert.equal(value(23).output, 'yan-gôn'); // bgn-pcgn-1970 word-yangon
+assert.equal(value(24).key, 'ဝန်'); // search keys zero-before-final-is-wa
+assert.deepEqual(
+  value(25).results.map((item) => item.success),
+  [true, false],
+);
+const wordTexts = (result) => result.words.map(({ text }) => text);
+// Word segmentation country-name and place-names.
+assert.deepEqual(wordTexts(wordResults.results[0].result), [
+  'မြန်မာ',
+  'နိုင်ငံ',
+]);
+const wordBatch = wordResults.results[1].result.results;
+assert.deepEqual(wordTexts(wordBatch[0].result), ['ရန်ကုန်', 'မြို့']);
+assert.equal(wordBatch[1].success, false);
+// Search keys romanized-word.
+assert.equal(wordResults.results[2].result.romanized, 'myanma');
 await assert.rejects(
   new MyanLex({
     apiKey: 'fixture-only',
@@ -66,5 +99,5 @@ assert.equal(
   'HTTP SDK must fail explicitly without local fallback or retry',
 );
 process.stdout.write(
-  'Installed ESM/types, all local and batch operations, limits and explicit SDK failure passed.\n',
+  'Installed ESM/types, every local and batch operation, the word entry, limits and explicit SDK failure passed.\n',
 );

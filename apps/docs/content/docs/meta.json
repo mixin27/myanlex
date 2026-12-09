@@ -2,6 +2,7 @@
   "title": "Documentation",
   "pages": [
     "index",
+    "local-engine",
     "quick-start",
     "playground",
     "beta-limitations",

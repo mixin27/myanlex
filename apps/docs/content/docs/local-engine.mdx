@@ -1,0 +1,116 @@
+---
+title: Run the engine locally
+description:
+  Install the MyanLex engine from npm and process text with no server, account
+  or API key.
+---
+
+The MyanLex engine is a JavaScript library. It runs in Node.js, in browsers (in
+a worker) and in bundled apps, with no server, account, API key, network request
+or quota. Every result is the same as the HTTP API's for the same version,
+because the API runs this engine.
+
+<Callout type="warn" title="Beta">
+  The packages are developer-preview betas. Independent linguistic review is
+  still outstanding; see [beta limitations](/docs/beta-limitations).
+</Callout>
+
+## Install
+
+```sh
+npm install @myanlex/application@beta
+```
+
+`@myanlex/application` brings `@myanlex/core` and `@myanlex/types` with it. The
+packages are ESM only and include TypeScript declarations.
+
+## Process text in Node.js
+
+```ts title="example.mjs"
+import { createMyanLexApplication } from '@myanlex/application';
+
+const myanlex = createMyanLexApplication();
+
+myanlex.convertText({
+  text: 'ျမန္မာ',
+  from: 'zawgyi',
+  to: 'unicode',
+  validateSource: true,
+}).output; // 'မြန်မာ'
+myanlex.formatNumber({ value: '1', style: 'words' }).output; // 'တစ်'
+myanlex.createSearchKey({ text: '၀န်' }).key; // 'ဝန်'
+```
+
+Every [language operation](/docs/language) is a method, with the same request
+and result shapes as the HTTP API, and each has a batch method (see
+[batch operations](/docs/batch)).
+
+## Words: a separate entry
+
+Word segmentation, and search keys with `unit: 'word'`, need the myWord word
+data: about 7 MB of JavaScript, about 1 MB compressed. It lives in a separate
+entry, so an app that never uses words never loads it:
+
+```ts
+import { createMyanLexApplication } from '@myanlex/application';
+import { segmentBurmeseWords } from '@myanlex/application/words';
+
+const words = createMyanLexApplication({ wordSegmenter: segmentBurmeseWords });
+
+words.segmentWords({ text: 'မြန်မာနိုင်ငံ' }).words; // မြန်မာ | နိုင်ငံ
+words.createSearchKey({ text: 'မြန်မာ', unit: 'word', romanize: true })
+  .romanized; // 'myanma'
+```
+
+Without `wordSegmenter`, `segmentWords` throws, rather than loading the data
+silently.
+
+## In the browser
+
+Run the engine in a Web Worker so long texts never block the page, and import
+the word entry with a dynamic `import()` so bundlers put the word data in its
+own chunk, fetched only when first needed:
+
+```ts title="engine.worker.ts"
+import { createMyanLexApplication } from '@myanlex/application';
+
+const app = createMyanLexApplication();
+let words: Promise<typeof app> | undefined;
+
+// Loads the word data the first time a request needs it.
+const wordApp = () =>
+  (words ??= import('@myanlex/application/words').then(
+    ({ segmentBurmeseWords }) =>
+      createMyanLexApplication({ wordSegmenter: segmentBurmeseWords }),
+  ));
+
+self.onmessage = async ({ data: { text } }: MessageEvent<{ text: string }>) => {
+  const engine = await wordApp();
+  self.postMessage(engine.segmentWords({ text }));
+};
+```
+
+**Vite:** set `worker: { format: 'es' }` in `vite.config`. Vite's default worker
+format can't split code, so it puts the word data inside the worker itself
+(about 4.4 MB) instead of a separate chunk. With `'es'`, the worker is about 90
+KB and the word chunk (about 4.3 MB, 1.1 MB gzipped) loads only when first
+needed.
+
+Once loaded, the worker needs no network. Making the page itself load offline (a
+service worker or app cache) is up to your app.
+
+## Limits and offsets
+
+- One text holds up to 100,000 Unicode code points; a batch holds up to 1,000
+  items and 1,000,000 UTF-8 bytes. Pass different limits to
+  `createMyanLexApplication` if you need to.
+- Input errors throw `ApplicationInputError` with a `code` such as
+  `text_too_long` or `invalid_unicode`. In a batch, a bad item fails alone.
+- `start` and `end` are [code-point offsets](/docs/language/offsets), not
+  JavaScript string indexes.
+
+## When to use the HTTP API instead
+
+Use the [HTTP API](/docs/quick-start) when your app isn't JavaScript (the Python
+and Dart SDKs call the API), when you want the engine on a server you already
+run, or when you can't bundle the word data.

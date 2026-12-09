@@ -1,13 +1,18 @@
 # @myanlex/core
 
-Unpublished developer preview. Framework-independent Myanmar text processing for
-JavaScript runtimes. Models and rule tables are bundled: runtime processing
-needs no API, account, database, remote model download, or API quota.
+Developer preview on npm under the `beta` tag; independent linguistic review is
+still outstanding. Framework-independent Myanmar text processing for JavaScript
+runtimes. Models and rule tables are bundled: runtime processing needs no API,
+account, database, remote model download, or API quota.
 
 For most integrations use `@myanlex/application`, which adds validated input
 limits, guarded conversion and batch operations. This lower-level package
 exposes algorithms and types; callers are responsible for appropriate input
 policy.
+
+```sh
+npm install @myanlex/core@beta
+```
 
 ```ts
 import { normalizeUnicode, segmentBurmeseSyllables } from '@myanlex/core';
@@ -17,10 +22,20 @@ const segments = segmentBurmeseSyllables(normalized.output);
 ```
 
 Exports include detection, explicit encoding conversion, NFC normalization,
-written-syllable segmentation, structural orthography validation, mechanical
-ALA-LC transliteration, and syllable/script tokenization. These are not spelling
-repair, dictionary word segmentation, pronunciation, or automatic mixed-encoding
-repair.
+written-syllable segmentation, structural orthography validation, ALA-LC
+transliteration and BGN/PCGN romanization, syllable/script tokenization, Burmese
+numbers and Gregorian dates, and search keys. These are not spelling repair,
+pronunciation, or automatic mixed-encoding repair.
+
+Statistical word segmentation lives in a separate entry, `@myanlex/core/words`,
+because it carries the myWord word data (about 7 MB unminified, about 1 MB
+compressed). The main entry never loads it:
+
+```ts
+import { segmentBurmeseWords } from '@myanlex/core/words';
+
+segmentBurmeseWords('မြန်မာနိုင်ငံ').words; // မြန်မာ | နိုင်ငံ
+```
 
 ESM only; declarations are included. Use a worker for substantial browser
 processing. An application must deliver/cache its own assets to support offline

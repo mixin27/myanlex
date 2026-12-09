@@ -1,8 +1,13 @@
 # @myanlex/application
 
-Unpublished developer preview. The recommended local-processing entry point for
-MyanLex: framework-independent services calling `@myanlex/core`, with input
-validation, limits, optional guarded conversion and per-item batch failures.
+Developer preview on npm under the `beta` tag; independent linguistic review is
+still outstanding. The recommended local-processing entry point for MyanLex:
+framework-independent services calling `@myanlex/core`, with input validation,
+limits, optional guarded conversion and per-item batch failures.
+
+```sh
+npm install @myanlex/application@beta
+```
 
 ```ts
 import { createMyanLexApplication } from '@myanlex/application';
@@ -12,16 +17,30 @@ const normalized = myanlex.normalizeText({ text: 'ဦ' });
 const syllables = myanlex.syllabifyText({ text: normalized.output });
 ```
 
-All nine current language operations execute locally. No API key, server,
-account, network request, database or quota reservation is involved. Use a
-browser worker for substantial input; this package does not supply worker
-lifecycle management, storage, telemetry, automatic API fallback, or a service
-worker/PWA.
+Every language operation executes locally. No API key, server, account, network
+request, database or quota reservation is involved. Use a browser worker for
+substantial input; this package does not supply worker lifecycle management,
+storage, telemetry, automatic API fallback, or a service worker/PWA.
 
 Methods: `detectText`, `normalizeText`, `convertText`, `syllabifyText`,
 `validateOrthography`, `transliterateText`, `tokenizeText`, `formatNumber`,
-`parseNumber`, `formatDate`, `parseDate`, `createSearchKey`, `batchSyllabify`,
-`batchSearchKeys`, and `batchTransliterate`. Pass an explicit transliteration
+`parseNumber`, `formatDate`, `parseDate`, `createSearchKey`, `segmentWords`, and
+a batch method for each text operation (`batchDetect`, `batchNormalize`,
+`batchConvert`, `batchSyllabify`, `batchValidateOrthography`,
+`batchTransliterate`, `batchTokenize`, `batchSegmentWords`, `batchSearchKeys`).
+
+Word segmentation, and search keys with `unit: 'word'`, need the word data from
+the separate `@myanlex/application/words` entry, so applications that don't use
+words never load it:
+
+````ts
+import { createMyanLexApplication } from '@myanlex/application';
+import { segmentBurmeseWords } from '@myanlex/application/words';
+
+const words = createMyanLexApplication({ wordSegmenter: segmentBurmeseWords });
+words.createSearchKey({ text: 'ရန်ကုန်', unit: 'word', romanize: true });
+// key 'ရန်ကုန်', romanized 'yangon'
+``` Pass an explicit transliteration
 scheme (`ala-lc-2011` or `bgn-pcgn-1970`). Use `validateSource: true` with
 explicit conversion directions for untrusted text; omission preserves the
 existing unchecked behavior for compatibility. Mixed and uncertain inputs can be
@@ -38,3 +57,4 @@ engine is supplied. See
 Runtime Unicode differences require conformance testing; independent linguistic
 review remains outstanding. Project code is MIT licensed; preserve the core
 dependency's third-party notices and license texts when bundling.
+````

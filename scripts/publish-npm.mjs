@@ -1,0 +1,136 @@
+// Publishes a verified package set to npm: the exact tarballs that
+// `pnpm packages:verify` packed and tested, never a fresh build.
+//
+//   node scripts/publish-npm.mjs <artifacts-dir> --version 0.1.0-beta.1 [--dry-run]
+//
+// Run by .github/workflows/publish-npm.yml with npm trusted publishing (OIDC);
+// see docs/publishing.md. Versions already on npm are skipped, so a partly
+// failed release resumes with the same artifacts.
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import process from 'node:process';
+import { fileURLToPath } from 'node:url';
+
+import { publicPackages, readJson, sha256 } from './package-release.mjs';
+
+/** Dependencies first: types, core, application, then the HTTP SDK. */
+export const publishOrder = publicPackages.map((name) => `@myanlex/${name}`);
+
+/** A version with a prerelease part goes to `beta`, never to `latest`. */
+export function distTagFor(version) {
+  const prerelease =
+    /^\d+\.\d+\.\d+-([0-9A-Za-z-]+)(?:\.[0-9A-Za-z-]+)*$/u.exec(version);
+  if (!prerelease) return 'latest';
+  assert.equal(
+    prerelease[1],
+    'beta',
+    `Only beta prereleases are published: ${version}`,
+  );
+  return 'beta';
+}
+
+/**
+ * Checks the verified package set and returns what to publish, in order.
+ * `published(name, version)` says whether npm already has that version.
+ */
+export function planPublication({
+  manifest,
+  verification,
+  version,
+  published,
+}) {
+  assert.equal(manifest.format, 'myanlex-package-set-v1');
+  assert.equal(manifest.dirty, false, 'Artifacts come from a dirty checkout');
+  assert.equal(
+    verification?.format,
+    'myanlex-package-verification-v1',
+    'The package set has not passed packages:verify',
+  );
+  assert.equal(verification.sourceCommit, manifest.sourceCommit);
+  assert.deepEqual(
+    manifest.packages.map(({ name }) => name).sort(),
+    [...publishOrder].sort(),
+    'The package set must hold exactly the four public packages',
+  );
+  const verified = new Map(
+    verification.packages.map(({ name, sha256 }) => [name, sha256]),
+  );
+  const tag = distTagFor(version);
+  return publishOrder.map((name) => {
+    const pkg = manifest.packages.find((entry) => entry.name === name);
+    assert.equal(pkg.version, version, `${name} is ${pkg.version}`);
+    assert.equal(
+      verified.get(name),
+      pkg.sha256,
+      `${name} differs from the verified archive`,
+    );
+    return {
+      name,
+      version,
+      filename: pkg.filename,
+      sha256: pkg.sha256,
+      tag,
+      skip: published(name, version),
+    };
+  });
+}
+
+function onNpm(name, version) {
+  try {
+    const found = execFileSync(
+      'npm',
+      ['view', `${name}@${version}`, 'version', '--json'],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+    ).trim();
+    return found !== '' && JSON.parse(found) === version;
+  } catch (error) {
+    if (
+      /E404|is not in this registry|No match found/u.test(String(error.stderr))
+    )
+      return false;
+    throw error;
+  }
+}
+
+function main(argv) {
+  const artifacts = resolve(argv[0] ?? '');
+  const versionIndex = argv.indexOf('--version');
+  const version = versionIndex === -1 ? undefined : argv[versionIndex + 1];
+  const dryRun = argv.includes('--dry-run');
+  assert.ok(argv[0] && version, 'Usage: <artifacts-dir> --version <version>');
+  const verificationPath = join(artifacts, 'verification.json');
+  assert.ok(existsSync(verificationPath), 'Missing verification.json');
+  const plan = planPublication({
+    manifest: readJson(join(artifacts, 'manifest.json')),
+    verification: readJson(verificationPath),
+    version,
+    published: onNpm,
+  });
+  for (const step of plan) {
+    const archive = join(artifacts, step.filename);
+    assert.equal(sha256(readFileSync(archive)), step.sha256);
+    if (step.skip) {
+      process.stdout.write(`${step.name}@${version} is on npm; skipped.\n`);
+      continue;
+    }
+    const args = ['publish', archive, '--access', 'public', '--tag', step.tag];
+    if (dryRun) args.push('--dry-run');
+    process.stdout.write(`npm ${args.join(' ')}\n`);
+    execFileSync('npm', args, { stdio: 'inherit' });
+    if (!dryRun)
+      assert.ok(onNpm(step.name, version), `${step.name} did not appear`);
+  }
+  process.stdout.write(
+    dryRun
+      ? `Dry run of ${version} finished; nothing was published.\n`
+      : `Published ${version} with dist-tag ${plan[0].tag}.\n`,
+  );
+}
+
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+)
+  main(process.argv.slice(2));

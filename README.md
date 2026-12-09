@@ -223,24 +223,32 @@ feature.
 
 ## Local packages and publishing
 
+The engine runs without a server. Install it from npm (beta):
+
+```sh
+pnpm add @myanlex/application@beta
+```
+
 `@myanlex/application` and `@myanlex/core` process text locally without an API,
-account or network once installed/bundled. HTTP SDKs are separate clients, not
-offline engines. Browser consumers should run the local engine in a worker;
-offline page loading is the consuming application's responsibility.
+account or network once installed/bundled. Word segmentation and word-unit
+search keys come from the separate `/words` entry, which carries the word data.
+HTTP SDKs are separate clients, not offline engines. Browser consumers should
+run the local engine in a worker; offline page loading is the consuming
+application's responsibility.
 
 Run `pnpm packages:verify` to build archives and test an isolated consumer with
 network-disabled browser processing. See
 [package distribution and publishing](docs/publishing.md) for setup,
 compatibility evidence, Changesets, and the separate npm/pub.dev/PyPI release
-procedures. Nothing is published by these preparation commands.
+procedures. These preparation commands never publish anything.
 
 ## TypeScript SDK
 
 The workspace includes [`@myanlex/sdk`](packages/sdk/README.md), a thin
 native-fetch client for language and batch operations, with typed errors,
-timeouts, and caller cancellation. Keep API keys on your server. The package is
-not yet published; run `pnpm sdk:smoke` to verify it against a local ephemeral
-Nest API.
+timeouts, and caller cancellation. Keep API keys on your server. It is on npm as
+a beta (`@myanlex/sdk@beta`); run `pnpm sdk:smoke` to verify it against a local
+ephemeral Nest API.
 
 ## Dart SDK
 

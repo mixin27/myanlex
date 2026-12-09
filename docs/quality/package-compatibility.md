@@ -1,5 +1,21 @@
 # Package compatibility verification
 
+## `0.1.0-beta.1` candidate — 2026-12-09
+
+Environment: macOS arm64, Node 24.21.0, pnpm 10.18.3. Uncommitted release
+changes on top of `9eef683` (`dirty: true`); the clean candidate is verified
+again by the publish workflow on `main`.
+
+| Check                          | Result                                                                                                                                                                        |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Versions                       | Changesets (prerelease `beta`): types, core, application and sdk at `0.1.0-beta.1`                                                                                            |
+| Packed artifacts               | Four tarballs; core 1.16 MB with the word data, `THIRD_PARTY_NOTICES.md` and the Apache-2.0, Unicode-3.0 and MIT (myWord) licenses                                            |
+| Isolated consumer, Node        | Every local and batch operation matched the workspace build; the `/words` entries of core and application; corpus answers for numbers, dates, BGN/PCGN, search keys and words |
+| Main entry without word data   | `segmentWords` refuses without `wordSegmenter`; the main worker bundle (135 KB) carries no word data; the word data is one separate chunk (6.9 MB unminified)                 |
+| Chromium, WebKit               | Loaded worker passed with networking disabled, including the word entry                                                                                                       |
+| Firefox                        | Launch failed locally before any test (`Could not find profile folder`, as on 2026-09-30); covered by the Linux CI matrix                                                     |
+| Vite 8 consumer (outside repo) | With `worker.format: 'es'`: 88 KB worker, 4.3 MB words chunk (1.1 MB gzipped), correct results, no requests beyond the app's own files                                        |
+
 ## Local preparation run — 2026-09-30
 
 Environment: macOS arm64, Node 24.21.0, pnpm 10.18.3, Playwright 1.63.0. This

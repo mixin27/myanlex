@@ -1,5 +1,51 @@
 # @myanlex/application
 
+## 0.1.0-beta.1
+
+### Minor Changes
+
+- fc54fef: Add batch versions of every language operation. The application gains
+  `batchDetect`, `batchNormalize`, `batchConvert` (each item carries its own
+  `from`, `to` and `validateSource`), `batchValidateOrthography`,
+  `batchTokenize` and `batchSegmentWords`; the HTTP SDK gains the matching
+  `batchDetect`, `batchNormalize`, `batchConvert`, `batchValidateOrthography`,
+  `batchTokenize` and `batchSegment` for the new `/v1/batch/*` routes. Each item
+  succeeds or fails on its own, under the existing batch limits.
+- 9b20c27: Add the `bgn-pcgn-1970` transliteration scheme (profile
+  `bgn-pcgn-1970-mapping-v1`): BGN/PCGN 1970 romanization of Burmese, treating
+  each run of Burmese syllables as one word. `MyanmarTransliterationScheme` and
+  the result's `profile` widen to include it, and core exports
+  `MYANMAR_TRANSLITERATION_PROFILES`. ALA-LC output is unchanged.
+- 80fd1e4: Add Burmese numbers and Gregorian dates from the CLDR `my` data. Core
+  exports `formatBurmeseNumber`, `parseBurmeseNumber` and `isBurmeseNumberValue`
+  (profile `burmese-numbers-v1`), and `formatBurmeseDate`, `parseBurmeseDate`
+  and `isIsoCalendarDate` (profile `burmese-gregorian-dates-v1`). The
+  application gains `formatNumber`, `parseNumber`, `formatDate` and `parseDate`,
+  and the SDK methods of the same names call the new `/v1/numbers/*` and
+  `/v1/dates/*` routes. Parsing returns `value: null` for text that is not a
+  number or date.
+- 26fac5c: Add Burmese search keys (profile `burmese-search-keys-v1`). Core
+  exports `createSearchKey` and `BURMESE_SEARCH_KEYS_PROFILE`; the word unit
+  takes an injected `segmentWords` so the main entry never loads word data. The
+  application gains `createSearchKey` and `batchSearchKeys`, and the SDK
+  `searchKey` and `batchSearchKeys` call the new `/v1/search-keys` and
+  `/v1/batch/search-keys` routes. Keys are for matching, never corrections.
+- b3e8a81: Add Burmese word segmentation (`burmese-words-myword-v1`):
+  `segmentBurmeseWords` in the new `@myanlex/core/words` entry point (built from
+  the MIT-licensed myWord word dictionaries, kept out of the main entry),
+  `segmentWords` with a `wordSegmenter` option in the application service and
+  its `@myanlex/application/words` entry, and `segment()` in the HTTP SDK for
+  `POST /v1/segment`.
+
+### Patch Changes
+
+- Updated dependencies [9b20c27]
+- Updated dependencies [80fd1e4]
+- Updated dependencies [26fac5c]
+- Updated dependencies [b3e8a81]
+  - @myanlex/types@0.1.0-beta.1
+  - @myanlex/core@0.1.0-beta.1
+
 ## 0.1.0-beta.0
 
 ### Minor Changes
