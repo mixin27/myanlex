@@ -10,6 +10,11 @@
 MyanLex is an open-source, developer-focused toolkit for processing
 Myanmar-language text.
 
+Run it locally with npm (`@myanlex/application`, no server or key), or call the
+hosted HTTP API from any language. The engine comes first; the API runs the same
+engine and serves the coming MyanLex platform
+([ADR-0030](docs/decisions/0030-local-engine-first.md)).
+
 The project is being built from the language engine outward: a deterministic,
 framework-independent core first, followed by stable APIs and SDKs. Linguistic
 correctness and a reviewed regression corpus take priority over implementation
