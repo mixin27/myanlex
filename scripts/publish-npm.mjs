@@ -14,6 +14,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 import { publicPackages, readJson, sha256 } from './package-release.mjs';
+import { setTimeout as sleep } from 'node:timers/promises';
 
 /** Dependencies first: types, core, application, then the HTTP SDK. */
 export const publishOrder = publicPackages.map((name) => `@myanlex/${name}`);
@@ -81,7 +82,7 @@ function onNpm(name, version) {
   try {
     const found = execFileSync(
       'npm',
-      ['view', `${name}@${version}`, 'version', '--json'],
+      ['view', `${name}@${version}`, 'version', '--json', '--prefer-online'],
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
     ).trim();
     return found !== '' && JSON.parse(found) === version;
@@ -94,7 +95,32 @@ function onNpm(name, version) {
   }
 }
 
-function main(argv) {
+/**
+ * npm accepts an upload before the version is visible ("may take a few
+ * minutes to become available"), so wait for it before publishing the
+ * packages that depend on it.
+ */
+export async function waitForVersion(
+  name,
+  version,
+  { published = onNpm, attempts = 30, delayMs = 10_000, wait = sleep } = {},
+) {
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    if (published(name, version)) return;
+    if (attempt < attempts) await wait(delayMs);
+  }
+  throw new Error(
+    `${name}@${version} was accepted but is not visible on npm after ${
+      (attempts * delayMs) / 1000
+    } s. Re-run the workflow later: published versions are skipped.`,
+  );
+}
+
+/** npm refuses a version that exists, even one not visible yet. */
+export const alreadyPublished = (output) =>
+  /previously published versions|cannot publish over/iu.test(output);
+
+async function main(argv) {
   const artifacts = resolve(argv[0] ?? '');
   const versionIndex = argv.indexOf('--version');
   const version = versionIndex === -1 ? undefined : argv[versionIndex + 1];
@@ -118,9 +144,17 @@ function main(argv) {
     const args = ['publish', archive, '--access', 'public', '--tag', step.tag];
     if (dryRun) args.push('--dry-run');
     process.stdout.write(`npm ${args.join(' ')}\n`);
-    execFileSync('npm', args, { stdio: 'inherit' });
-    if (!dryRun)
-      assert.ok(onNpm(step.name, version), `${step.name} did not appear`);
+    try {
+      execFileSync('npm', args, { stdio: ['ignore', 'inherit', 'pipe'] });
+    } catch (error) {
+      const stderr = String(error.stderr ?? '');
+      process.stderr.write(stderr);
+      if (!alreadyPublished(stderr)) throw error;
+      process.stdout.write(
+        `${step.name}@${version} was already published; waiting for it.\n`,
+      );
+    }
+    if (!dryRun) await waitForVersion(step.name, version);
   }
   process.stdout.write(
     dryRun
@@ -133,4 +167,4 @@ if (
   process.argv[1] &&
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 )
-  main(process.argv.slice(2));
+  await main(process.argv.slice(2));

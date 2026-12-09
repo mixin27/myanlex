@@ -110,3 +110,30 @@ test('publication uses the verified archives in dependency order and resumes', a
   assert.equal(distTagFor('0.1.0'), 'latest');
   assert.throws(() => distTagFor('0.1.0-rc.1'));
 });
+
+test('publication waits for npm to show an accepted version', async () => {
+  const { waitForVersion, alreadyPublished } =
+    await import('./publish-npm.mjs');
+  let checks = 0;
+  const waits = [];
+  await waitForVersion('@myanlex/types', '0.1.0-beta.1', {
+    published: () => ++checks === 3,
+    wait: async (ms) => waits.push(ms),
+  });
+  assert.equal(checks, 3);
+  assert.deepEqual(waits, [10_000, 10_000]);
+  await assert.rejects(
+    waitForVersion('@myanlex/types', '0.1.0-beta.1', {
+      published: () => false,
+      attempts: 2,
+      wait: async () => {},
+    }),
+    /not visible on npm/u,
+  );
+  assert.ok(
+    alreadyPublished(
+      'npm error 403 You cannot publish over the previously published versions: 0.1.0-beta.1.',
+    ),
+  );
+  assert.ok(!alreadyPublished('npm error 404 Not Found'));
+});
