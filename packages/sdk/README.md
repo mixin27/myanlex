@@ -6,10 +6,9 @@ Thin, typed ESM client for the MyanLex HTTP language API. Uses native `fetch`;
 the only package dependency is `@myanlex/types`. It does not bundle the language
 engine, NestJS, Prisma, or authentication frameworks.
 
-This package is currently developed in this pnpm workspace; this milestone does
-not publish it to npm. Use a `workspace:*` dependency in another workspace
-package and build with `pnpm --filter @myanlex/sdk build` before importing its
-public entry. Use the repository's supported Node.js versions with native fetch.
+Install the beta with `npm install @myanlex/sdk@beta`. It needs a reachable
+MyanLex API; to process text without a server, use `@myanlex/application`
+instead. Use the repository's supported Node.js versions with native fetch.
 TypeScript consumers need Node fetch types (`@types/node`) or the DOM library in
 browser projects. Keep long-lived API keys on your server, never in browser
 bundles, mobile applications, or `NEXT_PUBLIC_*` environment variables.

@@ -21,7 +21,10 @@ import {
   sha256,
   writeJson,
 } from './package-release.mjs';
-import { localSuite } from './fixtures/package-consumer/local-suite.mjs';
+import {
+  localSuite,
+  wordSuite,
+} from './fixtures/package-consumer/local-suite.mjs';
 
 const browserName = process.env.MYANLEX_TEST_BROWSER ?? 'chromium';
 assert.ok(
@@ -73,7 +76,13 @@ const application = await import(
 const core = await import(
   pathToFileURL(join(root, 'packages/core/dist/index.js'))
 );
-const expected = localSuite(application, core);
+const words = await import(
+  pathToFileURL(join(root, 'packages/application/dist/words.js'))
+);
+const expected = {
+  local: localSuite(application, core),
+  words: wordSuite(application, words),
+};
 writeJson(join(consumer, 'expected.json'), expected);
 // Check both common consumer module-resolution modes without installing development tools there.
 for (const resolution of ['NodeNext', 'Bundler']) {
@@ -103,11 +112,16 @@ for (const resolution of ['NodeNext', 'Bundler']) {
 process.stdout.write(
   command(process.execPath, [join(consumer, 'node.mjs')], consumer) + '\n',
 );
+// Split like an application bundler: the word entry, loaded with a dynamic
+// import, must become its own chunk, and the main worker must not carry the
+// word data.
 const bundle = await build({
   absWorkingDir: consumer,
   entryPoints: ['worker.mjs'],
-  outfile: 'worker.bundle.js',
+  outdir: 'worker',
+  entryNames: 'worker.bundle',
   bundle: true,
+  splitting: true,
   platform: 'browser',
   format: 'esm',
   target: 'es2022',
@@ -120,11 +134,36 @@ for (const input of Object.keys(bundle.metafile.inputs)) {
     'Browser bundle resolved outside isolated consumer',
   );
 }
+const outputs = Object.entries(bundle.metafile.outputs);
+const carriesWordData = ([, output]) =>
+  Object.keys(output.inputs).some((input) =>
+    input.endsWith('segmentation/myword-v1-data.js'),
+  );
+const [, mainOutput] = outputs.find(([, output]) => output.entryPoint);
+assert.ok(
+  !carriesWordData([undefined, mainOutput]),
+  'The main worker bundle must not carry the word data',
+);
+assert.equal(
+  outputs.filter(carriesWordData).length,
+  1,
+  'The word data must be one separate chunk',
+);
+const bundleSizes = {
+  mainWorkerBytes: mainOutput.bytes,
+  wordChunkBytes: outputs.find(carriesWordData)[1].bytes,
+};
+process.stdout.write(
+  `Worker bundle: ${bundleSizes.mainWorkerBytes} bytes; word chunk: ${bundleSizes.wordChunkBytes} bytes.\n`,
+);
+const served = new Set(
+  outputs.map(([path]) => '/' + path.replaceAll('\\', '/')),
+);
 writeFileSync(
   join(consumer, 'index.html'),
   `<!doctype html><title>Package compatibility fixture</title><script>
 globalThis.workerReady = new Promise((resolve, reject) => {
-  const worker = new Worker('./worker.bundle.js', { type: 'module' });
+  const worker = new Worker('./worker/worker.bundle.js', { type: 'module' });
   const deadline = setTimeout(() => reject(new Error('Worker loading deadline exceeded')), 30000);
   worker.onerror = reject;
   worker.onmessage = (event) => { if (event.data.ready) { clearTimeout(deadline); resolve(worker); } };
@@ -135,8 +174,8 @@ const server = createServer((request, response) => {
   const file =
     request.url === '/'
       ? 'index.html'
-      : request.url === '/worker.bundle.js'
-        ? 'worker.bundle.js'
+      : served.has(request.url)
+        ? request.url.slice(1)
         : null;
   if (!file) {
     response.writeHead(404).end();
@@ -192,6 +231,7 @@ try {
     node: process.version,
     browser: browserName,
     browserVersion: browser.version(),
+    bundleSizes,
     packages: prepared.manifest.packages.map(({ name, sha256 }) => ({
       name,
       sha256,
@@ -201,7 +241,10 @@ try {
       'isolated-esm',
       'nodenext-types',
       'bundler-types',
-      'nine-operation-parity',
+      'every-operation-parity',
+      'word-entry-parity',
+      'corpus-answers',
+      'word-data-separate-chunk',
       'guarded-errors',
       'partial-batch-failures',
       'limits',
@@ -210,7 +253,7 @@ try {
     ],
   });
   process.stdout.write(
-    `${browserName}: offline installed-package worker parity passed.\nEvidence: ${prepared.artifacts}\nTemporary consumer retained for inspection: ${temporary}\n`,
+    `${browserName}: offline installed-package worker parity passed, including the word entry.\nEvidence: ${prepared.artifacts}\nTemporary consumer retained for inspection: ${temporary}\n`,
   );
 } finally {
   if (browser) await browser.close();

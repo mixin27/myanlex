@@ -1,9 +1,21 @@
 # Package distribution and publishing
 
-This milestone prepares and verifies packages. Nothing is published; 0.0.0 is a
-development preview, not a stable release. The HTTP SDKs need a reachable
-server; publishing them does not deploy an API. Independent linguistic review
-and the existing RC/security/operations release gates remain separate.
+The JavaScript engine and HTTP SDK are on npm as betas. The engine
+(`@myanlex/types`, `@myanlex/core`, `@myanlex/application`) runs without any
+server; the HTTP SDKs need a reachable API, and publishing them does not deploy
+one. Independent linguistic review and the existing security/operations release
+gates remain separate; a beta is not a stable or reviewed release.
+
+## Published versions
+
+| Version        | Packages                         | Date       | Contents                                                                                                                                 |
+| -------------- | -------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `0.1.0-beta.0` | types, core, application and sdk | 2026-09-30 | Detection, conversion, normalization, syllables, orthography, ALA-LC, tokenization and two batches                                       |
+| `0.1.0-beta.1` | types, core, application and sdk | pending    | Adds word segmentation (`/words` entries), BGN/PCGN, batch for every operation, numbers and dates, and search keys (engine phases E1–E6) |
+
+npm never accepts a version twice, so every release takes the next beta number.
+Both `latest` and `beta` point at the newest beta until a stable version is
+approved; only a stable version moves `latest` after that.
 
 ## One repository, several registry packages
 
@@ -32,9 +44,8 @@ After registry publication, a JavaScript consumer will install only what it
 needs, without cloning this repository:
 
 ```sh
-# Future registry installation; packages are not published yet.
-pnpm add @myanlex/application  # local processing; brings core/types transitively
-pnpm add @myanlex/sdk          # HTTP client; does not embed the local engine
+pnpm add @myanlex/application@beta  # local processing; brings core/types
+pnpm add @myanlex/sdk@beta          # HTTP client; does not embed the local engine
 ```
 
 The npm registry is to JavaScript what pub.dev is to Dart. Consumers may use
@@ -226,6 +237,46 @@ Manual tarball publishing is supported by
 prerelease state is managed by
 [Changesets](https://changesets.dev/guide/prereleases). The workspace root stays
 private; do not run a blanket recursive publish.
+
+## Later npm betas: the publish workflow
+
+From `0.1.0-beta.1` on, npm releases go through
+[`.github/workflows/publish-npm.yml`](../.github/workflows/publish-npm.yml), run
+by hand from the Actions tab. It publishes with
+[npm trusted publishing](https://docs.npmjs.com/trusted-publishers/): GitHub
+proves the workflow's identity to npm, no npm token is stored anywhere, and npm
+adds a provenance statement to each version.
+
+**One-time setup (a package owner, on npmjs.com and GitHub):**
+
+1. For each of `@myanlex/types`, `@myanlex/core`, `@myanlex/application` and
+   `@myanlex/sdk`, open the package's **Settings → Trusted publishing** and add
+   a GitHub Actions publisher: organization or user `mixin27`, repository
+   `myanlex`, workflow filename `publish-npm.yml`, environment `npm`. Allow it
+   to publish with `npm publish`.
+2. In the GitHub repository settings, create the environment `npm` and add
+   yourself as a required reviewer, so every publish waits for your approval.
+
+**Each release:**
+
+1. Merge a reviewed release PR that ran `pnpm changeset version` (prerelease
+   mode stays on) and whose CI passed on `main`.
+2. Run **Publish npm packages** on `main` with the exact version and
+   `dry_run: true`. The verify job requires green CI for the commit and the
+   requested version in all four packages, then packs and verifies the archives
+   with `pnpm packages:verify` and keeps them as a run artifact. The publish job
+   runs `scripts/publish-npm.mjs`, which checks the archives against the
+   verification record and prints what `npm publish --dry-run` would upload.
+3. Run it again with `dry_run: false` and approve the `npm` environment. The
+   script publishes types, core, application, then sdk, with the `beta` tag for
+   beta versions, and checks that each version appears. A version already on npm
+   is skipped, so re-running after a partial failure finishes the set with newly
+   packed but identical-source archives; it never overwrites a version.
+4. In a new project, check `pnpm add @myanlex/application@beta` and the `/words`
+   entry.
+
+Until the trusted publishers are set up, the manual walkthrough above still
+works with the `0.1.0-beta.1` tarballs from a verified run.
 
 ## First Python beta: manual walkthrough
 

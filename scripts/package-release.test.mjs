@@ -46,3 +46,67 @@ test('packed manifests require resolved dependencies and public ESM declarations
     ),
   );
 });
+
+test('publication uses the verified archives in dependency order and resumes', async () => {
+  const { planPublication, distTagFor } = await import('./publish-npm.mjs');
+  const version = '0.1.0-beta.1';
+  const packages = ['sdk', 'application', 'types', 'core'].map((name) => ({
+    name: `@myanlex/${name}`,
+    version,
+    filename: `myanlex-${name}-${version}.tgz`,
+    sha256: `hash-${name}`,
+  }));
+  const manifest = {
+    format: 'myanlex-package-set-v1',
+    sourceCommit: 'abc',
+    dirty: false,
+    packages,
+  };
+  const verification = {
+    format: 'myanlex-package-verification-v1',
+    sourceCommit: 'abc',
+    packages: packages.map(({ name, sha256 }) => ({ name, sha256 })),
+  };
+  const plan = planPublication({
+    manifest,
+    verification,
+    version,
+    published: (name) => name === '@myanlex/types',
+  });
+  assert.deepEqual(
+    plan.map(({ name, skip, tag }) => [name, skip, tag]),
+    [
+      ['@myanlex/types', true, 'beta'],
+      ['@myanlex/core', false, 'beta'],
+      ['@myanlex/application', false, 'beta'],
+      ['@myanlex/sdk', false, 'beta'],
+    ],
+  );
+  const never = () => false;
+  for (const broken of [
+    { manifest: { ...manifest, dirty: true }, verification },
+    { manifest, verification: undefined },
+    { manifest, verification: { ...verification, sourceCommit: 'other' } },
+    {
+      manifest,
+      verification: {
+        ...verification,
+        packages: verification.packages.map((pkg) => ({ ...pkg, sha256: 'x' })),
+      },
+    },
+    { manifest: { ...manifest, packages: packages.slice(1) }, verification },
+  ])
+    assert.throws(() =>
+      planPublication({ ...broken, version, published: never }),
+    );
+  assert.throws(() =>
+    planPublication({
+      manifest,
+      verification,
+      version: '0.1.0-beta.2',
+      published: never,
+    }),
+  );
+  assert.equal(distTagFor('0.1.0'), 'latest');
+  assert.throws(() => distTagFor('0.1.0-rc.1'));
+});

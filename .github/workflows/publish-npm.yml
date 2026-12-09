@@ -1,0 +1,118 @@
+name: Publish npm packages
+
+# Manual only. Publishes @myanlex/types, core, application and sdk from the
+# exact tarballs this run packs and verifies. Uses npm trusted publishing
+# (OIDC): no npm token is stored in GitHub. See docs/publishing.md.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description:
+          Exact version all four packages must have (e.g. 0.1.0-beta.1)
+        required: true
+        type: string
+      dry_run:
+        description: Pack, verify and run npm publish --dry-run only
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Require main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "Publish only from main, not ${GITHUB_REF}." >&2
+          exit 1
+      - uses: actions/checkout@v4
+      - name: Require a green CI run for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          conclusion="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml \
+            --commit "$GITHUB_SHA" --json conclusion,event \
+            --jq '[.[] | select(.event == "push")][0].conclusion')"
+          if [ "$conclusion" != "success" ]; then
+            echo "CI for $GITHUB_SHA is '${conclusion:-missing}', not success." >&2
+            exit 1
+          fi
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm install --frozen-lockfile
+      - name: Require the requested version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          for name in types core application sdk; do
+            actual="$(node -p "require('./packages/$name/package.json').version")"
+            if [ "$actual" != "$VERSION" ]; then
+              echo "@myanlex/$name is $actual, not $VERSION." >&2
+              exit 1
+            fi
+          done
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm packages:test
+      - name: Pack and verify the release archives
+        run: pnpm packages:verify
+      - name: Collect the verified package set
+        run: |
+          mkdir -p release
+          cp .cache/package-release/run-*/artifacts/* release/
+          ls -l release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-release-${{ inputs.version }}
+          path: release/
+          if-no-files-found: error
+          retention-days: 90
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Add required reviewers to this environment in the repository settings.
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+      - name: Use an npm CLI with trusted publishing
+        run: |
+          npm install --global npm@11
+          npm --version
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-release-${{ inputs.version }}
+          path: release
+      - name: Publish in dependency order
+        env:
+          VERSION: ${{ inputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            node scripts/publish-npm.mjs release --version "$VERSION" --dry-run
+          else
+            node scripts/publish-npm.mjs release --version "$VERSION"
+          fi
