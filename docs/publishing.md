@@ -31,10 +31,9 @@ on npm, only a stable version moves `latest`.
 | packages/myanlex_python | PyPI: myanlex-python; import myanlex | Python HTTP client       | Independent Python versions/release notes                         |
 
 These are intended names, not a claim that registry ownership is established.
-The root and apps stay private; @myanlex/playground is internal and not
-distributed. Domain/API contract versions, engine profile IDs, package versions
-and deployment revisions are different identifiers. Do not infer compatibility
-from equal numbers.
+The root and the docs app stay private (never published). Domain/API contract
+versions, engine profile IDs, package versions and deployment revisions are
+different identifiers. Do not infer compatibility from equal numbers.
 
 Compared with Dart: each npm package.json plays a role similar to pubspec.yaml.
 You publish a package folder, not the Git repository. pnpm coordinates local

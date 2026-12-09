@@ -4,14 +4,13 @@ import { Buffer } from 'node:buffer';
 import process from 'node:process';
 import { performance } from 'node:perf_hooks';
 
-import { createApiApplication } from '../apps/api/dist/create-api-application.js';
 import { createMyanLexApplication } from '../packages/application/dist/index.js';
 import { segmentBurmeseWords } from '../packages/application/dist/words.js';
 
 const application = createMyanLexApplication({
   wordSegmenter: segmentBurmeseWords,
 });
-// Decode the word data before timing, as the API does at startup.
+// Decode the word data before timing.
 segmentBurmeseWords('မြန်မာ');
 let observedResults = 0;
 
@@ -188,70 +187,6 @@ results.push(
       application.batchSyllabify({ items: batchItems }).results.length,
   }),
 );
-
-const api = await createApiApplication({
-  apiKey: 'benchmark-key',
-  logger: false,
-  rateLimitMaxRequests: 10_000,
-  rateLimitWindowMs: 3_600_000,
-  serviceVersion: 'benchmark',
-});
-
-async function injectSyllabification(payload) {
-  const response = await api.inject({
-    method: 'POST',
-    url: '/v1/syllabify',
-    headers: { authorization: 'Bearer benchmark-key' },
-    payload,
-  });
-
-  if (response.statusCode !== 200) {
-    throw new Error(
-      `Benchmark request failed with HTTP ${response.statusCode}.`,
-    );
-  }
-
-  return response.body.length;
-}
-
-try {
-  for (const { name, text, iterations } of singleCases) {
-    results.push(
-      await runCase({
-        name: `HTTP / ${name}`,
-        iterations: Math.max(3, Math.ceil(iterations / 4)),
-        warmup: 3,
-        operation: () => injectSyllabification({ text }),
-      }),
-    );
-  }
-
-  results.push(
-    await runCase({
-      name: 'HTTP / batch syllabify / 1 MB text',
-      iterations: 3,
-      warmup: 1,
-      operation: async () => {
-        const response = await api.inject({
-          method: 'POST',
-          url: '/v1/batch/syllabify',
-          headers: { authorization: 'Bearer benchmark-key' },
-          payload: { items: batchItems },
-        });
-
-        if (response.statusCode !== 200) {
-          throw new Error(
-            `Batch benchmark request failed with HTTP ${response.statusCode}.`,
-          );
-        }
-
-        return response.body.length;
-      },
-    }),
-  );
-} finally {
-  await api.close();
-}
 
 console.log(
   '| Case | Iterations | p50 | p95 | p99 | Requests/s | CPU | Heap delta | Peak RSS delta |',

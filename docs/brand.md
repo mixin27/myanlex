@@ -84,8 +84,8 @@ output.
 | `kit/github-social-preview.png` (1280×640)                   | GitHub repository social preview                                   |
 | `kit/readme-banner*.png`, `kit/lockup*.png`, `kit/mark*.png` | Slides, articles and third-party listings                          |
 
-The script also copies the files Next.js expects into `apps/web/src/app`,
-`apps/web/public/brand` and `apps/docs/src/app`.
+The script also copies the files Next.js expects into `apps/docs/src/app`. The
+platform repository keeps its own copy of this package for the console.
 
 - **GitHub social preview:** upload it in the repository's settings under Social
   preview; it isn't set from code.

@@ -13,9 +13,13 @@ Use these sources in order:
 3. Passing tests
 4. `docs/decisions/`
 
-Documents in `local/` are planning drafts, not authoritative specifications. If
-a rule is missing or ambiguous, document the ambiguity instead of inventing
+If a rule is missing or ambiguous, document the ambiguity instead of inventing
 linguistic behavior.
+
+This repository is public and holds only the engine, its SDKs, the API contract,
+corpora and public docs. The hosted API and platform live in a separate private
+repository (ADR-0031); never add platform code, credentials or deployment
+details here.
 
 ## Architecture
 

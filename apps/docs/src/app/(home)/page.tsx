@@ -33,9 +33,9 @@ export default function HomePage() {
         {[
           ['API consumers', 'Integrate without cloning the platform.', '/docs'],
           [
-            'Self-hosting',
-            'Run your own API and developer console.',
-            '/docs/self-hosting',
+            'Run locally',
+            'Install the engine from npm; no server or key.',
+            '/docs/local-engine',
           ],
           [
             'Contributors',

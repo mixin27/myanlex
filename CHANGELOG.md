@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Repository split (ADR-0031): this public repository now holds only the engine,
+  the SDKs, the API contract, the corpora and the public docs. The hosted API,
+  console, database and deployment moved to a separate private repository and
+  use the engine from npm. The API contract here covers the language routes and
+  `/health`. Earlier entries below describe platform work done in this
+  repository before the split.
+
 - Search keys (profile `burmese-search-keys-v1`): `/v1/search-keys` and
   `/v1/batch/search-keys` split text into syllable or word terms, each with a
   key for indexing and matching. Keys skip zero width spaces and similar

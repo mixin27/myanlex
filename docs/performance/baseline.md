@@ -10,8 +10,9 @@ project plan, without relying on network timing.
 - Date: 2026-12-03
 - Platform: Apple Silicon arm64, Darwin 27.2.0
 - Runtime: Node.js 24.21.0
-- Command: `pnpm benchmark` (with `NODE_ENV=test`, so a local `apps/api/.env`
-  pointing at Redis or a database doesn't apply; the benchmark needs neither)
+- Command: `pnpm benchmark`. The `HTTP /` rows came from the in-process API
+  benchmark that existed before the platform moved to its own repository; the
+  public benchmark now measures only the application layer.
 - "100 KiB" is UTF-8 bytes of Burmese text (about 34,000 code points); Zawgyi
   conversion uses Zawgyi text of the same size.
 

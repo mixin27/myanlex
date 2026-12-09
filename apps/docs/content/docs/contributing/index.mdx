@@ -7,8 +7,7 @@ description: Preserve linguistic correctness and public contracts.
 
 Use the repository's Node and pnpm versions. Install dependencies, then run
 `pnpm check`. Dart additionally uses `dart analyze --fatal-infos` and
-`dart test` from its package directory. Database/Redis integration tests require
-disposable services; never point them at production.
+`dart test` from its package directory.
 
 ## Sources of truth
 
@@ -40,7 +39,7 @@ labels, callouts, tabs and steps. Do not compile user-submitted MDX: it is code.
 API schemas come from `openapi/openapi.yaml`, not a copied schema in the docs
 app.
 
-Run `pnpm docs:smoke` for executable API examples and the docs site's
-tests/build for content, links and rendering. Keep API-user guides independent
-of repository setup. Put operator setup here or under Self-hosting, not in the
-first-request flow.
+Run the docs site's tests and build (`pnpm docs:site:smoke`) for content, links
+and rendering. The executable HTTP examples in `examples/http` run against the
+hosted API in the platform's own CI. Keep API-user guides independent of
+repository setup.

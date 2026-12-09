@@ -1,6 +1,7 @@
 # 0030 — Local engine first; the API serves the platform
 
-Status: accepted.
+Status: accepted. Amended by [0031](0031-engine-only-repository.md): the API,
+its parity test and the platform now live in a separate private repository.
 
 The engine (`@myanlex/types`, `@myanlex/core`, `@myanlex/application`) runs
 anywhere JavaScript runs, with no server, account, key or quota. Every operation

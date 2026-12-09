@@ -7,4 +7,4 @@ export const repositoryUrl = 'https://github.com/mixin27/myanlex';
 // Remove the notice at launch only after verifying published packages and URLs.
 export const developerPreview = true;
 export const previewMessage =
-  'Developer preview: the hosted API and npm/pub.dev packages are not yet publicly available. Use a self-hosted deployment and the local SDK setup for now.';
+  'Developer preview: the hosted API is not yet publicly available. The engine is on npm as a beta, so you can';
