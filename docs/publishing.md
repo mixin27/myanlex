@@ -11,11 +11,13 @@ gates remain separate; a beta is not a stable or reviewed release.
 | Version        | Packages                         | Date       | Contents                                                                                                                                 |
 | -------------- | -------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `0.1.0-beta.0` | types, core, application and sdk | 2026-09-30 | Detection, conversion, normalization, syllables, orthography, ALA-LC, tokenization and two batches                                       |
-| `0.1.0-beta.1` | types, core, application and sdk | pending    | Adds word segmentation (`/words` entries), BGN/PCGN, batch for every operation, numbers and dates, and search keys (engine phases E1–E6) |
+| `0.1.0-beta.1` | types, core, application and sdk | 2026-12-09 | Adds word segmentation (`/words` entries), BGN/PCGN, batch for every operation, numbers and dates, and search keys (engine phases E1–E6) |
 
 npm never accepts a version twice, so every release takes the next beta number.
 Both `latest` and `beta` point at the newest beta until a stable version is
-approved; only a stable version moves `latest` after that.
+approved, so a plain `npm install` also gets it; the publish workflow moves
+`latest` for each beta while no stable version exists. Once a stable version is
+on npm, only a stable version moves `latest`.
 
 ## One repository, several registry packages
 
@@ -253,7 +255,8 @@ adds a provenance statement to each version.
    `@myanlex/sdk`, open the package's **Settings → Trusted publishing** and add
    a GitHub Actions publisher: organization or user `mixin27`, repository
    `myanlex`, workflow filename `publish-npm.yml`, environment `npm`. Allow it
-   to publish with `npm publish`.
+   to publish with `npm publish`, and turn on **Allow npm dist-tag** (off by
+   default) so the workflow can move `latest` to a new beta.
 2. In the GitHub repository settings, create the environment `npm` and add
    yourself as a required reviewer, so every publish waits for your approval.
 
@@ -269,14 +272,18 @@ adds a provenance statement to each version.
    verification record and prints what `npm publish --dry-run` would upload.
 3. Run it again with `dry_run: false` and approve the `npm` environment. The
    script publishes types, core, application, then sdk, with the `beta` tag for
-   beta versions, and checks that each version appears. A version already on npm
-   is skipped, so re-running after a partial failure finishes the set with newly
-   packed but identical-source archives; it never overwrites a version.
+   beta versions, and checks that each version appears. While a package has no
+   stable version, it then moves `latest` to the new beta too (this needs
+   **Allow npm dist-tag**; if it fails, the versions stay published and the run
+   says which tags to fix). A version already on npm is skipped, so re-running
+   after a partial failure finishes the set with newly packed but
+   identical-source archives; it never overwrites a version.
 4. In a new project, check `pnpm add @myanlex/application@beta` and the `/words`
    entry.
 
-Until the trusted publishers are set up, the manual walkthrough above still
-works with the `0.1.0-beta.1` tarballs from a verified run.
+Without trusted publishers, the manual walkthrough above still works with
+tarballs from a verified run; move `latest` with
+`npm dist-tag add @myanlex/<package>@<version> latest` for each package.
 
 ## First Python beta: manual walkthrough
 

@@ -11,15 +11,15 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import process from 'node:process';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
 import { publicPackages, readJson, sha256 } from './package-release.mjs';
-import { setTimeout as sleep } from 'node:timers/promises';
 
 /** Dependencies first: types, core, application, then the HTTP SDK. */
 export const publishOrder = publicPackages.map((name) => `@myanlex/${name}`);
 
-/** A version with a prerelease part goes to `beta`, never to `latest`. */
+/** A version with a prerelease part is published with the `beta` tag. */
 export function distTagFor(version) {
   const prerelease =
     /^\d+\.\d+\.\d+-([0-9A-Za-z-]+)(?:\.[0-9A-Za-z-]+)*$/u.exec(version);
@@ -30,6 +30,18 @@ export function distTagFor(version) {
     `Only beta prereleases are published: ${version}`,
   );
   return 'beta';
+}
+
+/**
+ * Until a stable version exists, `latest` follows the newest beta, so a plain
+ * `npm install` gets it too (docs/publishing.md). Once any stable version is
+ * on npm, a beta never moves `latest` again.
+ */
+export function moveLatestTo(version, versionsOnNpm) {
+  return (
+    distTagFor(version) === 'beta' &&
+    !versionsOnNpm.some((existing) => !existing.includes('-'))
+  );
 }
 
 /**
@@ -120,6 +132,44 @@ export async function waitForVersion(
 export const alreadyPublished = (output) =>
   /previously published versions|cannot publish over/iu.test(output);
 
+function versionsOnNpm(name) {
+  const found = execFileSync(
+    'npm',
+    ['view', name, 'versions', '--json', '--prefer-online'],
+    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+  ).trim();
+  return [JSON.parse(found)].flat();
+}
+
+/**
+ * Points `latest` at the new beta where no stable version exists. Trusted
+ * publishing may move tags only when the package's publisher allows
+ * `npm dist-tag`; a failure here leaves the published versions in place.
+ */
+function updateLatest(version, dryRun) {
+  const failed = [];
+  for (const name of publishOrder) {
+    if (!moveLatestTo(version, versionsOnNpm(name))) continue;
+    const args = ['dist-tag', 'add', `${name}@${version}`, 'latest'];
+    process.stdout.write(
+      `npm ${args.join(' ')}${dryRun ? ' (dry run)' : ''}\n`,
+    );
+    if (dryRun) continue;
+    try {
+      execFileSync('npm', args, { stdio: 'inherit' });
+    } catch {
+      failed.push(name);
+    }
+  }
+  assert.equal(
+    failed.length,
+    0,
+    `Published ${version}, but could not move latest for ${failed.join(', ')}. ` +
+      "Allow npm dist-tag in those packages' trusted publisher settings and " +
+      're-run, or run npm dist-tag add yourself.',
+  );
+}
+
 async function main(argv) {
   const artifacts = resolve(argv[0] ?? '');
   const versionIndex = argv.indexOf('--version');
@@ -156,10 +206,11 @@ async function main(argv) {
     }
     if (!dryRun) await waitForVersion(step.name, version);
   }
+  updateLatest(version, dryRun);
   process.stdout.write(
     dryRun
       ? `Dry run of ${version} finished; nothing was published.\n`
-      : `Published ${version} with dist-tag ${plan[0].tag}.\n`,
+      : `Published ${version} with dist-tag ${plan[0].tag}; latest checked.\n`,
   );
 }
 

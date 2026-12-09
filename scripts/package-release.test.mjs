@@ -137,3 +137,17 @@ test('publication waits for npm to show an accepted version', async () => {
   );
   assert.ok(!alreadyPublished('npm error 404 Not Found'));
 });
+
+test('latest follows the newest beta only until a stable version exists', async () => {
+  const { moveLatestTo } = await import('./publish-npm.mjs');
+  assert.equal(
+    moveLatestTo('0.1.0-beta.2', ['0.1.0-beta.0', '0.1.0-beta.1']),
+    true,
+  );
+  assert.equal(
+    moveLatestTo('0.1.0-beta.1', ['0.0.0-stage', '0.1.0-beta.0']),
+    true,
+  );
+  assert.equal(moveLatestTo('0.2.0-beta.0', ['0.1.0-beta.1', '0.1.0']), false);
+  assert.equal(moveLatestTo('0.1.0', ['0.1.0-beta.1']), false);
+});
