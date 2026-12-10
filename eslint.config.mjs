@@ -7,7 +7,10 @@ export default tseslint.config(
       '**/dist/**',
       '**/coverage/**',
       '**/.dart_tool/**',
+      // Leftovers from before the platform split (see .gitignore).
+      'apps/api/**',
       'apps/web/**',
+      'packages/playground/**',
       'apps/docs/**',
       'local/**',
       '**/.cache/**',

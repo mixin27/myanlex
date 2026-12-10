@@ -7,7 +7,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: { default: 'MyanLex Docs', template: '%s · MyanLex' },
   description:
-    'Myanmar language processing: API guides, SDKs and self-hosting.',
+    'Myanmar language processing: local engine, API guides and SDKs.',
 };
 
 export default function Layout({ children }: LayoutProps<'/'>) {
@@ -21,8 +21,8 @@ export default function Layout({ children }: LayoutProps<'/'>) {
               className="border-b border-amber-300 bg-amber-50 px-5 py-3 text-center text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
             >
               {previewMessage}{' '}
-              <Link className="font-medium underline" href="/docs/self-hosting">
-                Self-hosting guide
+              <Link className="font-medium underline" href="/docs/local-engine">
+                run it locally
               </Link>
               .
             </aside>

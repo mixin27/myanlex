@@ -10,21 +10,20 @@ schema.
 pnpm --filter @myanlex/docs dev
 ```
 
-Open http://localhost:3002. The console's Documentation page links here and its
-old `/docs` route redirects here. Set `NEXT_PUBLIC_DOCS_URL` in the web app and
-`NEXT_PUBLIC_CONSOLE_URL` in the docs app for deployment, then rebuild.
+Open http://localhost:3002. Set `NEXT_PUBLIC_CONSOLE_URL` to the hosted
+console's URL for deployment, then rebuild.
 
 ## Audience separation
 
 - Public API consumers: quick start, authentication, language guides, batching,
   errors, SDKs and reference. No platform checkout is assumed.
-- Self-hosting operators: database, mail, environment, limits and deployment.
+- JavaScript developers: the local engine, with no server.
 - Contributors: architecture, specifications, corpus provenance and test
   workflow.
 
 Public MDX lives in `apps/docs/content/docs`. It is trusted source code, never
 user-submitted content. No API proxy, key entry or account sessions are added to
-the docs site. Execute requests in deployment-local Scalar instead.
+the docs site.
 
 ## Preview notice and release
 
@@ -37,11 +36,9 @@ deploy the API.
 
 ## Verification
 
-`pnpm docs:smoke` builds an ephemeral API and checks all nine example request
-bodies plus runnable curl, JavaScript, Python and TypeScript examples, including
-invalid credentials. Test cases live in `examples/http/contract-cases.ts`.
-`pnpm dart:sdk:smoke` covers the Dart SDK separately.
-
-The docs app tests content navigation and internal links; its production HTTP
-smoke verifies generated pages, search and the downloadable OpenAPI document
-without computer use. `pnpm check` includes docs linting, types and tests.
+The docs app tests content navigation and internal links, and checks that the
+documented request bodies in `examples/http/contract-cases.ts` match the
+contract. Its production HTTP smoke (`pnpm docs:site:smoke`) verifies generated
+pages, search and the downloadable OpenAPI document. The runnable HTTP examples
+are executed against the real API in the platform's own CI. `pnpm check`
+includes docs linting, types and tests.

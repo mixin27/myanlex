@@ -512,15 +512,6 @@ async function kit() {
 
 /** Copies files to where the frameworks expect them (Next file-based metadata). */
 export const copies: readonly (readonly [string, string])[] = [
-  ['icon.svg', 'apps/web/src/app/icon.svg'],
-  ['favicon.ico', 'apps/web/src/app/favicon.ico'],
-  ['apple-touch-icon.png', 'apps/web/src/app/apple-icon.png'],
-  ['og-image.png', 'apps/web/src/app/opengraph-image.png'],
-  ['twitter-image.png', 'apps/web/src/app/twitter-image.png'],
-  ['icon-192.png', 'apps/web/public/brand/icon-192.png'],
-  ['icon-512.png', 'apps/web/public/brand/icon-512.png'],
-  ['maskable-512.png', 'apps/web/public/brand/maskable-512.png'],
-  ['email-logo.png', 'apps/web/public/brand/email-logo.png'],
   ['icon.svg', 'apps/docs/src/app/icon.svg'],
   ['favicon.ico', 'apps/docs/src/app/favicon.ico'],
   ['apple-touch-icon.png', 'apps/docs/src/app/apple-icon.png'],

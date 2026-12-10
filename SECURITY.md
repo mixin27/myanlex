@@ -1,8 +1,7 @@
 # Security policy
 
-See the
-[API hardening baseline and remaining release gates](docs/security/hardening.md)
-for operational protections and deployment requirements.
+This policy covers the open-source engine, SDKs and documentation in this
+repository. For the hosted API, report through the same private channel.
 
 MyanLex is in early development and does not yet have supported release
 branches.

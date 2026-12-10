@@ -22,25 +22,9 @@ evidence tooling and review material; it does not create an RC tag or deploy.
 
 ## Engineering and launch gates (separate evidence)
 
-- [ ] Record API/SDK/docs smoke checks, supported runtime checks and dependency
-      audit results for the candidate. Conditional integration tests must run
-      with PostgreSQL/Redis; a skipped suite is not verification.
-- [ ] Complete outstanding [security verification](../security/hardening.md).
-- [ ] Review production topology, rate-limit/quota settings, secret handling,
-      OAuth/mail configuration and abuse controls.
-- [ ] Retain staging load/outage evidence, alert routing and recovery sign-off
-      per [staging validation](../staging-validation.md).
-- [ ] Complete deployment packaging: production Docker builds, staging
-      configuration, migration procedure, backups/restoration and deployment
-      smoke checks. Verify rollback and restoration rather than merely
-      documenting commands.
-- [ ] Release owner explicitly approves scope, remaining risks, release notes
-      and version/tag. This report is not that approval.
-
-The next implementation milestone is deployment packaging. It can proceed while
-review is coordinated, but implementation completion must not be confused with
-permission to launch.
-
-See the [deployment runbook](../deployment.md) for image targets, staging setup
-and the isolated migration/restore smoke check. Record actual evidence before
-checking the release gates above.
+- [ ] Record package, SDK and docs checks, supported runtime checks and
+      dependency audit results for the candidate (`pnpm check`,
+      `pnpm packages:verify`, the Dart and Python package tests).
+- [ ] Hosted API, security and deployment gates are tracked in the platform
+      repository (ADR-0031). The API must run the candidate engine version and
+      pass its engine parity test.
