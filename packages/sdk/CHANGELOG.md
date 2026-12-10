@@ -1,5 +1,11 @@
 # @myanlex/sdk
 
+## 0.1.0-beta.2
+
+### Patch Changes
+
+- @myanlex/types@0.1.0-beta.2
+
 ## 0.1.0-beta.1
 
 ### Minor Changes

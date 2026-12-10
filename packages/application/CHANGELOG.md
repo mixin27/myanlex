@@ -1,5 +1,22 @@
 # @myanlex/application
 
+## 0.1.0-beta.2
+
+### Minor Changes
+
+- 375113d: Add exact lookup in the `burmese-words-myword-v1` word list to the
+  `/words` entries of core and application: `isKnownWord(text)` is true when the
+  text, in NFC form, is exactly one listed word (no trimming, splitting or
+  Zawgyi conversion), and `knownWords()` returns every listed word (93,191, most
+  frequent first) as one frozen array. The main entries still carry no word
+  data.
+
+### Patch Changes
+
+- Updated dependencies [375113d]
+  - @myanlex/core@0.1.0-beta.2
+  - @myanlex/types@0.1.0-beta.2
+
 ## 0.1.0-beta.1
 
 ### Minor Changes

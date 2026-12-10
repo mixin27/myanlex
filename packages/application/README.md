@@ -31,7 +31,8 @@ a batch method for each text operation (`batchDetect`, `batchNormalize`,
 
 Word segmentation, and search keys with `unit: 'word'`, need the word data from
 the separate `@myanlex/application/words` entry, so applications that don't use
-words never load it:
+words never load it. The same entry exports `isKnownWord(text)` (exact, NFC-only
+membership in the word list) and `knownWords()` (every listed word):
 
 ````ts
 import { createMyanLexApplication } from '@myanlex/application';

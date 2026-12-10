@@ -1,0 +1,256 @@
+{
+  "$schema": "../schema/word-lookup.schema.json",
+  "schema_version": 1,
+  "unicode_version": "17.0.0",
+  "profile": "burmese-words-myword-v1",
+  "description": "Regression cases pinning exact lookup in the burmese-words-myword-v1 word list (isKnownWord).",
+  "license": "MIT",
+  "sources": [
+    "https://github.com/ye-kyaw-thu/myWord/tree/cae7aa9d38c6283356dc2afc599c62416e8107d1/dict_ver1",
+    "https://www.unicode.org/reports/tr15/"
+  ],
+  "derivation": "Inputs were written by the project to exercise each rule of the word list lookup in docs/linguistic/word-segmentation.md. Each expected answer was checked against the pinned myWord dict_ver1 unigram-word.txt (SHA-256 924e7ce1…) and the documented build rules: true only when the NFC form of the input is a source entry the build keeps. No natural-language corpus text was copied beyond the single entries named.",
+  "review_status": "source_verified",
+  "cases": [
+    {
+      "id": "empty-input",
+      "input": "",
+      "basis": "Empty text is not an entry.",
+      "expected": {
+        "known": false
+      }
+    },
+    {
+      "id": "most-frequent-word",
+      "input": "ပါ",
+      "basis": "A one-syllable word listed in unigram-word.txt.",
+      "expected": {
+        "known": true
+      }
+    },
+    {
+      "id": "two-syllable-word",
+      "input": "မြန်မာ",
+      "basis": "A two-syllable word listed in unigram-word.txt.",
+      "expected": {
+        "known": true
+      }
+    },
+    {
+      "id": "listed-compound",
+      "input": "မြန်မာနိုင်ငံ",
+      "basis": "The source lists this compound as one entry, although segmentation splits it; the lookup answers for the whole text.",
+      "expected": {
+        "known": true
+      }
+    },
+    {
+      "id": "listed-place-name",
+      "input": "ရန်ကုန်မြို့",
+      "basis": "A multi-word entry the source lists.",
+      "expected": {
+        "known": true
+      }
+    },
+    {
+      "id": "compound-noun",
+      "input": "ကျောင်းသား",
+      "basis": "A compound listed as one word.",
+      "expected": {
+        "known": true
+      }
+    },
+    {
+      "id": "kinzi-word",
+      "input": "အင်္ဂလိပ်",
+      "basis": "A listed word with kinzi.",
+      "expected": {
+        "known": true
+      }
+    },
+    {
+      "id": "stacked-consonants",
+      "input": "ကုမ္ပဏီ",
+      "basis": "A listed word with a stacked consonant.",
+      "expected": {
+        "known": true
+      }
+    },
+    {
+      "id": "great-sa",
+      "input": "ပြဿနာ",
+      "basis": "A listed word with great sa.",
+      "expected": {
+        "known": true
+      }
+    },
+    {
+      "id": "symbol-word",
+      "input": "၎င်း",
+      "basis": "A listed word written with the symbol aforementioned.",
+      "expected": {
+        "known": true
+      }
+    },
+    {
+      "id": "nfc-dot-below-order",
+      "input": "ကြည့်",
+      "basis": "The listed word in NFC order: dot below before asat.",
+      "expected": {
+        "known": true
+      }
+    },
+    {
+      "id": "nfc-variant-asat-first",
+      "input": "ကြည့်",
+      "basis": "The same word typed with asat before dot below matches its NFC entry.",
+      "expected": {
+        "known": true
+      }
+    },
+    {
+      "id": "nfc-decomposed-uu",
+      "input": "ဦး",
+      "basis": "ဥ + ီ + း composes under NFC to ဦး, which is listed.",
+      "expected": {
+        "known": true
+      }
+    },
+    {
+      "id": "unlisted-syllable",
+      "input": "ဗျွှ",
+      "basis": "A syllable the source does not list.",
+      "expected": {
+        "known": false
+      }
+    },
+    {
+      "id": "unlisted-sentence",
+      "input": "ကျွန်တော်ကျောင်းသွားသည်",
+      "basis": "A sentence of listed words is not itself listed; the lookup never splits text.",
+      "expected": {
+        "known": false
+      }
+    },
+    {
+      "id": "unlisted-long-name",
+      "input": "ပြည်ထောင်စုသမ္မတမြန်မာနိုင်ငံတော်",
+      "basis": "The full country name is not a source entry.",
+      "expected": {
+        "known": false
+      }
+    },
+    {
+      "id": "leading-space",
+      "input": " မြန်မာ",
+      "basis": "Whitespace is not trimmed.",
+      "expected": {
+        "known": false
+      }
+    },
+    {
+      "id": "trailing-space",
+      "input": "မြန်မာ ",
+      "basis": "Whitespace is not trimmed.",
+      "expected": {
+        "known": false
+      }
+    },
+    {
+      "id": "inner-space",
+      "input": "မြန်မာ စာ",
+      "basis": "Text with whitespace inside is never an entry.",
+      "expected": {
+        "known": false
+      }
+    },
+    {
+      "id": "zero-width-space",
+      "input": "မြန်​မာ",
+      "basis": "Zero-width characters are not removed. The source lists this spelling with a zero-width space, but it is not made only of Burmese syllables, so the build drops it.",
+      "expected": {
+        "known": false
+      }
+    },
+    {
+      "id": "dropped-punctuation",
+      "input": "။",
+      "basis": "The source lists the Myanmar full stop; the build keeps only Burmese syllables.",
+      "expected": {
+        "known": false
+      }
+    },
+    {
+      "id": "dropped-digits",
+      "input": "၂၀၂၆",
+      "basis": "The source lists Myanmar digits; the build drops entries with digits.",
+      "expected": {
+        "known": false
+      }
+    },
+    {
+      "id": "ascii-digits",
+      "input": "2026",
+      "basis": "ASCII digits are not Burmese syllables.",
+      "expected": {
+        "known": false
+      }
+    },
+    {
+      "id": "dropped-latin",
+      "input": "Myanmar",
+      "basis": "The source lists this Latin word; the build drops it.",
+      "expected": {
+        "known": false
+      }
+    },
+    {
+      "id": "dropped-zawgyi-entry",
+      "input": "လို႔",
+      "basis": "The source lists this Zawgyi-encoded spelling; it is not valid Burmese Unicode orthography, so the build drops it.",
+      "expected": {
+        "known": false
+      }
+    },
+    {
+      "id": "dropped-invalid-orthography",
+      "input": "ကြည့့််",
+      "basis": "The source lists this string with doubled marks; it is structurally invalid, so the build drops it.",
+      "expected": {
+        "known": false
+      }
+    },
+    {
+      "id": "zawgyi-input",
+      "input": "ျမန္မာ",
+      "basis": "Zawgyi-encoded မြန်မာ is read as Unicode code points and is not converted; it is not an entry.",
+      "expected": {
+        "known": false
+      }
+    },
+    {
+      "id": "shan-text",
+      "input": "ၵႃႈ",
+      "basis": "Shan text in Myanmar script is not in the Burmese word list.",
+      "expected": {
+        "known": false
+      }
+    },
+    {
+      "id": "other-script",
+      "input": "こんにちは",
+      "basis": "Other scripts are not in the list.",
+      "expected": {
+        "known": false
+      }
+    },
+    {
+      "id": "lone-surrogate",
+      "input": "\ud800",
+      "basis": "Text that is not well-formed Unicode is not an entry.",
+      "expected": {
+        "known": false
+      }
+    }
+  ]
+}

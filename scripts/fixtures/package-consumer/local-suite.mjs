@@ -123,6 +123,16 @@ export function wordSuite(application, words) {
       ],
       ['createSearchKey', { text: 'မြန်မာ', unit: 'word', romanize: true }],
     ]),
+    // Word list lookup (corpus word-lookup cases two-syllable-word,
+    // nfc-variant-asat-first, leading-space, zawgyi-input, listed-compound).
+    lookup: [
+      'မြန်မာ',
+      '\u1000\u103c\u100a\u103a\u1037',
+      ' မြန်မာ',
+      'ျမန္မာ',
+      'မြန်မာနိုင်ငံ',
+    ].map((text) => words.isKnownWord(text)),
+    knownWords: words.knownWords().length,
   };
 }
 

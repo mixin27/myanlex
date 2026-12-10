@@ -37,6 +37,17 @@ import { segmentBurmeseWords } from '@myanlex/core/words';
 segmentBurmeseWords('မြန်မာနိုင်ငံ').words; // မြန်မာ | နိုင်ငံ
 ```
 
+The same entry answers whether text is exactly one listed word, after NFC only
+(no trimming, no Zawgyi conversion), and lists every word:
+
+```ts
+import { isKnownWord, knownWords } from '@myanlex/core/words';
+
+isKnownWord('မြန်မာ'); // true
+isKnownWord('ကျွန်တော်ကျောင်းသွားသည်'); // false: a sentence, not an entry
+knownWords().length; // 93191, most frequent first
+```
+
 ESM only; declarations are included. Use a worker for substantial browser
 processing. An application must deliver/cache its own assets to support offline
 page loading. NFC uses the runtime's Unicode implementation; matching packages

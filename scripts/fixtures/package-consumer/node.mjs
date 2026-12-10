@@ -46,6 +46,8 @@ assert.throws(
 const words = await import('@myanlex/application/words');
 const coreWords = await import('@myanlex/core/words');
 assert.equal(words.segmentBurmeseWords, coreWords.segmentBurmeseWords);
+assert.equal(words.isKnownWord, coreWords.isKnownWord);
+assert.equal(words.knownWords, coreWords.knownWords);
 const wordResults = wordSuite(application, words);
 assert.deepEqual(wordResults, expected.words);
 assert.equal(networkCalls, 0, 'Local engine attempted network access');
@@ -84,6 +86,9 @@ assert.deepEqual(wordTexts(wordResults.results[0].result), [
 const wordBatch = wordResults.results[1].result.results;
 assert.deepEqual(wordTexts(wordBatch[0].result), ['ရန်ကုန်', 'မြို့']);
 assert.equal(wordBatch[1].success, false);
+// Word list lookup: corpus answers and the documented list size.
+assert.deepEqual(wordResults.lookup, [true, true, false, false, true]);
+assert.equal(wordResults.knownWords, words.MYWORD_V1_STATS.unigramsKept);
 // Search keys romanized-word.
 assert.equal(wordResults.results[2].result.romanized, 'myanma');
 await assert.rejects(
