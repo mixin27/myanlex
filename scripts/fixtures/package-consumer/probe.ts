@@ -2,7 +2,11 @@ import { createMyanLexApplication } from '@myanlex/application';
 import { normalizeUnicode } from '@myanlex/core';
 import type { NormalizationResult } from '@myanlex/types';
 import { MyanLex } from '@myanlex/sdk';
-import { segmentBurmeseWords } from '@myanlex/application/words';
+import {
+  isKnownWord,
+  knownWords,
+  segmentBurmeseWords,
+} from '@myanlex/application/words';
 import type { SearchKeyResult, WordSegmentationResult } from '@myanlex/types';
 
 const app = createMyanLexApplication();
@@ -22,5 +26,8 @@ const key: SearchKeyResult = words.createSearchKey({
 });
 words.formatNumber({ value: '12345', style: 'digits' });
 words.parseDate({ text: key.key });
+const known: boolean = isKnownWord(knownWords()[0] ?? '');
+// @ts-expect-error the word list is read-only
+knownWords().push(String(known));
 // @ts-expect-error the search key unit is syllable or word
 app.createSearchKey({ text: 'က', unit: 'phrase' });

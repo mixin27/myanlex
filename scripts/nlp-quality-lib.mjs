@@ -37,6 +37,7 @@ export const corpusRegistry = [
     'word-segmentation',
     'segmentBurmeseWords',
   ],
+  ['word-lookup/burmese-known-words-myword-v1', 'word-lookup', 'isKnownWord'],
   ['numbers/burmese-numbers-v1', 'burmese-numbers', 'burmese numbers'],
   [
     'dates/burmese-gregorian-dates-v1',

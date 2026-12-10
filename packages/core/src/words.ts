@@ -1,8 +1,9 @@
 /**
- * Burmese word segmentation (`@myanlex/core/words`). A separate entry point:
- * it carries the myWord word data (about 1 MB gzipped), which the main entry
- * and its other users never load.
+ * Burmese word segmentation and word list lookup (`@myanlex/core/words`). A
+ * separate entry point: it carries the myWord word data (about 1 MB gzipped),
+ * which the main entry and its other users never load.
  */
+export { isKnownWord, knownWords } from './segmentation/known-words.js';
 export {
   segmentBurmeseWords,
   WORD_SEGMENTATION_PROFILE,

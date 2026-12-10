@@ -5,47 +5,10 @@ import type {
 } from '@myanlex/types';
 
 import { tokenizeText } from '../tokenization/tokenize-text.js';
-import {
-  MYWORD_V1_BIGRAMS,
-  MYWORD_V1_COUNTS,
-  MYWORD_V1_MAX_SYLLABLES,
-  MYWORD_V1_TOTAL,
-  MYWORD_V1_WORDS,
-} from './myword-v1-data.js';
+import { MYWORD_V1_MAX_SYLLABLES, MYWORD_V1_TOTAL } from './myword-v1-data.js';
+import { type Lexicon, loadLexicon } from './myword-v1-lexicon.js';
 
 export const WORD_SEGMENTATION_PROFILE = 'burmese-words-myword-v1' as const;
-
-/**
- * The myWord lexicon, decoded on first use: word -> count, and
- * "previous\0word" -> count for the bigrams kept (see build-word-data.ts).
- */
-interface Lexicon {
-  readonly words: ReadonlyMap<string, number>;
-  readonly bigrams: ReadonlyMap<string, number>;
-}
-
-let lexicon: Lexicon | undefined;
-
-function loadLexicon(): Lexicon {
-  if (lexicon) return lexicon;
-  const list = MYWORD_V1_WORDS.split('\n');
-  const counts = MYWORD_V1_COUNTS.split(',');
-  const words = new Map<string, number>();
-  for (const [index, word] of list.entries())
-    words.set(word, parseInt(counts[index]!, 36));
-  const bigrams = new Map<string, number>();
-  let first = 0;
-  for (const entry of MYWORD_V1_BIGRAMS.split(',')) {
-    const [delta, second, count] = entry.split(' ');
-    first += parseInt(delta!, 36);
-    bigrams.set(
-      `${list[first]!}\u0000${list[parseInt(second!, 36)]!}`,
-      parseInt(count!, 36),
-    );
-  }
-  lexicon = { words, bigrams };
-  return lexicon;
-}
 
 const LOG_TOTAL = Math.log(MYWORD_V1_TOTAL);
 

@@ -21,6 +21,7 @@ upgrades review status or certifies linguistic accuracy.
 - `transliteration/`
 - `tokenization/`
 - `word-segmentation/`
+- `word-lookup/`
 - `numbers/`
 - `dates/`
 - `search-keys/`
@@ -65,6 +66,10 @@ do not claim Burmese dictionary word segmentation.
 The repository's MIT License covers original project-authored corpus cases
 unless a dataset-specific notice says otherwise. Third-party data retains its
 own license.
+
+Word lookup cases pin exact membership in the `burmese-words-myword-v1` word
+list. They are project-authored and MIT; each answer was checked against the
+pinned myWord `unigram-word.txt` (MIT) and the documented build rules.
 
 Number and date cases define `burmese-numbers-v1` and
 `burmese-gregorian-dates-v1`. They are derived from the Unicode CLDR `my` locale

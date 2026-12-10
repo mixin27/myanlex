@@ -65,6 +65,33 @@ words.createSearchKey({ text: 'မြန်မာ', unit: 'word', romanize: true
 Without `wordSegmenter`, `segmentWords` throws, rather than loading the data
 silently.
 
+### Is it a listed word?
+
+The same entry looks text up in the word list, without segmenting it:
+
+```ts
+import { isKnownWord, knownWords } from '@myanlex/application/words';
+
+isKnownWord('မြန်မာ'); // true
+isKnownWord('မြန်မာနိုင်ငံ'); // true: myWord lists this compound too
+isKnownWord('ကျွန်တော်ကျောင်းသွားသည်'); // false: a sentence is not an entry
+isKnownWord(' မြန်မာ'); // false: nothing is trimmed
+
+for (const word of knownWords()) {
+  // every listed word once (93,191), most frequent first, e.g. for a sitemap
+}
+```
+
+- `isKnownWord` is exact membership after Unicode NFC only, so a syllable typed
+  with marks in another order still matches. It doesn't trim, split, fix
+  spelling or convert Zawgyi: convert Zawgyi text first with
+  `convertText({ text, from: 'zawgyi', to: 'unicode' })`. Empty text,
+  whitespace, digits, punctuation and other scripts are never listed words.
+- `knownWords()` returns the same read-only array on every call, in NFC form, in
+  a fixed order for the profile `burmese-words-myword-v1`.
+- A listed word is one the myWord dictionaries contain, not a judgement of
+  spelling; an unlisted string may still be a word.
+
 ## In the browser
 
 Run the engine in a Web Worker so long texts never block the page, and import

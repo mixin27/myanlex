@@ -65,6 +65,56 @@ The generated module `packages/core/src/segmentation/myword-v1-data.ts` records
 the source, its license and the counts kept and dropped. A change to the data,
 the pruning or the scoring is a new profile.
 
+## Word list lookup
+
+The same word list answers two plain questions, without segmenting anything.
+
+### `isKnownWord(text)`
+
+Returns `true` when `text`, in its Unicode NFC form (`unicode-nfc`, the engine's
+safe normalization), is exactly one entry of the profile's word list, and
+`false` otherwise. It never throws.
+
+- **Normalization is NFC only.** Text typed in another canonical order (asat
+  before dot below, or `ဥ` + `ီ` for `ဦ`) is looked up in NFC form and matches.
+  Nothing else changes: no trimming, no case folding, no removal of zero-width
+  characters, no spelling repair.
+- **Zawgyi is neither detected nor converted.** Input is read as Unicode code
+  points. Zawgyi-encoded text is normally not a listed word (`ျမန္မာ` is
+  `false`), but because the two encodings share code points, it is not rejected
+  either: a Zawgyi string that happens to spell a Unicode entry matches it.
+  Detection is a probability, not a rule, so a lookup that guessed the encoding
+  could not be exact. Callers that may receive Zawgyi detect and convert it
+  first with the explicit encoding APIs, as for segmentation.
+- **Empty text, whitespace and other scripts.** The list holds only Burmese
+  syllables, so the empty string, any text with whitespace (leading, trailing or
+  inside), digits, punctuation, Latin, Shan or other scripts is `false`.
+- **More than one word.** `true` only if the whole text is itself an entry.
+  myWord lists some compounds and phrases (`မြန်မာနိုင်ငံ`) that segmentation
+  may still split, and does not list most sentences. A lookup never splits the
+  text and never answers for its parts.
+- **Entries the build dropped are not words of this profile.** myWord's source
+  file also lists punctuation (`။`), digits, Latin words, Zawgyi-encoded and
+  structurally invalid strings; the build keeps none of them (see Data), so all
+  are `false`.
+- Text that is not well-formed Unicode (a lone surrogate) is `false`.
+
+A `word` segment's text is always a known word; an `unknown_word` segment's text
+never is.
+
+### `knownWords()`
+
+Returns every entry of the word list once, each in NFC form, as a read-only
+array: 93,191 words for `burmese-words-myword-v1`, the `unigramsKept` count in
+`MYWORD_V1_STATS`. The order is the generated data's: most frequent in the
+myWord training data first. It is fixed for the profile, so it is safe to page
+through (for example, to build a sitemap). Each call returns the same frozen
+array. `isKnownWord` is `true` for every entry and for nothing else in NFC form.
+
+Both functions live only in the word entry points (`@myanlex/core/words` and
+`@myanlex/application/words`), with the word data; the main entries never load
+it.
+
 ## Non-goals
 
 This profile does not:
@@ -85,6 +135,11 @@ This profile does not:
   cases that pin behaviour (dictionary hits, unknown syllables, stacked
   consonants and kinzi, NFC variants, mixed Latin, numbers, punctuation and
   emoji).
+- The word list lookup corpus is
+  `corpus/word-lookup/burmese-known-words-myword-v1.json`: project-authored
+  inputs whose expected answers were checked against the myWord
+  `unigram-word.txt` entries and the build rules above (listed words, NFC
+  variants, entries the build drops, Zawgyi, whitespace and other scripts).
 - The held-out evaluation set is
   `corpus/evaluation/burmese-words-draft-v1.json`. Its gold segmentation was
   written by the project following myWord's conventions where the dictionary

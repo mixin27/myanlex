@@ -25,7 +25,8 @@ Current specifications:
 - [Myanmar-aware text tokenization](tokenization.md), lossless profile
   `myanmar-script-tokens-v1` with scoped mixed-script reporting.
 - [Burmese word segmentation](word-segmentation.md), statistical profile
-  `burmese-words-myword-v1` built on the myWord word dictionaries.
+  `burmese-words-myword-v1` built on the myWord word dictionaries, and exact
+  lookup in its word list.
 - [Burmese numbers](burmese-numbers.md), profile `burmese-numbers-v1`: Myanmar
   digits and spelled-out numbers following CLDR `my`.
 - [Gregorian dates in Burmese](burmese-gregorian-dates.md), profile
