@@ -12,6 +12,7 @@ gates remain separate; a beta is not a stable or reviewed release.
 | -------------- | -------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `0.1.0-beta.0` | types, core, application and sdk | 2026-09-30 | Detection, conversion, normalization, syllables, orthography, ALA-LC, tokenization and two batches                                       |
 | `0.1.0-beta.1` | types, core, application and sdk | 2026-12-09 | Adds word segmentation (`/words` entries), BGN/PCGN, batch for every operation, numbers and dates, and search keys (engine phases E1–E6) |
+| `0.1.0-beta.2` | types, core, application and sdk | 2026-12-10 | Adds exact word list lookup to the `/words` entries: `isKnownWord` and `knownWords`                                                      |
 
 npm never accepts a version twice, so every release takes the next beta number.
 Both `latest` and `beta` point at the newest beta until a stable version is
