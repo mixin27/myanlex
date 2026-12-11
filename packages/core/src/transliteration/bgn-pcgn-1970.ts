@@ -20,6 +20,7 @@ const NYA_VARIANT = 0x1009;
 const KHA = 0x1001;
 const RA = 0x101b;
 const WA = 0x101d;
+const SA = 0x101e;
 const A = 0x1021;
 
 /** Table I: each consonant's letters, without the inherent vowel. */
@@ -166,6 +167,8 @@ export interface BgnContext {
 /** One spoken syllable: its start, and what closes it. */
 interface Spoken {
   readonly initial?: ConsonantUnit;
+  /** ဿ at a word's start: the upper သ of its stack, before the lower one. */
+  readonly upperSa?: boolean;
   readonly vowel?: string;
   closing?:
     | { readonly kind: 'final'; readonly codePoint: number }
@@ -202,6 +205,19 @@ function spokenSyllables(units: readonly SyllableUnit[]): Spoken[] | undefined {
     }
     switch (unit.kind) {
       case 'consonant':
+        if (unit.codePoint === MYANMAR_GREAT_SA) {
+          // ဿ is the stack သ္သ (note 9, read with ALA-LC): the upper သ
+          // closes the syllable before it (note 5), the lower one starts this.
+          const initial = { ...unit, codePoint: SA };
+          if (previous === undefined) {
+            spoken.push({ initial, upperSa: true });
+            break;
+          }
+          if (previous.closing !== undefined) return undefined;
+          previous.closing = { kind: 'upper', codePoint: SA };
+          spoken.push({ initial });
+          break;
+        }
         spoken.push({ initial: unit });
         break;
       case 'independent_vowel':
@@ -285,7 +301,7 @@ function render(
   }
 
   const initial = syllable.initial!;
-  if (initial.codePoint === MYANMAR_GREAT_SA) return undefined;
+  if (syllable.upperSa && context !== null) return undefined;
   const medials = initial.medials;
   const hasYR = medials.includes(MEDIAL_YA) || medials.includes(MEDIAL_RA);
   const hasW = medials.includes(MEDIAL_WA);
@@ -313,7 +329,7 @@ function render(
       onset = VOICED[base] + onset.slice(base.length);
   }
 
-  text = onset + tail.text;
+  text = (syllable.upperSa ? CONSONANTS.get(SA)! : '') + onset + tail.text;
   // Note 3: အ later in a word is a hyphen; note 6: n·g, n·y and t·h.
   if (context !== null) {
     if (isA) text = '-' + text;

@@ -18,7 +18,7 @@ describe('application search keys', () => {
     const result = app.createSearchKey({ text: '၀န်ကြီး Café' });
     expect(result).toEqual(createSearchKey('၀န်ကြီး Café'));
     expect(result).toMatchObject({
-      profile: 'burmese-search-keys-v1',
+      profile: 'burmese-search-keys-v2',
       from: 'unicode',
       unit: 'syllable',
       romanized: null,

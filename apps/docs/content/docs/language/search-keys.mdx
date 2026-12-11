@@ -3,7 +3,7 @@ title: Search keys
 description: Folded Burmese search keys and terms for indexing and matching.
 ---
 
-`POST /v1/search-keys` derives search keys under `burmese-search-keys-v1`: one
+`POST /v1/search-keys` derives search keys under `burmese-search-keys-v2`: one
 key per term, for indexing documents and matching queries. Two spellings that
 differ only in ways the profile folds get the same key, so a search for one
 finds the other.
@@ -15,7 +15,7 @@ finds the other.
 ```json
 {
   "input": "၀န်ကြီး",
-  "profile": "burmese-search-keys-v1",
+  "profile": "burmese-search-keys-v2",
   "text": "၀န်ကြီး",
   "from": "unicode",
   "unit": "syllable",

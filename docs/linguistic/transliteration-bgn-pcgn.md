@@ -2,7 +2,7 @@
 
 ## Profile and scope
 
-`bgn-pcgn-1970-mapping-v1` romanizes Burmese with the BGN/PCGN 1970 system, the
+`bgn-pcgn-1970-mapping-v2` romanizes Burmese with the BGN/PCGN 1970 system, the
 romanization the US Board on Geographic Names and the UK Permanent Committee on
 Geographical Names agreed for Burmese geographical names. The public scheme
 identifier is `bgn-pcgn-1970`:
@@ -104,6 +104,22 @@ syllable before it as its table I letters, and the lower one starts the next:
 `ပဉ္ဇ` is `panyza`, `သေတ္တာ` `thetta`, `မိစ္ဆာ` `missa`. Kinzi (`င်္`) gives the
 syllable before it the final `င်`: `ဘင်္ဂလား` is `bin-gala`.
 
+### Great sa (note 9)
+
+The tables do not list `ဿ`. Note 9 says a character the tables do not show
+should be looked up in a reference source. This profile uses the ALA-LC 2011
+table, which romanizes `ဿ` as the doubled `ss`, the stack `သ္သ`. Note 5 then
+applies as to any stack: the upper `သ` closes the syllable before it and the
+lower `သ` starts the next, both as `th`. So `ပြဿနာ` is `pyaththana`, and `ဿ` at
+the start of a word, with no syllable before it, is `ththa` (upper, then lower,
+then the vowel, as note 5 orders them).
+
+This is a MyanLex reading, not a source example, and needs a linguist's review.
+It spells the letters, not the sound: the usual English spelling of `ပြဿနာ`,
+`pyatthana`, follows pronunciation, which the written form does not show. `ဿ`
+cannot close a syllable or take a stack itself (`ဿ်`, `ဿ္`); those stay
+unsupported.
+
 ### Inside a word (notes 1, 3, 4 and 6)
 
 - **Voicing (note 1).** After a syllable that ends in a vowel or a nasal (`n`,
@@ -135,7 +151,8 @@ These are labelled `unsupported`, kept as written, and make `complete` false:
   the source copy, so it is not mapped;
 - any vowel and final combination the tables do not list (for example `ုက်` or
   `ိုး` with a final), finals the tables do not list (`ဏ်`, `ဒ်`, `လ်` and other
-  loan-word finals), `ဿ`, and the abbreviations `၌`, `၍` and `၎`;
+  loan-word finals), `ဿ` as a final or the upper consonant of a stack, and the
+  abbreviations `၌`, `၍` and `၎`;
 - a stack whose upper consonant has a medial; and
 - everything `ala-lc-2011` also refuses: malformed or non-Burmese Myanmar text.
 
@@ -165,8 +182,19 @@ every mapped row of the source tables and the source's own examples, plus
 project-authored cases for words, stacks and refusals. It is `source_verified`:
 no Burmese linguist has reviewed it.
 
+## Profile history
+
+- `bgn-pcgn-1970-mapping-v2`: maps `ဿ` (see "Great sa"). Output is unchanged for
+  text without `ဿ`.
+- `bgn-pcgn-1970-mapping-v1`: left `ဿ` unsupported.
+
 ## Reference
 
+- BGN/PCGN, _Romanization of Burmese: BGN/PCGN 1970 Agreement_ (checked October
+  2017), notes 5 and 9:
+  <https://assets.publishing.service.gov.uk/media/5ab4dec7ed915d78bc23450f/ROMANIZATION_OF_BURMESE.pdf>
+- Library of Congress, _Burmese Romanization Table_ (ALA-LC, 2011), for `ဿ`:
+  <https://www.loc.gov/catdir/cpso/romanization/burmese.pdf>
 - UNGEGN Working Group on Romanization Systems, _Report on the current status of
   United Nations romanization systems for geographical names: Burmese_, version
   4.0, September 2013:

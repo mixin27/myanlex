@@ -34,7 +34,7 @@ import {
  * Search keys for Burmese text: terms with folded keys for indexing and
  * matching (docs/linguistic/search-keys.md). A key is never a correction.
  */
-export const BURMESE_SEARCH_KEYS_PROFILE = 'burmese-search-keys-v1' as const;
+export const BURMESE_SEARCH_KEYS_PROFILE = 'burmese-search-keys-v2' as const;
 
 export interface CreateSearchKeyOptions extends SearchKeyOptions {
   /**

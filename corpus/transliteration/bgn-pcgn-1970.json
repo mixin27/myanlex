@@ -2,7 +2,7 @@
   "$schema": "../schema/transliteration.schema.json",
   "schema_version": 1,
   "scheme": "bgn-pcgn-1970",
-  "profile": "bgn-pcgn-1970-mapping-v1",
+  "profile": "bgn-pcgn-1970-mapping-v2",
   "description": "BGN/PCGN 1970 romanization of Burmese, applied mechanically with each run of Burmese syllables read as one word.",
   "license": "MIT",
   "sources": [
@@ -958,11 +958,32 @@
       "basis": "ဏ် is not a final in table V; kept as written."
     },
     {
-      "id": "unsupported-great-sa",
+      "id": "great-sa-word-start",
       "input": "ဿ",
-      "expected": "ဿ",
+      "expected": "ththa",
+      "complete": true,
+      "basis": "Note 9 refers to a reference source: ALA-LC reads ဿ as ss, the stack သ္သ (ala-lc-2011 case great-sa). Note 5: upper, then lower, then the inherent vowel (note 2)."
+    },
+    {
+      "id": "great-sa-syllable",
+      "input": "ပြဿ",
+      "expected": "pyaththa",
+      "complete": true,
+      "basis": "ဿ as the stack သ္သ (note 9, ala-lc-2011 case great-sa): the upper သ closes ပြ (table IV pya, note 5), the lower သ starts the next syllable with a (note 2)."
+    },
+    {
+      "id": "great-sa-pyaththana",
+      "input": "ပြဿနာ",
+      "expected": "pyaththana",
+      "complete": true,
+      "basis": "As great-sa-syllable, then နာ (table I n, table III a). A letter-by-letter reading; the common spelling pyatthana follows pronunciation."
+    },
+    {
+      "id": "unsupported-great-sa-final",
+      "input": "ကဿ်",
+      "expected": "ကဿ်",
       "complete": false,
-      "basis": "ဿ is not mapped; kept as written."
+      "basis": "ဿ is not a final in table V; kept as written."
     },
     {
       "id": "unsupported-abbreviation",

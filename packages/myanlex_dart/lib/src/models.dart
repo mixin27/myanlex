@@ -170,7 +170,7 @@ final class SearchKeyTerm extends TextSegment {
       super.fromJson();
 }
 
-/// Search keys (profile `burmese-search-keys-v1`); spans point into [text].
+/// Search keys (profile `burmese-search-keys-v2`); spans point into [text].
 final class SearchKeyResult {
   final String input, profile, text, from, unit, key;
   final String? romanized;

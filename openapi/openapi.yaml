@@ -468,7 +468,7 @@ paths:
       summary: Derive search keys for Burmese text
       description: |
         Splits text into syllable or word terms and folds each into a search
-        key (profile `burmese-search-keys-v1`). The folds: layout controls are
+        key (profile `burmese-search-keys-v2`). The folds: layout controls are
         skipped; Latin letters lose case and diacritics; digit zero before a
         Burmese sign or final is read as wa; misordered Burmese marks are
         sorted into Unicode storage order; NFC; Myanmar digits become ASCII.
@@ -980,7 +980,7 @@ components:
             '`ala-lc-2011`: Library of Congress transliteration (profile
             `ala-lc-2011-mapping-v1`). `bgn-pcgn-1970`: BGN/PCGN
             geographical-name romanization, with each run of Burmese syllables
-            treated as one word (profile `bgn-pcgn-1970-mapping-v1`).'
+            treated as one word (profile `bgn-pcgn-1970-mapping-v2`).'
     ConversionEncoding:
       type: string
       enum: [unicode, zawgyi]
@@ -1161,7 +1161,7 @@ components:
           enum: [ala-lc-2011, bgn-pcgn-1970]
         profile:
           type: string
-          enum: [ala-lc-2011-mapping-v1, bgn-pcgn-1970-mapping-v1]
+          enum: [ala-lc-2011-mapping-v1, bgn-pcgn-1970-mapping-v2]
         complete:
           type: boolean
         segments:
@@ -1436,7 +1436,7 @@ components:
           type: string
         profile:
           type: string
-          const: burmese-search-keys-v1
+          const: burmese-search-keys-v2
         text:
           type: string
           description:
@@ -1549,7 +1549,7 @@ components:
             '`ala-lc-2011`: Library of Congress transliteration (profile
             `ala-lc-2011-mapping-v1`). `bgn-pcgn-1970`: BGN/PCGN
             geographical-name romanization, with each run of Burmese syllables
-            treated as one word (profile `bgn-pcgn-1970-mapping-v1`).'
+            treated as one word (profile `bgn-pcgn-1970-mapping-v2`).'
     BatchSearchKeyRequest:
       type: object
       additionalProperties: false

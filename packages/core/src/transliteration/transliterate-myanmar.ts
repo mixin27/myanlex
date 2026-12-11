@@ -32,7 +32,7 @@ export const MYANMAR_TRANSLITERATION_PROFILES: Readonly<
   Record<MyanmarTransliterationScheme, MyanmarTransliterationProfile>
 > = {
   'ala-lc-2011': MYANMAR_TRANSLITERATION_PROFILE,
-  'bgn-pcgn-1970': 'bgn-pcgn-1970-mapping-v1',
+  'bgn-pcgn-1970': 'bgn-pcgn-1970-mapping-v2',
 };
 
 /**
