@@ -27,7 +27,7 @@
       "const": "17.0.0"
     },
     "profile": {
-      "const": "burmese-search-keys-v1"
+      "const": "burmese-search-keys-v2"
     },
     "description": {
       "type": "string",

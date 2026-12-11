@@ -27,7 +27,7 @@
       "enum": ["ala-lc-2011", "bgn-pcgn-1970"]
     },
     "profile": {
-      "enum": ["ala-lc-2011-mapping-v1", "bgn-pcgn-1970-mapping-v1"]
+      "enum": ["ala-lc-2011-mapping-v1", "bgn-pcgn-1970-mapping-v2"]
     },
     "description": {
       "type": "string",

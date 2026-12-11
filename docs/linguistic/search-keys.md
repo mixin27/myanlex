@@ -2,7 +2,7 @@
 
 ## Profile and scope
 
-`burmese-search-keys-v1` derives search keys from text: strings for indexing and
+`burmese-search-keys-v2` derives search keys from text: strings for indexing and
 matching, not for display. Two texts that differ only in ways this profile folds
 get the same key, so a search for one finds the other. A key is never a
 correction: the text itself is never changed, and every term keeps the
@@ -34,7 +34,7 @@ exactly as `/v1/convert` does, including `validateSource`.
 ## Result
 
 - `input`: the request text.
-- `profile`: `burmese-search-keys-v1`.
+- `profile`: `burmese-search-keys-v2`.
 - `text`: the Unicode text the terms point into; `input` itself unless `from` is
   `zawgyi`, then the converted text.
 - `unit` and `from`: as requested.
@@ -169,11 +169,17 @@ within a term, so with `unit: "syllable"` ရန်ကုန် gives `yan kon` 
   U+101D both map to `o`).
 - The profiles this one builds on: `cldr-zawgyi-v1`, `myanmar-script-tokens-v1`,
   `burmese-words-myword-v1`, `burmese-orthography-v1` and
-  `bgn-pcgn-1970-mapping-v1`.
+  `bgn-pcgn-1970-mapping-v2`.
+
+## Profile history
+
+- `burmese-search-keys-v2`: romanized keys use `bgn-pcgn-1970-mapping-v2`, so
+  terms with `ဿ` now have a romanized key. Other keys are unchanged.
+- `burmese-search-keys-v1`: used `bgn-pcgn-1970-mapping-v1`.
 
 ## Corpus and review status
 
-The regression corpus is `corpus/search-keys/burmese-search-keys-v1.json`. Cases
+The regression corpus is `corpus/search-keys/burmese-search-keys-v2.json`. Cases
 are project-authored from this specification and its sources and are marked
 `source_verified`. They have not yet received independent review from a
 qualified Burmese linguist.

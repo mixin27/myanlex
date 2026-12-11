@@ -2,7 +2,7 @@
   "$schema": "../schema/search-keys.schema.json",
   "schema_version": 1,
   "unicode_version": "17.0.0",
-  "profile": "burmese-search-keys-v1",
+  "profile": "burmese-search-keys-v2",
   "description": "Regression cases for Burmese search keys: skipped controls, digit zero as wa, mark order, NFC, digits, Latin case, terms and romanized keys.",
   "license": "MIT",
   "sources": [
@@ -650,6 +650,36 @@
         "romanized": "yangon"
       },
       "basis": "BGN/PCGN gives yan-gôn for the word (case word-yangon); the hyphen and circumflex are removed (spec 6). Word segmentation keeps the city name as one word (word-segmentation case place-names)."
+    },
+    {
+      "id": "romanized-great-sa",
+      "input": "ပြဿနာ",
+      "options": {
+        "romanize": true
+      },
+      "expected": {
+        "key": "ပြဿ နာ",
+        "romanized": "pyaththa na",
+        "terms": [
+          {
+            "text": "ပြဿ",
+            "start": 0,
+            "end": 3,
+            "kind": "burmese_syllable",
+            "key": "ပြဿ",
+            "romanized": "pyaththa"
+          },
+          {
+            "text": "နာ",
+            "start": 3,
+            "end": 5,
+            "kind": "burmese_syllable",
+            "key": "နာ",
+            "romanized": "na"
+          }
+        ]
+      },
+      "basis": "Each syllable is romanized on its own (spec 6): BGN/PCGN case great-sa-syllable gives pyaththa, and နာ is na (BGN/PCGN tables I and III). No break before ဿ (syllabification spec)."
     },
     {
       "id": "romanized-incomplete",

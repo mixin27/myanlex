@@ -85,7 +85,7 @@ class ClientTests(unittest.TestCase):
         seen = []
         result_json = {
             "input": "၀န်",
-            "profile": "burmese-search-keys-v1",
+            "profile": "burmese-search-keys-v2",
             "text": "၀န်",
             "from": "unicode",
             "unit": "word",

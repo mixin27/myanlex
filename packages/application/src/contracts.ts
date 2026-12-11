@@ -46,7 +46,7 @@ export interface FormatDateRequest {
 }
 
 /**
- * Text to key for search (`burmese-search-keys-v1`). With `from: "zawgyi"`,
+ * Text to key for search (`burmese-search-keys-v2`). With `from: "zawgyi"`,
  * `validateSource` checks the source before converting, as `convertText` does.
  */
 export interface SearchKeyRequest extends TextRequest, SearchKeyOptions {

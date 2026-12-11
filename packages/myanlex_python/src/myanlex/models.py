@@ -109,7 +109,7 @@ class SearchKeyTerm(Span):
 
 
 class SearchKeyResult(TextResult):
-    """Search keys (profile burmese-search-keys-v1). Spans point into ``text``."""
+    """Search keys (profile burmese-search-keys-v2). Spans point into ``text``."""
 
     text: str
     from_encoding: str = Field(alias="from")

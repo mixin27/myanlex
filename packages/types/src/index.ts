@@ -123,7 +123,7 @@ export type MyanmarTransliterationScheme = 'ala-lc-2011' | 'bgn-pcgn-1970';
 
 /** The versioned profile each scheme is implemented by. */
 export type MyanmarTransliterationProfile =
-  'ala-lc-2011-mapping-v1' | 'bgn-pcgn-1970-mapping-v1';
+  'ala-lc-2011-mapping-v1' | 'bgn-pcgn-1970-mapping-v2';
 
 export interface MyanmarTransliterationOptions {
   readonly scheme: MyanmarTransliterationScheme;
@@ -282,7 +282,7 @@ export interface SearchKeyTerm extends TextSpan {
 
 export interface SearchKeyResult {
   readonly input: string;
-  readonly profile: 'burmese-search-keys-v1';
+  readonly profile: 'burmese-search-keys-v2';
   /** The Unicode text the term spans point into. */
   readonly text: string;
   readonly from: 'unicode' | 'zawgyi';

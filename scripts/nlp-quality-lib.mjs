@@ -44,7 +44,7 @@ export const corpusRegistry = [
     'burmese-dates',
     'burmese gregorian dates',
   ],
-  ['search-keys/burmese-search-keys-v1', 'search-keys', 'burmese search keys'],
+  ['search-keys/burmese-search-keys-v2', 'search-keys', 'burmese search keys'],
 ].map(([path, feature, suite, testFile = `${feature}.test.ts`]) => ({
   path: `corpus/${path}.json`,
   feature,

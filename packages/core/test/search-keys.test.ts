@@ -24,7 +24,7 @@ interface SearchKeyCase {
 const corpus = JSON.parse(
   readFileSync(
     new URL(
-      '../../../corpus/search-keys/burmese-search-keys-v1.json',
+      '../../../corpus/search-keys/burmese-search-keys-v2.json',
       import.meta.url,
     ),
     'utf8',

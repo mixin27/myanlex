@@ -21,7 +21,7 @@ Current specifications:
 - [Myanmar-to-Latin transliteration](transliteration.md), ALA-LC 2011 mapping
   profile `ala-lc-2011-mapping-v1`.
 - [BGN/PCGN 1970 romanization](transliteration-bgn-pcgn.md), geographical-name
-  romanization with voicing within a word, profile `bgn-pcgn-1970-mapping-v1`.
+  romanization with voicing within a word, profile `bgn-pcgn-1970-mapping-v2`.
 - [Myanmar-aware text tokenization](tokenization.md), lossless profile
   `myanmar-script-tokens-v1` with scoped mixed-script reporting.
 - [Burmese word segmentation](word-segmentation.md), statistical profile
@@ -31,7 +31,7 @@ Current specifications:
   digits and spelled-out numbers following CLDR `my`.
 - [Gregorian dates in Burmese](burmese-gregorian-dates.md), profile
   `burmese-gregorian-dates-v1`: CLDR `my` date patterns and names.
-- [Burmese search keys](search-keys.md), profile `burmese-search-keys-v1`:
+- [Burmese search keys](search-keys.md), profile `burmese-search-keys-v2`:
   folded keys for indexing and matching, never corrections.
 
 ## First specification milestone
